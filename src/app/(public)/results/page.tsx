@@ -1,3 +1,4 @@
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { LevelCell } from "@/components/scores";
@@ -14,10 +15,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
   if (!year) {
     return (
-      <div className="container-page py-12">
-        <h1 className="h1">Benchmark results</h1>
-        <p className="lead mt-3">Results will be published here once the project team releases them.</p>
-      </div>
+      <PublicPageHeader eyebrow="Readiness Benchmark" title="Benchmark results" intro="Results will be published here once the project team releases them." />
     );
   }
 
@@ -29,15 +27,12 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const round = await db.round.findUnique({ where: { year } });
 
   return (
-    <div className="container-page py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="h1">{year} Benchmark results</h1>
-          <p className="lead mt-2">
-            {all.length} NRENs · Regional average Readiness Index{" "}
-            <strong className="text-ink">{avg?.overall.toFixed(0)}</strong>/100
-          </p>
-        </div>
+    <>
+    <PublicPageHeader
+      eyebrow="Readiness Benchmark"
+      title={`${year} Benchmark results`}
+      intro={<>{all.length} NRENs · Regional average Readiness Index <strong className="text-ink">{avg?.overall.toFixed(0)}</strong>/100</>}
+    >
         <form className="flex flex-wrap items-end gap-2" method="get">
           <div>
             <label htmlFor="year" className="label">Year</label>
@@ -58,9 +53,10 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </div>
           <button className="btn-secondary">Apply</button>
         </form>
-      </div>
+    </PublicPageHeader>
+    <div className="container-page py-10">
 
-      {round?.notes && <p className="card mt-4 bg-wash text-sm">{round.notes}</p>}
+      {round?.notes && <p className="card bg-sunken text-sm">{round.notes}</p>}
       <div className="mt-4 flex flex-wrap gap-3 text-sm">
         <Link href="/results/trends" className="font-semibold text-brand hover:underline">Year-on-year trends →</Link>
         <span className="text-muted">Anonymised NRENs are shown as “NREN A”, “NREN B”… and have no country listed.</span>
@@ -68,7 +64,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
       <h2 className="h2 mt-8">Domain heat map</h2>
       <p className="mt-1 text-sm text-muted">Maturity level 1 (initial) to 5 (optimised) for each domain.</p>
-      <div className="mt-4 overflow-x-auto rounded-lg border border-line">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-paper shadow-card">
         <table className="table min-w-[860px]">
           <thead>
             <tr>
@@ -112,10 +108,10 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               );
             })}
             {avg && !sp.country && (
-              <tr className="border-t-2 border-ink">
-                <th scope="row" className="bg-wash">Regional average</th>
-                <td className="bg-wash text-right font-bold tabular-nums">{avg.overall.toFixed(0)}</td>
-                <td className="bg-wash" />
+              <tr className="border-t-2 border-line-strong">
+                <th scope="row" className="bg-sunken">Regional average</th>
+                <td className="bg-sunken text-right font-bold tabular-nums">{avg.overall.toFixed(0)}</td>
+                <td className="bg-sunken" />
                 {DOMAINS.map((d) => (
                   <LevelCell key={d.key} level={avg.domains[d.key]} />
                 ))}
@@ -125,5 +121,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </table>
       </div>
     </div>
+    </>
   );
 }

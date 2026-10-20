@@ -383,7 +383,7 @@ export async function saveTool(_: FormState, form: FormData): Promise<FormState>
     }
     const safe = path.basename(file.name).replace(/[^A-Za-z0-9._-]/g, "_").slice(-100);
     const name = `${randomBytes(3).toString("hex")}-${safe}`;
-    await putFile(`files/${name}`, Buffer.from(await file.arrayBuffer()), file.type || "application/octet-stream");
+    await putFile(`files/${name}`, Buffer.from(await file.arrayBuffer()));
     url = `/files/${name}`;
   }
   const title = str(form, "title");

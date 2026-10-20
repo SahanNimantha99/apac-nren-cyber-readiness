@@ -61,7 +61,7 @@ export const NREN_GUIDE: Guide = {
       steps: [
         "Open Annual assessment. Last year’s answers are already selected and shown under each question.",
         "Go through the 7 domains. Change an answer only if your practice has improved or changed since last year.",
-        "For every improvement, open Evidence and add at least one of: a short note, a public link (for example a Trusted Introducer or FIRST listing) or a document (PDF, image, Word, Excel, CSV or text, up to 4 MB). If you attach several documents, press Save draft after each one; for larger files, add a link instead.",
+        "For every improvement, open Evidence and add at least one of: a short note, a public link (for example a Trusted Introducer or FIRST listing) or a document (PDF, image, Word, Excel, CSV or text, up to 10 MB each). For very large reports, add a link instead.",
         "Watch the Live preview on the right: it shows your estimated Readiness Index. It is an estimate until the project team reviews it.",
         "Press Save draft at any time and come back later. Nothing is sent until you submit.",
         "Editors: press “Save & send to approver” when finished; your approver gets an email.",

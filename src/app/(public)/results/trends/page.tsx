@@ -1,3 +1,4 @@
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import Link from "next/link";
 import { TrendChart } from "@/components/scores";
 import { publishedScores, publishedYears } from "@/lib/public-data";
@@ -22,11 +23,11 @@ export default async function Trends() {
   const rows = [...byNren.values()];
 
   return (
-    <div className="container-page py-12">
-      <h1 className="h1">Year-on-year trends</h1>
-      <p className="lead mt-2">Readiness Index (0–100) for each NREN and the regional average.</p>
+    <>
+    <PublicPageHeader eyebrow="Readiness Benchmark" title="Year-on-year trends" intro="Readiness Index (0–100) for each NREN and the regional average." />
+    <div className="container-page py-10">
       {years.length < 2 && (
-        <p className="card mt-6 bg-wash text-sm">
+        <p className="card bg-sunken text-sm">
           Only the {years[0] ?? "first"} baseline is published so far. Trends appear after the first annual update round.
         </p>
       )}
@@ -34,7 +35,7 @@ export default async function Trends() {
         <TrendChart years={years} series={[...rows.map((r) => ({ name: r.name, values: r.values })), { name: "Region", values: regional, emphasis: true }]} />
       </div>
 
-      <div className="mt-8 overflow-x-auto">
+      <div className="mt-8 overflow-x-auto rounded-xl border border-line bg-paper shadow-card">
         <table className="table">
           <thead>
             <tr>
@@ -65,5 +66,6 @@ export default async function Trends() {
         </table>
       </div>
     </div>
+    </>
   );
 }

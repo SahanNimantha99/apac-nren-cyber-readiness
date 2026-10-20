@@ -41,7 +41,7 @@ export default async function Settings() {
             <label className="label" htmlFor="note">Public explanation (shown on the Framework page)</label>
             <textarea id="note" name="note" rows={3} defaultValue={s.note} className="input" />
           </div>
-          <label className="flex gap-2 rounded-md border border-warn/40 bg-[#fef7c3] p-3 text-sm">
+          <label className="flex gap-2 rounded-md border border-warn/40 bg-warn-soft p-3 text-sm">
             <input type="checkbox" name="recalc" />
             <span>Recalculate <strong>all past approved scores</strong> with these weights, so every year stays comparable.</span>
           </label>

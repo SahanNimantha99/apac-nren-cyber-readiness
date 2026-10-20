@@ -1,8 +1,8 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 
-// Outgoing email over SMTP. Works with any provider (Amazon SES, Brevo,
-// Mailgun, Postmark, Resend SMTP, or the organisation's own mail server).
+// Outgoing email over SMTP. Production uses Resend (smtp.resend.com, see
+// .env.production.example); any SMTP provider works the same way.
 // Locally, docker compose runs Mailpit: open http://localhost:8025 to read
 // every message. Without SMTP_HOST, messages are printed to the console.
 

@@ -12,8 +12,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   distDir: process.env.NEXT_DIST_DIR || ".next", // lets a test build run beside the dev server
   output: "standalone", // minimal server bundle for the Docker image
-  // Vercel caps request bodies at ~4.5 MB; uploads are limited to 4 MB in src/lib/storage.ts.
-  experimental: { serverActions: { bodySizeLimit: "5mb" } },
+  // One assessment save can carry several evidence files (each up to MAX_UPLOAD_MB, default 10 MB).
+  experimental: { serverActions: { bodySizeLimit: "50mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

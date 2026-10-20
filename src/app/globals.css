@@ -1,68 +1,176 @@
 @import "tailwindcss";
 
+/* Dark mode follows <html data-theme="dark">, set before paint by the script in src/app/layout.tsx. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens. Change the palette here only; every component uses these.
+   Brand: deep ocean blue (trust, networks) with an amber accent (readiness).
+   --------------------------------------------------------------------------- */
 :root {
-  --ink: #0f1d2e;
-  --muted: #4b5b6e;
-  --line: #d9e1ea;
+  color-scheme: light;
+  --ink: #0b1726;
+  --muted: #55657b;
+  --line: #e1e7ef;
+  --line-strong: #cbd5e1;
   --paper: #ffffff;
-  --wash: #f4f7fa;
-  --brand: #0b5c7a;
+  --wash: #f5f7fb;
+  --sunken: #eef2f7;
+
+  --brand: #0a6286;
+  --brand-strong: #074a66;
   --brand-ink: #ffffff;
-  --brand-soft: #e3f1f6;
+  --brand-soft: #e7f3f8;
+  --brand-2: #0f8f9a; /* teal, for gradients */
+
   --accent: #d97706;
-  --ok: #157f3b;
+  --accent-ink: #ffffff;
+  --accent-soft: #fff4e5;
+
+  --ok: #15803d;
+  --ok-soft: #dcf5e4;
   --warn: #a16207;
+  --warn-soft: #fdf6cf;
   --bad: #b42318;
+  --bad-soft: #fde4e2;
+
+  /* Maturity heat scale, level 1 → 5 */
+  --heat-1: #fde4e2;
+  --heat-2: #fdebcf;
+  --heat-3: #fdf6cf;
+  --heat-4: #d7f2df;
+  --heat-5: #a7dfbb;
+
+  --shadow: 0 1px 2px rgb(11 23 38 / 0.05), 0 1px 3px rgb(11 23 38 / 0.06);
+  --shadow-lg: 0 10px 30px -12px rgb(11 23 38 / 0.25);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e6edf5;
+  --muted: #98a8bc;
+  --line: #1e2c40;
+  --line-strong: #2c3d55;
+  --paper: #0f1b2b;
+  --wash: #0a1422;
+  --sunken: #0c1726;
+
+  --brand: #4bb8e0;
+  --brand-strong: #7fd0ee;
+  --brand-ink: #04131d;
+  --brand-soft: #0f2d40;
+  --brand-2: #2cc5c0;
+
+  --accent: #fbbf24;
+  --accent-ink: #1d1402;
+  --accent-soft: #2e230a;
+
+  --ok: #4ade80;
+  --ok-soft: #0f2e1c;
+  --warn: #facc15;
+  --warn-soft: #2d2708;
+  --bad: #f87171;
+  --bad-soft: #3a1515;
+
+  --heat-1: #4a1d1d;
+  --heat-2: #4a3013;
+  --heat-3: #43400f;
+  --heat-4: #164228;
+  --heat-5: #1d5c37;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 10px 30px -12px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-paper: var(--paper);
   --color-wash: var(--wash);
+  --color-sunken: var(--sunken);
   --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-2: var(--brand-2);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --shadow-card: var(--shadow);
+  --shadow-float: var(--shadow-lg);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--paper);
+  background: var(--wash);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 25%, transparent);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
-@utility container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
-@utility card { @apply rounded-lg border border-line bg-paper p-5; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50; }
-@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50 bg-brand text-brand-ink hover:bg-[#084a63]; }
-@utility btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50 border border-line bg-paper text-ink hover:bg-wash; }
-@utility btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50 bg-bad text-white hover:bg-[#912018]; }
-@utility input { @apply w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none; }
-@utility label { @apply mb-1 block text-sm font-medium text-ink; }
-@utility h1 { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
+/* ---------- Reusable utilities ---------- */
+@utility container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+@utility card { @apply rounded-xl border border-line bg-paper p-5 shadow-card; }
+@utility card-hover { @apply transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-float; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-ink shadow-card transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-paper px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand/50 hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-sunken hover:text-ink; }
+@utility btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-paper transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility input { @apply w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-sm text-ink shadow-card transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-ink; }
+@utility eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand; }
+@utility h1 { @apply text-3xl font-bold tracking-tight text-balance sm:text-4xl; }
 @utility h2 { @apply text-xl font-semibold tracking-tight sm:text-2xl; }
-@utility lead { @apply text-lg text-muted; }
-@utility pill { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+@utility lead { @apply text-lg leading-relaxed text-muted; }
+@utility pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap; }
 @utility table { @apply w-full border-collapse text-sm; }
+@utility hero-bg {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--brand-2) 22%, transparent), transparent 60%),
+    radial-gradient(50rem 25rem at -10% 110%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 60%),
+    var(--paper);
+}
+@utility grid-pattern {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
 
 @layer components {
-  .table th { @apply border-b border-line bg-wash px-3 py-2 text-left font-semibold; }
-  .table td { @apply border-b border-line px-3 py-2 align-top; }
+  .table thead th { @apply border-b border-line bg-sunken px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+  .table tbody th { @apply border-b border-line px-3 py-2.5 text-left align-top font-medium; }
+  .table td { @apply border-b border-line px-3 py-2.5 align-top; }
+  .table tbody tr { @apply transition-colors hover:bg-sunken/60; }
   .prose-plain p { @apply mb-4 leading-relaxed; }
 }
 
 @media print {
   header, nav, footer, .print\:hidden { display: none !important; }
   main { padding: 0 !important; }
+  body { background: #fff; }
 }

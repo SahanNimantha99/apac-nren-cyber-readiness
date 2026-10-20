@@ -1,5 +1,8 @@
-# Caddy obtains and renews a Let's Encrypt certificate for $DOMAIN automatically.
+# Caddy obtains and renews a Let's Encrypt HTTPS certificate for $DOMAIN automatically.
 {$DOMAIN} {
 	encode zstd gzip
+	request_body {
+		max_size 60MB
+	}
 	reverse_proxy app:3000
 }

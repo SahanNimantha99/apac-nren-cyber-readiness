@@ -25,7 +25,7 @@ export default async function Mfa() {
           <img src={qr!} alt="QR code for authenticator app setup" width={200} height={200} className="mx-auto my-4 rounded border border-line" />
           <details className="mb-4 text-sm">
             <summary className="cursor-pointer text-brand">Can&apos;t scan? Enter the key manually</summary>
-            <code className="mt-2 block break-all rounded bg-wash p-2">{setup.secret}</code>
+            <code className="mt-2 block break-all rounded bg-sunken p-2">{setup.secret}</code>
           </details>
         </>
       )}

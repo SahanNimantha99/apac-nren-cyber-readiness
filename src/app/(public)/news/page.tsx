@@ -1,3 +1,4 @@
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import Link from "next/link";
 import { db } from "@/lib/db";
 
@@ -6,11 +7,12 @@ export const metadata = { title: "News and updates" };
 export default async function News() {
   const posts = await db.newsPost.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } });
   return (
-    <div className="container-page max-w-3xl py-12">
-      <h1 className="h1">News and updates</h1>
-      <ul className="mt-8 divide-y divide-line">
+    <>
+    <PublicPageHeader eyebrow="News" title="News and updates" intro="Project milestones, events and published results." />
+    <div className="container-page max-w-3xl py-10">
+      <ul className="space-y-4">
         {posts.map((p) => (
-          <li key={p.id} className="py-5">
+          <li key={p.id} className="card card-hover">
             <p className="text-sm text-muted">{p.publishedAt.toLocaleDateString("en-GB", { dateStyle: "long" })}</p>
             <h2 className="mt-1 text-lg font-semibold">
               <Link href={`/news/${p.slug}`} className="hover:underline">{p.title}</Link>
@@ -20,5 +22,6 @@ export default async function News() {
         ))}
       </ul>
     </div>
+    </>
   );
 }

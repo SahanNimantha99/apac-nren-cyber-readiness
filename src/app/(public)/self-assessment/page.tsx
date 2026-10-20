@@ -1,3 +1,4 @@
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { SelfAssessment } from "@/components/SelfAssessment";
 import { db } from "@/lib/db";
 import { DOMAINS } from "@/lib/framework-data";
@@ -19,13 +20,14 @@ export default async function SelfAssessmentPage() {
   const regional = year ? regionalAverage(await publishedScores(year)) : null;
 
   return (
-    <div className="container-page py-12">
-      <h1 className="h1">NREN cybersecurity self-assessment</h1>
-      <p className="lead mt-3 max-w-3xl">
-        The same 19 questions as the APAC NREN Cybersecurity Readiness Benchmark. Pick the statement that best describes
-        your network today. Your Readiness Index, domain levels and next steps update as you go. It takes about 15 minutes.
-      </p>
-      <div className="mt-8">
+    <>
+    <PublicPageHeader
+      eyebrow="Free tool · nothing is stored"
+      title="NREN cybersecurity self-assessment"
+      intro="The same 19 questions as the APAC NREN Cybersecurity Readiness Benchmark. Pick the statement that best describes your network today. Your Readiness Index, domain levels and next steps update as you go. It takes about 15 minutes."
+    />
+    <div className="container-page py-10">
+      <div>
         <SelfAssessment
           questions={questions.map((q) => ({ code: q.code, domainKey: q.domain.key, text: q.text, help: q.help, options: q.opts }))}
           domains={DOMAINS.map((d) => ({ key: d.key, name: d.name }))}
@@ -36,5 +38,6 @@ export default async function SelfAssessmentPage() {
         />
       </div>
     </div>
+    </>
   );
 }

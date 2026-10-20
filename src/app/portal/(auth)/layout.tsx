@@ -1,15 +1,48 @@
 import Link from "next/link";
+import { Award, Lock, ShieldCheck } from "lucide-react";
+import { LogoMark } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const dynamic = "force-dynamic";
 
+const POINTS = [
+  { icon: ShieldCheck, text: "Update your NREN's readiness answers once a year, with evidence." },
+  { icon: Award, text: "See your Readiness Index, domain levels and benchmark badge." },
+  { icon: Lock, text: "Two-factor sign-in. Your answers are visible only to your NREN and the project team." },
+];
+
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main id="main" className="flex flex-1 flex-col items-center bg-wash px-4 py-10">
-      <Link href="/" className="mb-6 flex items-center gap-2 font-bold">
-        <span aria-hidden className="grid h-8 w-8 place-items-center rounded-md bg-brand text-sm text-brand-ink">CR</span>
-        APAC NREN Cyber Readiness · Portal
-      </Link>
-      {children}
+    <main id="main" className="grid flex-1 lg:grid-cols-[1fr_1.1fr]">
+      <aside className="relative hidden overflow-hidden bg-brand-strong p-12 text-white lg:flex lg:flex-col lg:justify-between dark:bg-brand-soft">
+        <div className="grid-pattern absolute inset-0 opacity-20" aria-hidden />
+        <Link href="/" className="relative flex items-center gap-2.5 font-bold">
+          <span className="rounded-xl bg-white p-1"><LogoMark className="h-8 w-8" /></span>
+          APAC NREN Cyber Readiness
+        </Link>
+        <div className="relative max-w-md">
+          <h2 className="text-3xl font-bold tracking-tight">The NREN portal</h2>
+          <ul className="mt-8 space-y-5">
+            {POINTS.map((p) => (
+              <li key={p.text} className="flex gap-3 text-white/85">
+                <p.icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+                {p.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="relative text-sm text-white/60">An ISIF Asia Fellowship project supported by the APNIC Foundation.</p>
+      </aside>
+      <div className="flex flex-col bg-sunken">
+        <div className="flex items-center justify-between p-4 sm:p-6">
+          <Link href="/" className="flex items-center gap-2 font-bold lg:invisible">
+            <LogoMark className="h-8 w-8" />
+            <span className="text-sm">APAC NREN Cyber Readiness</span>
+          </Link>
+          <ThemeToggle />
+        </div>
+        <div className="flex flex-1 flex-col items-center justify-center px-4 pb-16">{children}</div>
+      </div>
     </main>
   );
 }

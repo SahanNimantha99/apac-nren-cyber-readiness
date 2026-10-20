@@ -40,7 +40,7 @@ export default async function Rounds() {
           <section key={r.id} className="card">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="h2">
-                {r.year} round {r.isBaseline && <span className="pill ml-1 bg-wash text-muted">baseline</span>}
+                {r.year} round {r.isBaseline && <span className="pill ml-1 bg-sunken text-muted">baseline</span>}
               </h2>
               <StatusPill status={r.status} kind="round" />
             </div>

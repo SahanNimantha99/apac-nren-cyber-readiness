@@ -1,22 +1,20 @@
-# Production on a single server (VM/VPS): app + PostgreSQL + Caddy (automatic HTTPS).
-#   1. Point your domain's DNS A/AAAA record at the server.
-#   2. Copy .env.production.example to .env.production and fill it in.
-#   3. docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Production on one DigitalOcean droplet: app + PostgreSQL + Caddy (automatic HTTPS).
+# Full steps: docs/DEPLOY.md
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 services:
   app:
     build: .
     restart: unless-stopped
     env_file: .env.production
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
-      DIRECT_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
     volumes:
       - storage:/app/storage # evidence uploads and tool files (back this up)
     depends_on:
       db:
         condition: service_healthy
+        required: false # not started when you use a managed database
+    mem_limit: 640m
 
-  # One-off admin tasks (seed, survey import). Not started by "up"; run with:
+  # One-off admin tasks (seed, survey import). Run with:
   #   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm tools npx prisma db seed
   tools:
     build:
@@ -24,17 +22,14 @@ services:
       target: build
     profiles: ["tools"]
     env_file: .env.production
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
-      DIRECT_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
     volumes:
       - ./data/private:/app/data/private:ro # survey file and coding, never baked into the image
-    depends_on:
-      db:
-        condition: service_healthy
 
+  # PostgreSQL on the droplet. Enabled by COMPOSE_PROFILES=localdb in .env.production;
+  # remove that line when you move to a managed database.
   db:
     image: postgres:16.4-alpine
+    profiles: ["localdb"]
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -46,7 +41,8 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       retries: 10
-    # No published port: the database is reachable only from the app container.
+    mem_limit: 256m
+    # No published port: only the app container can reach the database.
 
   caddy:
     image: caddy:2.8.4-alpine
@@ -54,6 +50,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     environment:
       DOMAIN: ${DOMAIN}
     volumes:

@@ -28,7 +28,7 @@ export default async function Reports() {
             {tools.map((t) => (
               <li key={t.id}>
                 <div className="flex justify-between text-sm"><span>{t.title}</span><strong className="tabular-nums">{t.downloads}</strong></div>
-                <div className="h-2 rounded-full bg-wash"><div className="h-2 rounded-full bg-brand" style={{ width: `${total ? (t.downloads / Math.max(...tools.map((x) => x.downloads))) * 100 : 0}%` }} /></div>
+                <div className="h-2 rounded-full bg-sunken"><div className="h-2 rounded-full bg-brand" style={{ width: `${total ? (t.downloads / Math.max(...tools.map((x) => x.downloads))) * 100 : 0}%` }} /></div>
               </li>
             ))}
           </ul>

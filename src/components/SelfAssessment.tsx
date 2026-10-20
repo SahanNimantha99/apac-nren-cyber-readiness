@@ -49,7 +49,7 @@ export function SelfAssessment({
                         <span>{o.label}</span>
                       </label>
                     ))}
-                    <label className="flex cursor-pointer gap-3 rounded-md p-2.5 text-sm text-muted has-[:checked]:bg-wash">
+                    <label className="flex cursor-pointer gap-3 rounded-md p-2.5 text-sm text-muted has-[:checked]:bg-sunken">
                       <input type="radio" name={q.code} checked={levels[q.code] === 0} onChange={() => setLevels((s) => ({ ...s, [q.code]: 0 }))} className="mt-0.5" />
                       <span>Don&apos;t know (left out of the score)</span>
                     </label>
@@ -97,7 +97,7 @@ export function SelfAssessment({
                     <span className="truncate">{d.name}</span>
                     <span className="tabular-nums">{hasAny ? v.toFixed(1) : "–"}</span>
                   </div>
-                  <div className="relative mt-1 h-2 rounded-full bg-wash">
+                  <div className="relative mt-1 h-2 rounded-full bg-sunken">
                     {hasAny && <div className="h-2 rounded-full bg-brand" style={{ width: `${(v / 5) * 100}%` }} />}
                     {regional && (
                       <div className="absolute -top-0.5 h-3 w-0.5 bg-accent" style={{ left: `${(regional.domains[d.key] / 5) * 100}%` }} title={`Regional average ${regional.domains[d.key].toFixed(1)}`} />
@@ -109,7 +109,7 @@ export function SelfAssessment({
           </ul>
           {regional && <p className="text-xs text-muted"><span className="inline-block h-2 w-0.5 bg-accent align-middle" /> marks the regional average</p>}
           <p className="text-xs text-muted">{answered}/{questions.length} answered{!done && " · answer all questions to see your next steps"}</p>
-          <p className="rounded bg-wash p-2 text-xs text-muted">Private: your answers stay in this browser tab and are never sent or stored.</p>
+          <p className="rounded bg-sunken p-2 text-xs text-muted">Private: your answers stay in this browser tab and are never sent or stored.</p>
           <div className="flex flex-wrap gap-2 print:hidden">
             <button type="button" className="btn-secondary" onClick={() => window.print()} disabled={!answers.length}>Save as PDF</button>
             <button type="button" className="btn-secondary" onClick={() => setLevels({})} disabled={!answered}>Start again</button>

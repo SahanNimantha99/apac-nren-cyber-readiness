@@ -5,9 +5,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL") // pooled connection used by the app (Supabase: port 6543, ?pgbouncer=true)
-  directUrl = env("DIRECT_URL")   // direct connection used for migrations (Supabase: port 5432)
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 // ---------- Organisations and people ----------

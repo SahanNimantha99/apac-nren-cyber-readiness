@@ -57,7 +57,7 @@ export default async function Scorecard({ params, searchParams }: Params) {
               <Link
                 key={r.id}
                 href={`/results/${id.publicSlug}?year=${r.round.year}`}
-                className={`pill ${r.round.year === current.round.year ? "bg-brand text-brand-ink" : "bg-wash text-ink"}`}
+                className={`pill ${r.round.year === current.round.year ? "bg-brand text-brand-ink" : "bg-sunken text-ink"}`}
               >
                 {r.round.year}
               </Link>
@@ -134,15 +134,15 @@ export default async function Scorecard({ params, searchParams }: Params) {
                   <div className="flex items-center justify-between gap-3">
                     <span>{meta.label}</span>
                     {c?.result === "PASS" ? (
-                      <span className="pill shrink-0 bg-[#d3f0dc] text-ok">✓ Verified</span>
+                      <span className="pill shrink-0 bg-ok-soft text-ok">✓ Verified</span>
                     ) : c?.result === "PARTIAL" ? (
-                      <span className="pill shrink-0 bg-[#fef7c3] text-warn">◐ Partial</span>
+                      <span className="pill shrink-0 bg-warn-soft text-warn">◐ Partial</span>
                     ) : c?.result === "FAIL" ? (
-                      <span className="pill shrink-0 bg-[#fde2e1] text-bad">✗ Not met</span>
+                      <span className="pill shrink-0 bg-bad-soft text-bad">✗ Not met</span>
                     ) : c?.result === "NO_DATA" ? (
-                      <span className="pill shrink-0 bg-wash text-muted">No public data</span>
+                      <span className="pill shrink-0 bg-sunken text-muted">No public data</span>
                     ) : (
-                      <span className="pill shrink-0 bg-wash text-muted">Not checked</span>
+                      <span className="pill shrink-0 bg-sunken text-muted">Not checked</span>
                     )}
                   </div>
                   {c && (
@@ -169,7 +169,7 @@ export default async function Scorecard({ params, searchParams }: Params) {
         </div>
       )}
 
-      <div className="card mt-6 bg-wash">
+      <div className="card mt-6 bg-sunken">
         <h2 className="font-semibold">Show this benchmark on your website</h2>
         <p className="mt-1 text-sm text-muted">Copy this HTML to embed your {current.round.year} Readiness Benchmark badge.</p>
         <pre className="mt-3 overflow-x-auto rounded bg-paper p-3 text-xs">

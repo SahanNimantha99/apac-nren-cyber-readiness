@@ -22,7 +22,7 @@ export default async function Questions({ searchParams }: { searchParams: Promis
       </p>
       <nav className="flex gap-2" aria-label="Year">
         {years.map((y) => (
-          <Link key={y} href={`?year=${y}`} className={`pill ${y === year ? "bg-brand text-brand-ink" : "bg-wash"}`}>{y}</Link>
+          <Link key={y} href={`?year=${y}`} className={`pill ${y === year ? "bg-brand text-brand-ink" : "bg-sunken"}`}>{y}</Link>
         ))}
       </nav>
       <ul className="space-y-3">

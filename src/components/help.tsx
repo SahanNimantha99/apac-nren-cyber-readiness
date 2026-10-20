@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight, ChevronDown, Info } from "lucide-react";
 import { HELP_TIPS, type Guide } from "@/lib/help-content";
 
 /** Collapsible "How this works" box shown at the top of a page. */
@@ -6,15 +7,19 @@ export function HelpTip({ topic, open = false }: { topic: keyof typeof HELP_TIPS
   const tip = HELP_TIPS[topic];
   if (!tip) return null;
   return (
-    <details className="rounded-lg border border-brand/30 bg-brand-soft px-4 py-3 text-sm print:hidden" open={open}>
-      <summary className="cursor-pointer font-semibold text-brand">ⓘ {tip.title}</summary>
+    <details className="group rounded-xl border border-brand/25 bg-brand-soft/70 px-4 py-3 text-sm print:hidden" open={open}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-brand [&::-webkit-details-marker]:hidden">
+        <Info className="h-4 w-4 shrink-0" aria-hidden />
+        <span className="flex-1">{tip.title}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" aria-hidden />
+      </summary>
       <ol className="mt-2 list-decimal space-y-1 pl-5">
         {tip.steps.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ol>
-      <Link href={`/portal/help?guide=${tip.guide.id}#${tip.guide.section}`} className="mt-2 inline-block font-semibold text-brand hover:underline">
-        Read the full guide →
+      <Link href={`/portal/help?guide=${tip.guide.id}#${tip.guide.section}`} className="mt-2 inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+        Read the full guide <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </Link>
     </details>
   );
@@ -48,7 +53,7 @@ export function GuideView({ guide }: { guide: Guide }) {
               </ol>
             )}
             {s.tips && (
-              <div className="mt-4 rounded-md bg-wash p-3 text-sm">
+              <div className="mt-4 rounded-lg bg-sunken p-3 text-sm">
                 <p className="font-semibold">Good to know</p>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {s.tips.map((t) => (

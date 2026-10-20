@@ -68,7 +68,7 @@ export default async function Assessment() {
         <StatusPill status={status} />
       </div>
       {sub?.status === "RETURNED" && sub.reviewNote && (
-        <div className="card mt-4 border-bad/40 bg-[#fde2e1]">
+        <div className="card mt-4 border-bad/40 bg-bad-soft">
           <strong>Returned by the project team:</strong> {sub.reviewNote}
         </div>
       )}

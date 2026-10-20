@@ -1,3 +1,4 @@
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { db } from "@/lib/db";
 import { DOMAINS } from "@/lib/framework-data";
 
@@ -6,16 +7,18 @@ export const metadata = { title: "Tools and resources" };
 export default async function Tools() {
   const tools = await db.tool.findMany({ where: { published: true }, orderBy: { releasedAt: "desc" } });
   return (
-    <div className="container-page py-12">
-      <h1 className="h1">Tools and resources</h1>
-      <p className="lead mt-2 max-w-3xl">
-        Free tools and reports from the project, published under Creative Commons. Use them to check and improve your NREN&apos;s readiness.
-      </p>
-      <ul className="mt-8 grid gap-4 md:grid-cols-2">
+    <>
+    <PublicPageHeader
+      eyebrow="Open resources"
+      title="Tools and resources"
+      intro="Free tools and reports from the project, published under Creative Commons. Use them to check and improve your NREN's readiness."
+    />
+    <div className="container-page py-10">
+      <ul className="grid gap-4 md:grid-cols-2">
         {tools.map((t) => {
           const domain = DOMAINS.find((d) => d.key === t.domainKey);
           return (
-            <li key={t.id} className="card flex flex-col">
+            <li key={t.id} className="card card-hover flex flex-col">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-lg font-semibold">{t.title}</h2>
                 {domain && <span className="pill shrink-0 bg-brand-soft text-brand">{domain.name}</span>}
@@ -53,5 +56,6 @@ export default async function Tools() {
         })}
       </ul>
     </div>
+    </>
   );
 }

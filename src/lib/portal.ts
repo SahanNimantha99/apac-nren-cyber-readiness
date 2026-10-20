@@ -55,6 +55,6 @@ export async function saveEvidence(nrenId: string, file: File) {
   if (!ALLOWED[ext]) throw new Error(`File type ${ext || "(none)"} is not allowed. Use PDF, image, text, DOCX, XLSX or CSV.`);
   if (file.size > MAX_UPLOAD_BYTES) throw new Error(`Evidence files must be ${MAX_UPLOAD_BYTES / 1024 / 1024} MB or smaller. For larger documents, add a link instead.`);
   const stored = `${randomBytes(16).toString("hex")}${ext}`;
-  await putFile(evidenceKey(nrenId, stored), Buffer.from(await file.arrayBuffer()), ALLOWED[ext]);
+  await putFile(evidenceKey(nrenId, stored), Buffer.from(await file.arrayBuffer()));
   return { stored, original: file.name.slice(0, 200) };
 }

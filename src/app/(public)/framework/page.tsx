@@ -1,3 +1,4 @@
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import Link from "next/link";
 import { DOMAINS, MATURITY_LEVELS, PUBLIC_CHECKS, ROADMAP } from "@/lib/framework-data";
 import { getScoringSettings } from "@/lib/scoring";
@@ -16,18 +17,16 @@ export default async function Framework() {
   const totalW = Object.values(scoring.weights).reduce((s, w) => s + w, 0);
 
   return (
-    <div className="container-page py-12">
-      <h1 className="h1">Framework and method</h1>
-      <p className="lead mt-3 max-w-3xl">
-        Every NREN is assessed in 7 operational security domains. Each domain gets a maturity level from 1 to 5, and the
-        levels are combined into a Readiness Index from 0 to 100. The framework is rooted in the GÉANT Security Baseline
-        and ENISA models, adapted for lower-resourced Asia-Pacific NRENs and validated with the community at APAN62.
-      </p>
-      <p className="mt-4">
-        <Link href="/self-assessment" className="btn-primary">Try the free self-assessment</Link>
-      </p>
-
-      <h2 className="h2 mt-12">Maturity levels</h2>
+    <>
+    <PublicPageHeader
+      eyebrow="Method"
+      title="Framework and method"
+      intro="Every NREN is assessed in 7 operational security domains. Each domain gets a maturity level from 1 to 5, and the levels are combined into a Readiness Index from 0 to 100. The framework is rooted in the GÉANT Security Baseline and ENISA models, adapted for lower-resourced Asia-Pacific NRENs and validated with the community at APAN62."
+    >
+      <Link href="/self-assessment" className="btn-primary">Try the free self-assessment</Link>
+    </PublicPageHeader>
+    <div className="container-page py-10">
+      <h2 className="h2">Maturity levels</h2>
       <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {MATURITY_LEVELS.map((m) => (
           <li key={m.level} className="card">
@@ -124,7 +123,7 @@ export default async function Framework() {
         ))}
       </ol>
 
-      <div className="card mt-10 bg-wash text-sm">
+      <div className="card mt-10 bg-sunken text-sm">
         <p><strong>Method version {scoring.version}.</strong> {scoring.note}</p>
         <p className="mt-2 text-muted">
           If the method changes, past scores are recalculated with the new method so years stay comparable, and the
@@ -132,5 +131,6 @@ export default async function Framework() {
         </p>
       </div>
     </div>
+    </>
   );
 }

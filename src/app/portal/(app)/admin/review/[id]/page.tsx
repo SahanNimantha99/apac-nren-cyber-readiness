@@ -76,7 +76,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
                 const changed = a && last && a.level !== last.level;
                 const check = q.checkKey ? checks.find((c) => c.checkKey === q.checkKey) : null;
                 return (
-                  <tr key={q.code} className={changed ? (a!.level > last!.level ? "bg-[#effaf2]" : "bg-[#fff1f0]") : ""}>
+                  <tr key={q.code} className={changed ? (a!.level > last!.level ? "bg-ok-soft/50" : "bg-bad-soft/50") : ""}>
                     <td>
                       <span className="text-xs text-muted">{q.code}</span> {q.text}
                       {q.checkKey && (

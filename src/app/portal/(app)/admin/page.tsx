@@ -30,7 +30,7 @@ export default async function AdminHome() {
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.label}>
-            <Link href={t.href} className={`card block hover:border-brand ${t.hot ? "border-accent bg-[#fff7ed]" : ""}`}>
+            <Link href={t.href} className={`card block hover:border-brand ${t.hot ? "border-accent bg-accent-soft" : ""}`}>
               <p className="text-sm text-muted">{t.label}</p>
               <p className="text-3xl font-bold tabular-nums">{t.value}</p>
             </Link>

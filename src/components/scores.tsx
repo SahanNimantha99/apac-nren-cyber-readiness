@@ -2,7 +2,7 @@ import { DOMAINS } from "@/lib/framework-data";
 
 // Sequential scale for maturity 1..5. The number is always printed too,
 // so colour is never the only signal.
-const HEAT = ["#fde2e1", "#fdecc8", "#fef7c3", "#d3f0dc", "#9fdcb4"];
+const HEAT = ["var(--heat-1)", "var(--heat-2)", "var(--heat-3)", "var(--heat-4)", "var(--heat-5)"];
 
 export function heatColor(level: number) {
   const i = Math.min(4, Math.max(0, Math.round(level) - 1));
@@ -56,7 +56,7 @@ export function DomainBars({
                 )}
               </span>
             </div>
-            <div className="relative h-2.5 rounded-full bg-wash">
+            <div className="relative h-2.5 rounded-full bg-sunken">
               <div className="h-2.5 rounded-full bg-brand" style={{ width: `${(v / 5) * 100}%` }} />
               {p !== undefined && (
                 <div

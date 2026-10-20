@@ -1,3 +1,4 @@
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { Paragraphs } from "@/components/Paragraphs";
 import { db } from "@/lib/db";
 import { publicIdentity } from "@/lib/public-data";
@@ -18,9 +19,10 @@ export default async function About() {
   const anonCount = nrens.length - named.length;
 
   return (
-    <div className="container-page py-12">
-      <h1 className="h1">{page?.title ?? "About the project"}</h1>
-      <div className="mt-6 grid gap-10 lg:grid-cols-[2fr_1fr]">
+    <>
+    <PublicPageHeader eyebrow="ISIF Asia Fellowship · APNIC Foundation" title={page?.title ?? "About the project"} />
+    <div className="container-page py-10">
+      <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
         <div className="max-w-prose text-lg">{page && <Paragraphs text={page.body} />}</div>
         <aside className="space-y-6">
           <div className="card">
@@ -56,5 +58,6 @@ export default async function About() {
         ))}
       </ol>
     </div>
+    </>
   );
 }

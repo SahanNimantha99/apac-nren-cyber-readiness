@@ -7,11 +7,11 @@ import { HelpTip } from "@/components/help";
 export const metadata = { title: "Technical checks" };
 
 const CHECK_STYLE: Record<string, string> = {
-  PASS: "bg-[#d3f0dc]",
-  PARTIAL: "bg-[#fef7c3]",
-  FAIL: "bg-[#fde2e1]",
-  NO_DATA: "bg-wash",
-  NOT_APPLICABLE: "bg-wash",
+  PASS: "bg-ok-soft",
+  PARTIAL: "bg-warn-soft",
+  FAIL: "bg-bad-soft",
+  NO_DATA: "bg-sunken",
+  NOT_APPLICABLE: "bg-sunken",
 };
 
 export default async function Checks({ searchParams }: { searchParams: Promise<{ nren?: string }> }) {

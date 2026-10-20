@@ -140,7 +140,7 @@ export function AssessmentForm(props: {
                 {lastYear}: {lastOverall.toFixed(0)} ({estimate.overall - lastOverall >= 0 ? "+" : ""}{(estimate.overall - lastOverall).toFixed(1)})
               </p>
             )}
-            <p className="mt-2 rounded bg-[#fef7c3] px-2 py-1 text-xs font-semibold text-warn">Estimate, pending review</p>
+            <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-xs font-semibold text-warn">Estimate, pending review</p>
           </div>
           <ul className="space-y-1 text-sm">
             {domains.map((d) => (
@@ -159,8 +159,8 @@ export function AssessmentForm(props: {
           </ul>
           <p className="text-xs text-muted">{answered}/{questions.length} answered · {improved} improvement(s)</p>
 
-          {state?.error && <p role="alert" className="rounded bg-[#fde2e1] p-2 text-sm text-bad">{state.error}</p>}
-          {state?.ok && <p role="status" className="rounded bg-[#d3f0dc] p-2 text-sm text-ok">{state.ok}</p>}
+          {state?.error && <p role="alert" className="rounded bg-bad-soft p-2 text-sm text-bad">{state.error}</p>}
+          {state?.ok && <p role="status" className="rounded bg-ok-soft p-2 text-sm text-ok">{state.ok}</p>}
 
           {locked ? (
             <p className="text-sm text-muted">This submission is locked while under review or after approval.</p>

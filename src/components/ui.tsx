@@ -1,27 +1,28 @@
 // Small reusable UI building blocks shared by the public site and the portal.
 // Styling uses the design tokens and utilities in src/app/globals.css.
 
+import { CircleCheck, Info, TriangleAlert } from "lucide-react";
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 // ---------- Status pills ----------
 
 const SUBMISSION_STATUS: Record<string, { label: string; className: string }> = {
-  NOT_STARTED: { label: "Not started", className: "bg-wash text-muted" },
-  DRAFT: { label: "Draft", className: "bg-[#fef7c3] text-warn" },
+  NOT_STARTED: { label: "Not started", className: "bg-sunken text-muted" },
+  DRAFT: { label: "Draft", className: "bg-warn-soft text-warn" },
   SUBMITTED: { label: "Submitted for review", className: "bg-brand-soft text-brand" },
-  RETURNED: { label: "Returned with comments", className: "bg-[#fde2e1] text-bad" },
-  APPROVED: { label: "Approved", className: "bg-[#d3f0dc] text-ok" },
+  RETURNED: { label: "Returned with comments", className: "bg-bad-soft text-bad" },
+  APPROVED: { label: "Approved", className: "bg-ok-soft text-ok" },
 };
 
 const ROUND_STATUS: Record<string, { label: string; className: string }> = {
-  DRAFT: { label: "Draft", className: "bg-wash text-muted" },
-  OPEN: { label: "Open", className: "bg-[#d3f0dc] text-ok" },
-  CLOSED: { label: "Closed", className: "bg-[#fef7c3] text-warn" },
+  DRAFT: { label: "Draft", className: "bg-sunken text-muted" },
+  OPEN: { label: "Open", className: "bg-ok-soft text-ok" },
+  CLOSED: { label: "Closed", className: "bg-warn-soft text-warn" },
   PUBLISHED: { label: "Published", className: "bg-brand-soft text-brand" },
 };
 
 export function StatusPill({ status, kind = "submission" }: { status: string; kind?: "submission" | "round" }) {
-  const s = (kind === "round" ? ROUND_STATUS : SUBMISSION_STATUS)[status] ?? { label: status.toLowerCase(), className: "bg-wash text-muted" };
+  const s = (kind === "round" ? ROUND_STATUS : SUBMISSION_STATUS)[status] ?? { label: status.toLowerCase(), className: "bg-sunken text-muted" };
   return <span className={`pill ${s.className}`}>{s.label}</span>;
 }
 
@@ -30,14 +31,15 @@ export const submissionStatusLabel = (status: string) => SUBMISSION_STATUS[statu
 // ---------- Notices ----------
 
 export function Notice({ tone, children }: { tone: "error" | "success" | "info"; children: ReactNode }) {
-  const cls = {
-    error: "border-bad/30 bg-[#fde2e1] text-bad",
-    success: "border-ok/30 bg-[#d3f0dc] text-ok",
-    info: "border-line bg-wash text-ink",
+  const { cls, Icon } = {
+    error: { cls: "border-bad/30 bg-bad-soft text-bad", Icon: TriangleAlert },
+    success: { cls: "border-ok/30 bg-ok-soft text-ok", Icon: CircleCheck },
+    info: { cls: "border-line bg-sunken text-ink", Icon: Info },
   }[tone];
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-3 py-2 text-sm ${cls}`}>
-      {children}
+    <p role={tone === "error" ? "alert" : "status"} className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm ${cls}`}>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <span>{children}</span>
     </p>
   );
 }
@@ -49,7 +51,7 @@ export function PageHeader({ title, intro, actions }: { title: string; intro?: R
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 className="h1">{title}</h1>
-        {intro && <p className="mt-1 max-w-3xl text-muted">{intro}</p>}
+        {intro && <p className="mt-2 max-w-3xl text-muted">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

@@ -1,73 +1,122 @@
 import Link from "next/link";
+import { ExternalLink, LogOut } from "lucide-react";
+import { LogoMark } from "@/components/Logo";
+import { PortalNav, PortalSidebar, type NavGroup } from "@/components/PortalNav";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { logout } from "../actions/auth";
 
 export const dynamic = "force-dynamic";
 
-const NREN_NAV = [
-  { href: "/portal", label: "Dashboard" },
-  { href: "/portal/assessment", label: "Annual assessment" },
-  { href: "/portal/recommendations", label: "Recommendations" },
-  { href: "/portal/history", label: "History" },
-];
-const APPROVER_NAV = [
-  { href: "/portal/team", label: "Team" },
-  { href: "/portal/consent", label: "Publication consent" },
-];
-const ADMIN_NAV = [
-  { href: "/portal/admin", label: "Overview" },
-  { href: "/portal/admin/users", label: "Sign-ups & users" },
-  { href: "/portal/admin/nrens", label: "NRENs" },
-  { href: "/portal/admin/rounds", label: "Rounds & publishing" },
-  { href: "/portal/admin/review", label: "Review queue" },
-  { href: "/portal/admin/checks", label: "Technical checks" },
-  { href: "/portal/admin/questions", label: "Question bank" },
-  { href: "/portal/admin/content", label: "Content & tools" },
-  { href: "/portal/admin/settings", label: "Scoring settings" },
-  { href: "/portal/admin/reports", label: "Reports" },
-  { href: "/portal/admin/audit", label: "Audit log" },
-];
+async function navFor(role: string): Promise<NavGroup[]> {
+  const help: NavGroup = { title: "Support", items: [{ href: "/portal/help", label: "Help & guide", icon: "help" }] };
+  if (role === "ADMIN") {
+    const [pending, queue] = await Promise.all([
+      db.user.count({ where: { status: "PENDING" } }),
+      db.submission.count({ where: { status: "SUBMITTED" } }),
+    ]);
+    return [
+      {
+        title: "Project admin",
+        items: [
+          { href: "/portal/admin", label: "Overview", icon: "dashboard" },
+          { href: "/portal/admin/users", label: "Sign-ups & users", icon: "users", badge: pending },
+          { href: "/portal/admin/review", label: "Review queue", icon: "review", badge: queue },
+          { href: "/portal/admin/rounds", label: "Rounds & publishing", icon: "rounds" },
+        ],
+      },
+      {
+        title: "Data",
+        items: [
+          { href: "/portal/admin/nrens", label: "NRENs", icon: "nrens" },
+          { href: "/portal/admin/checks", label: "Technical checks", icon: "checks" },
+          { href: "/portal/admin/questions", label: "Question bank", icon: "questions" },
+          { href: "/portal/admin/settings", label: "Scoring settings", icon: "settings" },
+        ],
+      },
+      {
+        title: "Site",
+        items: [
+          { href: "/portal/admin/content", label: "Content & tools", icon: "content" },
+          { href: "/portal/admin/reports", label: "Reports", icon: "reports" },
+          { href: "/portal/admin/audit", label: "Audit log", icon: "audit" },
+        ],
+      },
+      help,
+    ];
+  }
+  const groups: NavGroup[] = [
+    {
+      title: "My NREN",
+      items: [
+        { href: "/portal", label: "Dashboard", icon: "dashboard" },
+        { href: "/portal/assessment", label: "Annual assessment", icon: "assessment" },
+        { href: "/portal/recommendations", label: "Recommendations", icon: "recommendations" },
+        { href: "/portal/history", label: "History", icon: "history" },
+      ],
+    },
+  ];
+  if (role === "APPROVER") {
+    groups.push({
+      title: "Approver",
+      items: [
+        { href: "/portal/team", label: "Team", icon: "team" },
+        { href: "/portal/consent", label: "Publication consent", icon: "consent" },
+      ],
+    });
+  }
+  return [...groups, help];
+}
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const roleNav = user.role === "ADMIN" ? ADMIN_NAV : user.role === "APPROVER" ? [...NREN_NAV, ...APPROVER_NAV] : NREN_NAV;
-  const nav = [...roleNav, { href: "/portal/help", label: "ⓘ Help & guide" }];
+  const groups = await navFor(user.role);
+  const initials = user.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-line bg-ink text-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/portal" className="flex items-center gap-2 font-bold">
-            <span aria-hidden className="grid h-7 w-7 place-items-center rounded bg-brand text-xs">CR</span>
-            NREN Portal
-            {user.nren && <span className="font-normal text-white/70">· {user.nren.name}</span>}
-            {user.role === "ADMIN" && <span className="pill bg-accent text-white">Project admin</span>}
-          </Link>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-white/80 sm:inline">
-              {user.name} ({user.role.toLowerCase()})
-            </span>
-            <Link href="/" className="text-white/80 hover:text-white">Public site</Link>
+      <header className="sticky top-0 z-40 h-16 border-b border-line bg-paper/85 backdrop-blur print:hidden">
+        <div className="flex h-full items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <PortalNav groups={groups} />
+            <Link href="/portal" className="flex items-center gap-2.5 font-bold">
+              <LogoMark className="h-8 w-8" />
+              <span className="leading-tight">
+                NREN Portal
+                <span className="block text-xs font-medium text-muted">
+                  {user.role === "ADMIN" ? "Project administration" : user.nren?.name}
+                </span>
+              </span>
+            </Link>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/" className="btn-ghost hidden sm:inline-flex">
+              Public site <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+            <ThemeToggle />
+            <div className="hidden items-center gap-2 border-l border-line pl-3 sm:flex">
+              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">
+                {initials}
+              </span>
+              <span className="text-sm leading-tight">
+                <span className="block font-medium">{user.name}</span>
+                <span className="block text-xs text-muted capitalize">{user.role.toLowerCase()}</span>
+              </span>
+            </div>
             <form action={logout}>
-              <button className="rounded border border-white/30 px-3 py-1 hover:bg-white/10">Sign out</button>
+              <button className="btn-ghost" title="Sign out">
+                <LogOut className="h-4 w-4" aria-hidden />
+                <span className="hidden lg:inline">Sign out</span>
+              </button>
             </form>
           </div>
         </div>
       </header>
-      <div className="flex flex-1 flex-col md:flex-row">
-        <nav aria-label="Portal" className="border-b border-line bg-wash md:w-60 md:shrink-0 md:border-b-0 md:border-r">
-          <ul className="flex gap-1 overflow-x-auto p-2 text-sm md:flex-col md:p-3">
-            {nav.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className="block whitespace-nowrap rounded-md px-3 py-2 hover:bg-paper">
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <main id="main" className="min-w-0 flex-1 px-4 py-8 sm:px-8">
-          {children}
+      <div className="flex flex-1">
+        <PortalSidebar groups={groups} />
+        <main id="main" className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-10">
+          <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

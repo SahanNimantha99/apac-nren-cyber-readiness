@@ -19,8 +19,8 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ g
       <PageHeader title="Help & guide" intro={`For ${guide.audience.toLowerCase()}.`} actions={<PrintButton label="Print / save as PDF" />} />
       {isAdmin && (
         <nav aria-label="Guides" className="flex gap-2 print:hidden">
-          <Link href="/portal/help?guide=admin" className={`pill ${guide.id === "admin" ? "bg-brand text-brand-ink" : "bg-wash"}`}>Admin guide</Link>
-          <Link href="/portal/help?guide=nren" className={`pill ${guide.id === "nren" ? "bg-brand text-brand-ink" : "bg-wash"}`}>NREN user guide</Link>
+          <Link href="/portal/help?guide=admin" className={`pill ${guide.id === "admin" ? "bg-brand text-brand-ink" : "bg-sunken"}`}>Admin guide</Link>
+          <Link href="/portal/help?guide=nren" className={`pill ${guide.id === "nren" ? "bg-brand text-brand-ink" : "bg-sunken"}`}>NREN user guide</Link>
         </nav>
       )}
       <GuideView guide={guide} />
