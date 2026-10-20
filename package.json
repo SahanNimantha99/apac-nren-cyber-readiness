@@ -12,7 +12,8 @@
     "db:reset": "prisma migrate reset --force",
     "postinstall": "prisma generate",
     "import:survey": "tsx scripts/import-survey.ts",
-    "start:local": "next build && next start"
+    "start:local": "next build && next start",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",

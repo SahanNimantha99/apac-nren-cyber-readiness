@@ -65,6 +65,18 @@ npx tsx scripts/import-survey.ts "data/private/APAC NREN Cybersecurity Readiness
 npx tsx scripts/import-survey.ts "data/private/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx"
 ```
 
+### Show it to someone (free, from this laptop)
+
+```bash
+# Window 1: the public link (copy the https://….trycloudflare.com address it prints)
+"/c/Program Files (x86)/cloudflared/cloudflared.exe" tunnel --url http://localhost:3001
+
+# Window 2: the app. --url makes links in emails use the public address. Drop --skip after code changes.
+npm run demo -- --skip --url https://<the-address>.trycloudflare.com
+```
+
+The link stays up while both windows are open, and the address changes each time you start the tunnel. Press Ctrl+C in both windows to stop. Emails go to the local Mailpit inbox; to send real emails, fill in the Gmail settings in `.env.demo` (instructions inside the file).
+
 ### Other useful commands
 
 | Command | What it does |
