@@ -1,0 +1,28 @@
+# Local development services: PostgreSQL and Mailpit (a test inbox that
+# catches every email the app sends). Start with: docker compose up -d
+services:
+  db:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nren
+      POSTGRES_PASSWORD: nren_dev_password
+      POSTGRES_DB: nren_readiness
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nren -d nren_readiness"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.20
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # web inbox: http://localhost:8025
+
+volumes:
+  pgdata:

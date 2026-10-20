@@ -1,0 +1,432 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
+import path from "path";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { audit } from "@/lib/audit";
+import { newToken } from "@/lib/crypto";
+import { db } from "@/lib/db";
+import { emails } from "@/lib/emails";
+import { DOMAINS } from "@/lib/framework-data";
+import { sendMail, sendMailToAll } from "@/lib/mail";
+import { BCRYPT_COST } from "@/lib/passwords";
+import { computeAll, getScoringSettings } from "@/lib/scoring";
+import { requireUser, revokeSessions } from "@/lib/session";
+import { MAX_UPLOAD_BYTES, putFile } from "@/lib/storage";
+import type { FormState } from "./auth";
+
+// Project-admin actions. Every action starts with admin(), which rejects anyone else.
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const ROLES = ["EDITOR", "APPROVER", "ADMIN"];
+
+async function admin() {
+  return requireUser(["ADMIN"]);
+}
+
+async function nextAnonLabel() {
+  const used = new Set((await db.nren.findMany({ select: { anonLabel: true } })).map((n) => n.anonLabel));
+  for (let i = 0; i < 702; i++) {
+    const label = "NREN " + (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + (i % 26)));
+    if (!used.has(label)) return label;
+  }
+  return `NREN ${Date.now()}`;
+}
+
+// ---------------- Users and sign-ups ----------------
+
+export async function approveSignup(form: FormData) {
+  const me = await admin();
+  const user = await db.user.findUniqueOrThrow({ where: { id: str(form, "userId") } });
+  if (user.status !== "PENDING") return;
+  let nrenId = str(form, "nrenId");
+  if (nrenId === "NEW") {
+    const name = str(form, "newName");
+    const country = str(form, "newCountry");
+    if (!name || !country) throw new Error("New NREN needs a name and country.");
+    const created = await db.nren.create({
+      data: { name, fullName: str(form, "newFullName") || name, country, slug: slugify(name), anonLabel: await nextAnonLabel() },
+    });
+    await audit(me.id, "nren.created", created.name);
+    nrenId = created.id;
+  }
+  const nren = await db.nren.findUniqueOrThrow({ where: { id: nrenId } });
+  const role = str(form, "role") === "APPROVER" ? "APPROVER" : "EDITOR";
+  await db.user.update({ where: { id: user.id }, data: { status: "ACTIVE", nrenId, role } });
+  await audit(me.id, "user.approved", user.email, { role, nren: nren.name });
+  await sendMail(user.email, emails.accountApproved(user.name, nren.name));
+  revalidatePath("/portal/admin/users");
+}
+
+export async function rejectSignup(form: FormData) {
+  const me = await admin();
+  const user = await db.user.update({ where: { id: str(form, "userId") }, data: { status: "REJECTED" } });
+  await audit(me.id, "user.rejected", user.email, str(form, "reason"));
+  await sendMail(user.email, emails.accountRejected(user.name, str(form, "reason") || undefined));
+  revalidatePath("/portal/admin/users");
+}
+
+export async function updateUser(form: FormData) {
+  const me = await admin();
+  const id = str(form, "userId");
+  const op = str(form, "op");
+  const user = await db.user.findUniqueOrThrow({ where: { id } });
+  if (user.id === me.id && ["disable", "role", "reset-mfa"].includes(op)) return; // admins cannot lock themselves out
+
+  if (op === "disable") {
+    await db.user.update({ where: { id }, data: { status: "DISABLED" } });
+    await revokeSessions(id);
+  }
+  if (op === "enable") await db.user.update({ where: { id }, data: { status: "ACTIVE", lockedUntil: null, failedLogins: 0 } });
+  if (op === "reset-mfa") {
+    await db.user.update({ where: { id }, data: { totpEnabled: false, totpSecret: null } });
+    await revokeSessions(id);
+  }
+  if (op === "reset-password") {
+    const { token, hash } = newToken();
+    await db.user.update({ where: { id }, data: { resetTokenHash: hash, resetExpires: new Date(Date.now() + 24 * 3600_000) } });
+    await sendMail(user.email, emails.passwordReset(token, 24));
+  }
+  if (op === "role") {
+    const role = str(form, "role");
+    if (ROLES.includes(role) && role !== user.role) {
+      await db.user.update({ where: { id }, data: { role } });
+      await revokeSessions(id); // new permissions take effect at the next sign-in
+    }
+  }
+  await audit(me.id, `user.${op}`, user.email, op === "role" ? str(form, "role") : undefined);
+  revalidatePath("/portal/admin/users");
+}
+
+export async function createUser(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const email = str(form, "email").toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email." };
+  if (await db.user.findUnique({ where: { email } })) return { error: "That email already has an account." };
+  const role = ROLES.includes(str(form, "role")) ? str(form, "role") : "EDITOR";
+  const nrenId = role === "ADMIN" ? null : str(form, "nrenId") || null;
+  if (role !== "ADMIN" && !nrenId) return { error: "Choose the user's NREN." };
+  const nren = nrenId ? await db.nren.findUnique({ where: { id: nrenId } }) : null;
+  const { token, hash } = newToken();
+  const name = str(form, "name") || email;
+  await db.user.create({
+    data: {
+      email,
+      name,
+      role,
+      nrenId,
+      status: "ACTIVE",
+      passwordHash: await bcrypt.hash(randomBytes(24).toString("hex"), BCRYPT_COST), // unusable until they choose one
+      resetTokenHash: hash,
+      resetExpires: new Date(Date.now() + 7 * 24 * 3600_000),
+    },
+  });
+  await sendMail(email, emails.invitation(name, me.name, nren?.name ?? "the project", role, token));
+  await audit(me.id, "user.created", email, { role, nrenId });
+  revalidatePath("/portal/admin/users");
+  return { ok: `Account created and invitation emailed to ${email}.` };
+}
+
+// ---------------- NRENs ----------------
+
+export async function saveNren(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const id = str(form, "id");
+  const data = {
+    name: str(form, "name"),
+    fullName: str(form, "fullName"),
+    country: str(form, "country"),
+    website: str(form, "website") || null,
+    region: str(form, "region") || null,
+    asns: str(form, "asns") || null,
+    mainDomain: str(form, "mainDomain") || null,
+    csirtName: str(form, "csirtName") || null,
+    federation: str(form, "federation") || null,
+    consent: ["NAMED", "ANONYMISED", "HIDDEN"].includes(str(form, "consent")) ? str(form, "consent") : "ANONYMISED",
+    active: form.get("active") === "on",
+  };
+  if (!data.name || !data.country) return { error: "Name and country are required." };
+  if (id) {
+    await db.nren.update({ where: { id }, data: { ...data, anonLabel: str(form, "anonLabel") || undefined } });
+  } else {
+    await db.nren.create({ data: { ...data, fullName: data.fullName || data.name, slug: slugify(data.name), anonLabel: await nextAnonLabel() } });
+  }
+  await audit(me.id, id ? "nren.updated" : "nren.created", data.name, data);
+  revalidatePath("/portal/admin/nrens");
+  return { ok: "Saved." };
+}
+
+// ---------------- Rounds and publishing ----------------
+
+export async function createRound(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const year = Number(str(form, "year"));
+  if (!year || year < 2026 || year > 2100) return { error: "Enter a valid year." };
+  if (await db.round.findUnique({ where: { year } })) return { error: `A ${year} round already exists.` };
+  const deadline = str(form, "deadline");
+  await db.round.create({ data: { year, deadline: deadline ? new Date(deadline) : null } });
+  await audit(me.id, "round.created", String(year));
+  revalidatePath("/portal/admin/rounds");
+  return { ok: `${year} round created as a draft. Review its questions, then open it.` };
+}
+
+/** Copies the latest question set to a new year so each year keeps its own version. */
+async function ensureQuestions(year: number) {
+  if (await db.question.count({ where: { year } })) return;
+  const latest = await db.question.findFirst({ where: { year: { lt: year } }, orderBy: { year: "desc" } });
+  if (!latest) return;
+  const qs = await db.question.findMany({ where: { year: latest.year } });
+  for (const q of qs) {
+    await db.question.create({
+      data: { code: q.code, year, domainId: q.domainId, text: q.text, help: q.help, checkKey: q.checkKey, order: q.order, options: q.options },
+    });
+  }
+}
+
+/** Emails of active NREN editors/approvers, optionally limited to some NRENs. */
+async function nrenContactEmails(nrenIds?: string[]) {
+  const users = await db.user.findMany({
+    where: { status: "ACTIVE", role: { in: ["EDITOR", "APPROVER"] }, nren: { active: true }, nrenId: nrenIds ? { in: nrenIds } : undefined },
+    select: { email: true },
+  });
+  return users.map((u) => u.email);
+}
+
+export async function roundAction(form: FormData) {
+  const me = await admin();
+  const round = await db.round.findUniqueOrThrow({ where: { id: str(form, "roundId") } });
+  const op = str(form, "op");
+
+  if (op === "open") {
+    await db.round.updateMany({ where: { status: "OPEN", id: { not: round.id } }, data: { status: "CLOSED" } });
+    await ensureQuestions(round.year);
+    await db.round.update({ where: { id: round.id }, data: { status: "OPEN", opensAt: new Date() } });
+    await sendMailToAll(await nrenContactEmails(), emails.roundOpened(round.year, round.deadline));
+  }
+  if (op === "close") await db.round.update({ where: { id: round.id }, data: { status: "CLOSED" } });
+  if (op === "reopen") await db.round.update({ where: { id: round.id }, data: { status: "OPEN" } });
+  if (op === "deadline") {
+    const d = str(form, "deadline");
+    await db.round.update({ where: { id: round.id }, data: { deadline: d ? new Date(d) : null } });
+  }
+  if (op === "remind") {
+    const done = await db.submission.findMany({ where: { roundId: round.id, status: { in: ["SUBMITTED", "APPROVED"] } }, select: { nrenId: true } });
+    const doneIds = new Set(done.map((d) => d.nrenId));
+    const nrens = await db.nren.findMany({ where: { active: true } });
+    const pending = nrens.filter((n) => !doneIds.has(n.id)).map((n) => n.id);
+    await sendMailToAll(await nrenContactEmails(pending), emails.roundReminder(round.year, round.deadline));
+  }
+  if (op === "publish") {
+    await db.round.update({ where: { id: round.id }, data: { status: "PUBLISHED", publishedAt: new Date() } });
+    await db.scoreRecord.updateMany({ where: { roundId: round.id }, data: { published: true } });
+    await sendMailToAll(await nrenContactEmails(), emails.resultsPublished(round.year));
+  }
+  if (op === "unpublish") {
+    await db.round.update({ where: { id: round.id }, data: { status: "CLOSED", publishedAt: null } });
+    await db.scoreRecord.updateMany({ where: { roundId: round.id }, data: { published: false } });
+  }
+  await audit(me.id, `round.${op}`, String(round.year));
+  revalidatePath("/portal/admin/rounds");
+}
+
+export async function setScorePublished(form: FormData) {
+  const me = await admin();
+  const id = str(form, "scoreId");
+  const published = str(form, "published") === "1";
+  const s = await db.scoreRecord.update({ where: { id }, data: { published }, include: { nren: true, round: true } });
+  await audit(me.id, published ? "score.published" : "score.unpublished", `${s.nren.name} ${s.round.year}`);
+  revalidatePath("/portal/admin/rounds");
+}
+
+// ---------------- Review ----------------
+
+/** Recalculates the score for an approved submission and stores it. */
+async function scoreSubmission(submissionId: string) {
+  const sub = await db.submission.findUniqueOrThrow({ where: { id: submissionId }, include: { answers: true, round: true } });
+  const { weights, aggregation } = await getScoringSettings();
+  const s = computeAll(sub.answers, weights, aggregation);
+  const data = { overall: s.overall, domainScores: JSON.stringify(s.domains), recommendations: JSON.stringify(s.recommendations) };
+  return db.scoreRecord.upsert({
+    where: { nrenId_roundId: { nrenId: sub.nrenId, roundId: sub.roundId } },
+    create: { ...data, nrenId: sub.nrenId, roundId: sub.roundId, published: sub.round.status === "PUBLISHED", source: sub.round.isBaseline ? "BASELINE_2026" : "PORTAL" },
+    update: data,
+  });
+}
+
+export async function reviewSubmission(form: FormData) {
+  const me = await admin();
+  const sub = await db.submission.findUniqueOrThrow({ where: { id: str(form, "submissionId") }, include: { nren: true, round: true, answers: true } });
+  const op = str(form, "op");
+  const note = str(form, "note");
+  if (sub.status !== "SUBMITTED") redirect("/portal/admin/review"); // only submissions awaiting review can change
+
+  // Admin may correct a level (e.g. evidence does not support the claimed improvement).
+  for (const a of sub.answers) {
+    const adj = Number(form.get(`adjust_${a.questionCode}`));
+    const verified = form.get(`verified_${a.questionCode}`) === "on";
+    const data: { verified: boolean; level?: number } = { verified };
+    if (adj >= 1 && adj <= 5 && adj !== a.level) data.level = adj;
+    if (data.level !== undefined || verified !== a.verified) {
+      await db.answer.update({ where: { id: a.id }, data });
+      if (data.level !== undefined) await audit(me.id, "answer.adjusted", `${sub.nren.name} ${sub.round.year} ${a.questionCode}`, { from: a.level, to: data.level });
+    }
+  }
+
+  const contacts = await nrenContactEmails([sub.nrenId]);
+  if (op === "approve") {
+    await db.submission.update({ where: { id: sub.id }, data: { status: "APPROVED", reviewedAt: new Date(), reviewedBy: me.id, reviewNote: note || null } });
+    const score = await scoreSubmission(sub.id);
+    await audit(me.id, "assessment.approved", `${sub.nren.name} ${sub.round.year}`, { overall: score.overall, domains: score.domainScores });
+    await sendMailToAll(contacts, emails.submissionApproved(sub.round.year, score.overall, score.published, note));
+  } else if (op === "return") {
+    if (!note) throw new Error("Add a comment explaining what needs to change.");
+    await db.submission.update({ where: { id: sub.id }, data: { status: "RETURNED", reviewedAt: new Date(), reviewedBy: me.id, reviewNote: note } });
+    await audit(me.id, "assessment.returned", `${sub.nren.name} ${sub.round.year}`, note);
+    await sendMailToAll(contacts, emails.submissionReturned(sub.round.year, note));
+  }
+  revalidatePath("/portal/admin/review");
+  redirect("/portal/admin/review");
+}
+
+// ---------------- Technical verification ----------------
+
+export async function saveCheck(form: FormData) {
+  const me = await admin();
+  const nrenId = str(form, "nrenId");
+  const checkKey = str(form, "checkKey");
+  const result = ["PASS", "PARTIAL", "FAIL", "NO_DATA", "NOT_APPLICABLE"].includes(str(form, "result")) ? str(form, "result") : null;
+  const signal = str(form, "signal") || null;
+  const evidence = str(form, "evidence") || null;
+  const nren = await db.nren.findUniqueOrThrow({ where: { id: nrenId } });
+  if (!result) {
+    await db.verificationCheck.deleteMany({ where: { nrenId, checkKey } });
+  } else {
+    await db.verificationCheck.upsert({
+      where: { nrenId_checkKey: { nrenId, checkKey } },
+      create: { nrenId, checkKey, result, signal, evidence, detail: str(form, "detail") || null, checkedBy: me.id },
+      update: { result, signal, evidence, detail: str(form, "detail") || null, checkedAt: new Date(), checkedBy: me.id },
+    });
+    // Mark matching answers in the latest approved submission as verified (or not).
+    const latest = await db.submission.findFirst({ where: { nrenId, status: "APPROVED" }, orderBy: { round: { year: "desc" } }, include: { round: true } });
+    if (latest) {
+      const codes = (await db.question.findMany({ where: { checkKey, year: latest.round.year } })).map((q) => q.code);
+      await db.answer.updateMany({ where: { submissionId: latest.id, questionCode: { in: codes } }, data: { verified: result === "PASS" } });
+    }
+  }
+  await audit(me.id, "check.recorded", `${nren.name} ${checkKey}`, { result, signal, detail: str(form, "detail") });
+  revalidatePath("/portal/admin/checks");
+}
+
+// ---------------- Question bank ----------------
+
+export async function saveQuestion(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const q = await db.question.findUniqueOrThrow({ where: { id: str(form, "id") } });
+  const round = await db.round.findUnique({ where: { year: q.year } });
+  if (round && round.status !== "DRAFT" && form.get("force") !== "on") {
+    return { error: `The ${q.year} round is ${round.status.toLowerCase()}. Tick “edit anyway” to change a question already in use.` };
+  }
+  const options = [1, 2, 3, 4, 5].map((level) => ({ level, label: str(form, `opt_${level}`) || `Level ${level}` }));
+  await db.question.update({ where: { id: q.id }, data: { text: str(form, "text"), help: str(form, "help") || null, options: JSON.stringify(options) } });
+  await audit(me.id, "question.updated", `${q.code} (${q.year})`, { text: str(form, "text"), options });
+  revalidatePath("/portal/admin/questions");
+  return { ok: `${q.code} (${q.year}) saved.` };
+}
+
+// ---------------- Content ----------------
+
+export async function savePage(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const key = str(form, "key");
+  await db.page.upsert({ where: { key }, create: { key, title: str(form, "title"), body: str(form, "body") }, update: { title: str(form, "title"), body: str(form, "body") } });
+  await audit(me.id, "page.updated", key);
+  revalidatePath("/", "layout");
+  return { ok: "Page saved." };
+}
+
+export async function saveNews(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const id = str(form, "id");
+  if (form.get("delete") === "on" && id) {
+    await db.newsPost.delete({ where: { id } });
+    await audit(me.id, "news.deleted", id);
+    revalidatePath("/portal/admin/content");
+    return { ok: "Post deleted." };
+  }
+  const title = str(form, "title");
+  if (!title) return { error: "Title is required." };
+  const data = { title, body: str(form, "body"), published: form.get("published") === "on", publishedAt: str(form, "date") ? new Date(str(form, "date")) : new Date() };
+  if (id) await db.newsPost.update({ where: { id }, data });
+  else await db.newsPost.create({ data: { ...data, slug: `${slugify(title)}-${randomBytes(2).toString("hex")}` } });
+  await audit(me.id, id ? "news.updated" : "news.created", title);
+  revalidatePath("/portal/admin/content");
+  return { ok: "Post saved." };
+}
+
+export async function saveTool(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const id = str(form, "id");
+  if (form.get("delete") === "on" && id) {
+    await db.tool.delete({ where: { id } });
+    await audit(me.id, "tool.deleted", id);
+    revalidatePath("/portal/admin/content");
+    return { ok: "Tool deleted." };
+  }
+  let url = str(form, "url");
+  const file = form.get("file");
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return { error: `Files must be ${MAX_UPLOAD_BYTES / 1024 / 1024} MB or smaller. For larger reports, add a link (e.g. GitHub or Zenodo) instead.` };
+    }
+    const safe = path.basename(file.name).replace(/[^A-Za-z0-9._-]/g, "_").slice(-100);
+    const name = `${randomBytes(3).toString("hex")}-${safe}`;
+    await putFile(`files/${name}`, Buffer.from(await file.arrayBuffer()), file.type || "application/octet-stream");
+    url = `/files/${name}`;
+  }
+  const title = str(form, "title");
+  if (!title) return { error: "Title is required." };
+  const domainKey = DOMAINS.some((d) => d.key === str(form, "domainKey")) ? str(form, "domainKey") : null;
+  const data = {
+    title,
+    purpose: str(form, "purpose"),
+    domainKey,
+    format: str(form, "format"),
+    version: str(form, "version"),
+    licence: str(form, "licence"),
+    releasedAt: str(form, "releasedAt") ? new Date(str(form, "releasedAt")) : new Date(),
+    url: url || null,
+    published: form.get("published") === "on",
+  };
+  if (id) await db.tool.update({ where: { id }, data });
+  else await db.tool.create({ data: { ...data, slug: slugify(title) } });
+  await audit(me.id, id ? "tool.updated" : "tool.created", title);
+  revalidatePath("/portal/admin/content");
+  return { ok: "Tool saved." };
+}
+
+// ---------------- Scoring settings ----------------
+
+export async function saveScoring(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const weights: Record<string, number> = {};
+  for (const d of DOMAINS) {
+    const w = Number(form.get(`w_${d.key}`));
+    if (!(w > 0) || w > 100) return { error: `Weight for ${d.name} must be more than 0 and at most 100.` };
+    weights[d.key] = w;
+  }
+  const aggregation = str(form, "aggregation") === "arithmetic" ? "arithmetic" : "geometric";
+  const value = { weights, aggregation, version: str(form, "version") || "custom", note: str(form, "note") };
+  await db.setting.upsert({ where: { key: "scoring" }, create: { key: "scoring", value: JSON.stringify(value) }, update: { value: JSON.stringify(value) } });
+  await audit(me.id, "scoring.updated", value.version, value);
+
+  if (form.get("recalc") === "on") {
+    const subs = await db.submission.findMany({ where: { status: "APPROVED" } });
+    for (const s of subs) await scoreSubmission(s.id);
+    await audit(me.id, "scoring.recalculated", `${subs.length} submissions`);
+    return { ok: `Saved and recalculated ${subs.length} approved submissions. Explain the change on the Framework page.` };
+  }
+  return { ok: "Saved. Existing scores are unchanged until you recalculate." };
+}

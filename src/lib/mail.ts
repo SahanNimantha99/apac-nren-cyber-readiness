@@ -1,0 +1,45 @@
+import "server-only";
+import nodemailer, { type Transporter } from "nodemailer";
+
+// Outgoing email over SMTP. Works with any provider (Amazon SES, Brevo,
+// Mailgun, Postmark, Resend SMTP, or the organisation's own mail server).
+// Locally, docker compose runs Mailpit: open http://localhost:8025 to read
+// every message. Without SMTP_HOST, messages are printed to the console.
+
+let transporter: Transporter | null = null;
+
+function getTransporter() {
+  if (!process.env.SMTP_HOST) return null;
+  transporter ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT ?? 587),
+    secure: process.env.SMTP_SECURE === "true", // true for port 465; STARTTLS is used on 587
+    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+  });
+  return transporter;
+}
+
+export type Mail = { subject: string; text: string; html: string };
+
+/** Sends one email. Never throws: a mail failure must not break the user's action. */
+export async function sendMail(to: string, mail: Mail) {
+  const t = getTransporter();
+  if (!t) {
+    console.log(`\n=== EMAIL to ${to} ===\nSubject: ${mail.subject}\n\n${mail.text}\n=====================\n`);
+    return true;
+  }
+  try {
+    await t.sendMail({ from: process.env.MAIL_FROM ?? "no-reply@localhost", to, subject: mail.subject, text: mail.text, html: mail.html });
+    return true;
+  } catch (e) {
+    console.error(`Email to ${to} failed:`, (e as Error).message);
+    return false;
+  }
+}
+
+/** Sends the same email to many recipients, one message each (no shared To: list). */
+export async function sendMailToAll(recipients: string[], mail: Mail) {
+  let sent = 0;
+  for (const to of new Set(recipients)) if (await sendMail(to, mail)) sent++;
+  return sent;
+}

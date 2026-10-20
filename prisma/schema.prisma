@@ -1,0 +1,233 @@
+// APAC NREN Cybersecurity Readiness: data model (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection used by the app (Supabase: port 6543, ?pgbouncer=true)
+  directUrl = env("DIRECT_URL")   // direct connection used for migrations (Supabase: port 5432)
+}
+
+// ---------- Organisations and people ----------
+
+model Nren {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String // e.g. "LEARN"
+  fullName     String // e.g. "Lanka Education and Research Network"
+  country      String
+  region       String?
+  website      String?
+  // Profile used for technical verification (survey section 0 / Phase 4 tracker)
+  asns         String? // "AS38229, AS1234"
+  mainDomain   String?
+  csirtName    String?
+  federation   String?
+  staffCount   String?
+  institutions String?
+  anonLabel    String // "NREN A" — shown when not named
+  // Consent chosen by the NREN in the portal: NAMED | ANONYMISED | HIDDEN
+  consent      String   @default("ANONYMISED")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  users       User[]
+  submissions Submission[]
+  scores      ScoreRecord[]
+  checks      VerificationCheck[]
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  jobTitle       String?
+  phone          String?
+  passwordHash   String
+  // EDITOR | APPROVER | ADMIN
+  role           String    @default("EDITOR")
+  // PENDING (signed up, awaiting admin) | ACTIVE | REJECTED | DISABLED
+  status         String    @default("PENDING")
+  nrenId         String?
+  nren           Nren?     @relation(fields: [nrenId], references: [id])
+  // Free-text NREN details given at sign-up when the NREN is not yet listed
+  requestedNren  String?
+  signupNote     String?
+  totpSecret     String? // AES-256-GCM encrypted (see src/lib/crypto.ts)
+  totpEnabled    Boolean   @default(false)
+  // Bumped on password reset, MFA reset, disable or "sign out everywhere";
+  // sessions carrying an older version are rejected.
+  sessionVersion Int       @default(0)
+  failedLogins   Int       @default(0)
+  lockedUntil    DateTime?
+  resetTokenHash String?   @unique // SHA-256 of the emailed token; the token itself is never stored
+  resetExpires   DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  auditLogs AuditLog[]
+}
+
+// ---------- Framework ----------
+
+model Domain {
+  id          String     @id @default(cuid())
+  key         String     @unique // e.g. "GOV"
+  name        String
+  description String
+  order       Int
+  questions   Question[]
+}
+
+// Questions are versioned per round year so past years stay comparable.
+model Question {
+  id         String   @id @default(cuid())
+  code       String // stable across years, e.g. "GOV-1"
+  year       Int
+  domainId   String
+  domain     Domain   @relation(fields: [domainId], references: [id])
+  text       String
+  help       String?
+  // A publicly checkable item (RPKI, DNSSEC, FIRST, ...) or null
+  checkKey   String?
+  order      Int
+  // JSON array: [{ "level": 1..5, "label": "..." }]
+  options    String
+
+  @@unique([code, year])
+}
+
+// ---------- Annual rounds and submissions ----------
+
+model Round {
+  id          String       @id @default(cuid())
+  year        Int          @unique
+  // DRAFT | OPEN | CLOSED | PUBLISHED
+  status      String       @default("DRAFT")
+  opensAt     DateTime?
+  deadline    DateTime?
+  publishedAt DateTime?
+  isBaseline  Boolean      @default(false)
+  notes       String?
+  submissions Submission[]
+  scores      ScoreRecord[]
+}
+
+model Submission {
+  id           String    @id @default(cuid())
+  nrenId       String
+  nren         Nren      @relation(fields: [nrenId], references: [id])
+  roundId      String
+  round        Round     @relation(fields: [roundId], references: [id])
+  // NOT_STARTED | DRAFT | SUBMITTED | RETURNED | APPROVED
+  status       String    @default("DRAFT")
+  submittedAt  DateTime?
+  submittedBy  String?
+  reviewedAt   DateTime?
+  reviewedBy   String?
+  reviewNote   String?
+  updatedAt    DateTime  @updatedAt
+  answers      Answer[]
+
+  @@unique([nrenId, roundId])
+}
+
+model Answer {
+  id            String     @id @default(cuid())
+  submissionId  String
+  submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionCode  String
+  level         Int
+  evidenceNote  String?
+  evidenceLink  String?
+  evidenceFile  String? // stored file name under /storage/evidence (never public)
+  evidenceName  String? // original upload name
+  verified      Boolean    @default(false)
+
+  @@unique([submissionId, questionCode])
+}
+
+// Computed and approved scores — this is what the public site reads.
+model ScoreRecord {
+  id           String   @id @default(cuid())
+  nrenId       String
+  nren         Nren     @relation(fields: [nrenId], references: [id])
+  roundId      String
+  round        Round    @relation(fields: [roundId], references: [id])
+  overall      Float // 0..100 Readiness Index
+  // JSON { "GOV": 3.2, ... } domain maturity 1..5
+  domainScores String
+  // JSON array of top recommendation strings
+  recommendations String @default("[]")
+  published    Boolean  @default(false)
+  source       String   @default("PORTAL") // BASELINE_2026 | PORTAL
+  createdAt    DateTime @default(now())
+
+  @@unique([nrenId, roundId])
+}
+
+model VerificationCheck {
+  id         String   @id @default(cuid())
+  nrenId     String
+  nren       Nren     @relation(fields: [nrenId], references: [id])
+  checkKey   String // RPKI | ROV | DNSSEC | FIRST | APCERT | TI | EDUGAIN
+  // PASS | PARTIAL | FAIL | NO_DATA | NOT_APPLICABLE
+  result     String
+  // Maturity signal from the public data, e.g. "Level 3", "Below Level 3"
+  signal     String?
+  detail     String?
+  evidence   String? // public URL or screenshot reference
+  checkedAt  DateTime @default(now())
+  checkedBy  String?
+
+  @@unique([nrenId, checkKey])
+}
+
+// ---------- Public content ----------
+
+model Tool {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  purpose     String
+  domainKey   String?
+  format      String
+  version     String
+  releasedAt  DateTime
+  licence     String
+  url         String? // external repo link or /files/... path; empty = "coming soon"
+  downloads   Int      @default(0)
+  published   Boolean  @default(true)
+}
+
+model NewsPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  body        String
+  publishedAt DateTime @default(now())
+  published   Boolean  @default(true)
+}
+
+model Page {
+  key   String @id // "about" | "contact" | "framework-intro" ...
+  title String
+  body  String
+}
+
+model Setting {
+  key   String @id
+  value String // JSON
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  target    String?
+  detail    String?
+  createdAt DateTime @default(now())
+}

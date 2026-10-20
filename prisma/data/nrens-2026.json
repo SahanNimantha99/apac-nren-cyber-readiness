@@ -1,0 +1,1649 @@
+[
+  {
+    "key": "AARNet",
+    "slug": "aarnet",
+    "name": "AARNet",
+    "fullName": "Australia's Academic and Research Network",
+    "country": "Australia",
+    "region": "Pacific/Oceania",
+    "asns": "AS7575, AS7570, AS4738",
+    "mainDomain": "aarnet.edu.au",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Below Level 3",
+        "detail": "AS7575 originated 211 prefixes (202 IPv4 and 9 IPv6). The public summary reported 85 RPKI Valid originations (79 IPv4, 6 IPv6) and 0 RPKI Invalid. About 40% of originated prefixes were Valid; 126 had no ROA (123 IPv4, 3 IPv6). In the IPv6 table, 6 of 9 prefixes show a Valid ROA, including AARNet’s own 2001:388::/32 and 2001:388:cf85::/48; 3 member prefixes show no ROA.",
+        "evidence": "AARNet_Check1_RPKI_AS7575_Summary_2026-10-07.png, AARNet_Check1_RPKI_AS7575_Prefixes_IPv6_2026-10-07.png\n\nhttps://bgp.he.net/AS7575",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "PARTIAL",
+        "signal": "Level 4 signal (IPv4); IPv6 inconsistent",
+        "detail": "APNIC Labs reported 99.64% overall I-RoV filtering for AS7575 using a 7-day average on 2026-10-09 at 0530. Observed IPv4 filtering was 99.64% and IPv6 filtering was 0%. CC-I-RoV filtering for Australia was 56.92%. The 1-month view shows IPv4 filtering steady at about 99% throughout, while IPv6 swung between about 0% and 97%. The result indicates consistently high IPv4 ROV filtering; IPv6 was inconsistent.",
+        "evidence": "AARNet_Check2_ROV_AS7575_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS7575?a=7575&c=AU&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "aarnet.edu.au is not signed. The DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (edu.au). dig +dnssec aarnet.edu.au SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "AARNet_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, AARNet_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, AARNet_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/aarnet.edu.eu/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "AARNet was not found in the FIRST members list (searched AARNet; no matches). A search for Australia returned 7 teams: ACSC, AEMO CERT, Atlassian Detection and Response, AUSCERT, Deloitte-CICAU, MON-CSIRT and Telstra T-CERT; none is an AARNet team (context only).",
+        "evidence": "AARNet_Check5_FIRST_search_AARNet_2026-10-07.png, AARNet_Check5_FIRST_search_Australia_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "AARNet is not an APCERT member (searched AARNet on the Members page; no matches). A search for Australia returned ACSC and AusCERT (context only).",
+        "evidence": "AARNet_Check6_APCERT_search_AARNet_2026-10-07.png, AARNet_Check6_APCERT_search_Australia_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "AARNet was not found in the Trusted Introducer directory (searched AARNet; no matches). A search for Australia also returned no entries, so no Australian team appears to be listed under another name (context only).",
+        "evidence": "AARNet_Check7_TI_search_AARNet_2026-10-07.png, AARNet_Check7_TI_search_Australia_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "Australia’s federation, AAF, is an eduGAIN participant (declaration v3 signed 2024-08-25). AARNet’s own IdP (https://shibboleth.aarnet.edu.au/idp/shibboleth) is listed in eduGAIN under AAF, with Sirtfi asserted, the R&S category present and the ECCS badge green.",
+        "evidence": "AARNet_Check8_eduGAIN_AAF_federation_2026-10-07.png, AARNet_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "APAN-KR",
+    "slug": "apankr",
+    "name": "APAN-KR",
+    "fullName": "APAN-KR",
+    "country": "South Korea",
+    "region": "East Asia",
+    "asns": "AS1237, AS17579, AS9695",
+    "mainDomain": "kisti.re.kr",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "AS1237 originated 216 prefixes (212 IPv4, 4 IPv6) and announced 450 (443 IPv4, 7 IPv6). The public summary reported 205 RPKI Valid originations (205 IPv4, 0 IPv6) and no Invalid line was shown, so 11 originated prefixes have no ROA: 7 IPv4 and all 4 IPv6. AS17579 originated 42 prefixes (27 IPv4, 15 IPv6) and announced 620 (605 IPv4, 15 IPv6), with 27 RPKI Valid (27 IPv4, 0 IPv6) and no Invalid line shown, so the 15 IPv6 prefixes have no ROA. All originated IPv4 prefixes of AS17579 are Valid, and no IPv6 prefix of either ASN is Valid.",
+        "evidence": "APANKR_Check1_RPKI_AS1237_Summary_2026-10-08.png, APANKR_Check1_RPKI_AS17579_Summary_2026-10-08.png,  APANKR_Check1_RPKI_AS1237_Prefixes_IPv6_2026-10-08.png, APANKR_Check1_RPKI_AS17579_Prefixes_IPv6_2026-10-08.png\n\nhttps://bgp.he.net/AS1237\nhttps://bgp.he.net/AS17579",
+        "checkedAt": "2026-10-08"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0% overall I-RoV filtering for AS1237 using a 7-day average on 2026-10-12 at 05:30. Observed IPv4 filtering was 0% and IPv6 filtering was 0%. CC-I-RoV filtering for South Korea was 1.35%. The 1-month view shows IPv4 filtering briefly between about 0.5% and 0.7% in mid-to-late September, then 0 again. No data for AS17579: it is not listed in the APNIC Labs RPKI filtering list for South Korea. The result for AS1237 indicates no ROV enforcement at the time checked.",
+        "evidence": "APANKR_Check2_ROV_AS1237_1Month_2026-10-08.png, APANKR_Check2_ROV_AS17579_NotListed_2026-10-08.png\n\nhttps://stats.labs.apnic.net/rpki/AS1237?a=1237&c=KR&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "kisti.re.kr is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (re.kr; the DS query returned NOERROR with an empty answer and no ad flag). dig +dnssec kisti.re.kr SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag, and an extended error 18 (Prohibited). No chain of trust exists for the domain.",
+        "evidence": "APANKR_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-08.png, APANKR_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-08.png, APANKR_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-08.png\n\nhttps://dnsviz.net/d/kisti.re.kr/dnssec/",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "APAN-KR was not found in the FIRST members list (searched “KREONET”, “KISTI” and “Korea Institute of Science and Technology Information”). No matching team was returned for any of the three searches.",
+        "evidence": "APANKR_Check5_FIRST_search_KREONET_2026-10-08.png, APANKR_Check5_FIRST_search_KISTI_2026-10-08.png, APANKR_Check5_FIRST_search_KoreaInstituteOfScienceAndTechnologyInformation_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "APAN-KR was not found in the APCERT members list (page searched for “KREONET” and “KISTI”; no matches for either).",
+        "evidence": "APANKR_Check6_APCERT_search_KREONET_2026-10-08.png, APANKR_Check6_APCERT_search_KISTI_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "APAN-KR was not found in the Trusted Introducer directory (page searched for “KREONET” and “KISTI”; no matches for either).",
+        "evidence": "APANKR_Check7_TrustedIntroducer_search_KREONET_2026-10-08.png, APANKR_Check7_TrustedIntroducer_search_KISTI_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "South Korea’s federation, KAFE, is an eduGAIN participant (declaration v3 signed 2024-08-26). An IdP registered to the Korea Institute of Science and Technology Information (https://iam.kisti.re.kr/idp/simplesamlphp) is listed in eduGAIN with Sirtfi asserted, the REFEDS Research and Scholarship category present and ECCS shown green.",
+        "evidence": "NIAKOREN_Check8_eduGAIN_KAFE_federation_2026-10-08.png, APANKR_Check8_eduGAIN_IdP_listing_KISTI_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "ASGC",
+    "slug": "asgc",
+    "name": "ASGC",
+    "fullName": "Academia Sinica Grid Computing Centre",
+    "country": "Taiwan",
+    "region": "East Asia",
+    "asns": "AS9264, AS7539 (TWAREN), AS1659 (TANet)",
+    "mainDomain": "twgrid.org",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS9264 originated and announced 10 prefixes: 8 IPv4 and 2 IPv6. The public summary reported 10 RPKI Valid originations (8 IPv4, 2 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "ASGC_Check1_RPKI_AS9264_Summary_2026-10-12.png\n\nhttps://bgp.he.net/AS9264",
+        "checkedAt": "2026-10-12"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0% overall I-RoV filtering for AS9264 using a 7-day average on 2026-10-12 at 05:30. Observed IPv4 filtering was 0% and IPv6 filtering was 0%. CC-I-RoV filtering for Taiwan was 51.69%. The 1-month view shows IPv4 filtering at about 0% throughout; IPv6 filtering rose to about 98% for roughly a week (about 2026-09-24 to 2026-10-01) and returned to 0%. The result indicates no ROV enforcement at the time checked.",
+        "evidence": "ASGC_Check2_ROV_AS9264_1Month_2026-10-12.png\n\nhttps://stats.labs.apnic.net/rpki/AS9264?a=9264&c=TW&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-12"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "twgrid.org is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (.org). dig +dnssec twgrid.org SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "ASGC_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-12.png, ASGC_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-12.png, ASGC_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-12.png\n\nhttps://dnsviz.net/d/twgrid.org/dnssec/",
+        "checkedAt": "2026-10-12"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ASGC was not found in the FIRST members list (searched “Academia Sinica Grid Computing Centre”). A country search for Taiwan listed 31 teams, none named ASGC or Academia Sinica. Searches for “ASGC” and “Academia Sinica”: pending.",
+        "evidence": "ASGC_Check5_FIRST_search_AcademiaSinicaGridComputingCentre_2026-10-12.png, ASGC_Check5_FIRST_search_Taiwan_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ASGC was not found in the APCERT members list (page searched for “Academia Sinica”; no matches). Search for “ASGC”: pending. A search for “Taiwan” matched one national-level team, TWCERT/CC (Taiwan Computer Emergency Response Team/Coordination Center). It is not ASGC.",
+        "evidence": "ASGC_Check6_APCERT_search_AcademiaSinica_2026-10-12.png, ASGC_Check6_APCERT_search_Taiwan_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ASGC was not found in the Trusted Introducer directory (page searched for “Academia Sinica”; no matches).",
+        "evidence": "ASGC_Check7_TrustedIntroducer_search_AcademiaSinica_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Taiwanese federation was found in the eduGAIN federation list (technical.edugain.org status page), so no federation or IdP could be assessed for ASGC.",
+        "evidence": "ASGC_Check8_eduGAIN_Federations_Taiwan_NotListed_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      }
+    }
+  },
+  {
+    "key": "ASTI",
+    "slug": "asti",
+    "name": "ASTI",
+    "fullName": "Advanced Science and Technology Institute (Philippines)",
+    "country": "Philippines",
+    "region": "Southeast Asia",
+    "asns": "AS9821",
+    "mainDomain": "asti.dost.gov.ph",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS9821 originated and announced 4 prefixes: 3 IPv4 and 1 IPv6. The public summary reported 4 RPKI Valid originations (3 IPv4, 1 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "ASTI_Check1_RPKI_AS9821_Summary_2026-10-07.png\n\nhttps://bgp.he.net/AS9821",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 2.55% overall I-RoV filtering for AS9821 using a 7-day average on 2026-10-07 at 05:30. Observed IPv4 filtering was 2.55% and IPv6 filtering was 0%. CC-I-RoV filtering for the Philippines was 1.46%. The 1-month view shows IPv4 filtering between about 0.5% and 4.5% throughout. The result indicates no meaningful ROV enforcement at the time checked.",
+        "evidence": "ASTI_Check2_ROV_AS9821_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS9821?a=9821&c=PH&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "asti.dost.gov.ph is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (dost.gov.ph). dig +dnssec asti.dost.gov.ph SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "ASTI_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, ASTI_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, ASTI_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/asti.dost.gov.ph/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ASTI was not found in the FIRST members list (searched \"ASTI\" and \"Philippines\"). The \"Philippines\" search returned 2 teams: CERT-PH and PLDT Group CSIRT (PLDT Group Cyber Security Incident Response Team); neither is ASTI (context only).",
+        "evidence": "ASTI_Check5_FIRST_search_ASTI_2026-10-07.png, ASTI_Check5_FIRST_search_Philippines_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ASTI is not an APCERT member (page searched for \"ASTI\" and \"Philippines\"). One Philippine team is listed: the National Computer Emergency Response Team, the national team (context only).",
+        "evidence": "ASTI_Check6_APCERT_Members_ASTI_2026-10-07.png, ASTI_Check6_APCERT_Members_Philippines_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ASTI was not found in the Trusted Introducer directory (searched ASTI; no matches). A search for the Philippines also returned no entries, so no team appears to be listed under another name.",
+        "evidence": "ASTI_Check7_TI_search_ASTI_2026-10-07.png, ASTI_Check7_TI_search_Philippines_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Philippine federation was found on the eduGAIN federation status page (search for Philippines returned no matches). Without a national federation in eduGAIN, no ASTI IdP is expected to be listed.",
+        "evidence": "ASTI_Check8_eduGAIN_status_Philippines_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "BdREN",
+    "slug": "bdren",
+    "name": "BdREN",
+    "fullName": "Bangladesh Research and Education Network",
+    "country": "Bangladesh",
+    "region": "South Asia",
+    "asns": "AS63961",
+    "mainDomain": "bdren.net.bd",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS63961 originated 12 prefixes: 11 IPv4 and 1 IPv6. The public summary reported 12 RPKI Valid originations (11 IPv4, 1 IPv6) and 0 RPKI Invalid. All 12 prefixes listed in the IPv4 and IPv6 tables show a Valid ROA status.",
+        "evidence": "BdREN_Check1_RPKI_AS63961_Summary_2026-10-07.png, BdREN_Check1_RPKI_AS63961_Prefixes_IPv4_2026-10-07.png, BdREN_Check1_RPKI_AS63961_Prefixes_IPv6_2026-10-07.png\n\nhttps://bgp.he.net/AS63961",
+        "checkedAt": "2026-10-06"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0.58% overall I-RoV filtering for AS63961 using a 7-day average on 2026-10-06 at 05:30. Observed IPv4 filtering was 0.58%, while IPv6 filtering was 0%. CC-I-RoV filtering for Bangladesh was 0.96%. The result indicates no meaningful ROV enforcement.",
+        "evidence": "BdREN_Check2_ROV_AS63961_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS63961?a=63961&c=BD&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-06"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "bdren.net.bd is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (net.bd). dig +dnssec bdren.net.bd SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain. DNSViz also reported that three IPv6 nameserver addresses of the zone did not respond over UDP.",
+        "evidence": "BdREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, BdREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, BdREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/bdren.net.bd/dnssec/",
+        "checkedAt": "2026-10-06"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "BdREN was not found in the FIRST members list (searched \"BdREN\" and \"Bangladesh\"). The \"Bangladesh\" search returned 2 teams: BGD e-Gov CIRT (Bangladesh e-Government Computer Incident Response Team) and BPPA_CSIRT; neither is BdREN (context only).",
+        "evidence": "BdREN_Check5_FIRST_search_BdREN_2026-10-06.png, BdREN_Check5_FIRST_search_Bangladesh_2026-10-06.png",
+        "checkedAt": "2026-10-06"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "BdREN is not an APCERT member (page searched for \"BdREN\" and \"Bangladesh\"). Bangladeshi teams listed: bdCERT (Bangladesh Computer Emergency Response Team) and BGD e-GOV CIRT (Bangladesh e-Government Computer Incident Response Team); [third \"Bangladesh\" match: to be confirmed] (context only).",
+        "evidence": "BdREN_Check6_APCERT_Members_BdREN_2026-10-06.png, BdREN_Check6_APCERT_Members_Bangladesh_2026-10-06.png,\nBdREN_Check6_APCERT_Members_Bangladesh_Research_2026-10-06.png",
+        "checkedAt": "2026-10-06"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "BdREN is not listed in the Trusted Introducer directory (searched \"BdREN\" and \"Bangladesh Research\"; no matches). The Bangladesh section of the directory lists BGD e-GOV CIRT as Accredited (since 2018-11-28) (context only).",
+        "evidence": "BdREN_Check7_TI_search_BdREN_2026-10-06.png, BdREN_Check7_TI_search_BangladeshResearch_2026-10-06.png",
+        "checkedAt": "2026-10-06"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "Bangladesh's federation, TIGERfed, is an eduGAIN participant (declaration v2 signed 2024-11-27), operated by BdREN. BdREN's IdP (https://idp.bdren.net.bd/idp/shibboleth) is listed in eduGAIN, with the R&S category present, no Sirtfi tag shown and ECCS shown green.",
+        "evidence": "BdREN_Check8_eduGAIN_TIGERfed_federation_2026-10-06.png, BdREN_Check8_eduGAIN_IdP_listing_2026-10-06.png\n\nhttps://idp.bdren.net.bd/idp/shibboleth",
+        "checkedAt": "2026-10-06"
+      }
+    }
+  },
+  {
+    "key": "CamREN",
+    "slug": "camren",
+    "name": "CamREN",
+    "fullName": "Institute of Technology Cambodia",
+    "country": "Cambodia",
+    "region": "Southeast Asia",
+    "asns": "AS139588",
+    "mainDomain": "camren.itc.edu.kh",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS139588 originated and announced 2 prefixes: 2 IPv4 and 0 IPv6. The public summary reported 2 RPKI Valid originations (2 IPv4, 0 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA. The AS originates 512 IPv4 addresses and was seen by 3 BGP peers.",
+        "evidence": "CamREN_Check1_RPKI_AS139588_Summary_2026-10-08.png\n\nhttps://bgp.he.net/AS15964",
+        "checkedAt": "2026-10-08"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "No ROV signal (no data)",
+        "detail": "No data: AS139588 is not listed in the APNIC Labs RPKI filtering list for Cambodia, so no ROV filtering figure is available.",
+        "evidence": "CamREN_Check2_ROV_AS139588_NotListed_2026-10-08.png\n\nhttps://stats.labs.apnic.net/rpki/KH?hc=KH&hx=0&hv=0&hp=1&hr=1&w=7&v=1",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "camren.itc.edu.kh does not resolve: the DNSKEY, DS and SOA queries via 1.1.1.1 all returned NXDOMAIN, with the SOA of itc.edu.kh (ns1.itc.edu.kh) in the authority section. The host zone itc.edu.kh is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (edu.kh; the DS query returned NOERROR with an empty answer and no ad flag). No chain of trust exists for the tracker’s domain or for the host zone.",
+        "evidence": "CamREN_Check3_DNSSEC_dig_DNSKEY_camren.itc.edu.kh_1.1.1.1_2026-10-13.png, CamREN_Check3_DNSSEC_dig_DS_camren.itc.edu.kh_1.1.1.1_2026-10-13.png, CamREN_Check3_DNSSEC_dig_SOA_camren.itc.edu.kh_1.1.1.1_2026-10-13.png, CamREN_Check3_DNSSEC_dig_DNSKEY_itc.edu.kh_1.1.1.1_2026-10-13.png, CamREN_Check3_DNSSEC_dig_DS_itc.edu.kh_1.1.1.1_2026-10-13.png\n\nhttps://dnsviz.net/d/camren.itc.edu.kh/dnssec/\n\nhttps://dnsviz.net/d/itc.edu.kh/dnssec/",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CamREN was not found in the FIRST members list (searched “CamREN”, “Cambodia Research and Education Network” and “Institute of Technology of Cambodia”). No matching team was returned for any of the three searches.",
+        "evidence": "CamREN_Check5_FIRST_search_CamREN_2026-10-08.png, CamREN_Check5_FIRST_search_CambodiaResearchAndEducationNetwork_2026-10-08.png, CamREN_Check5_FIRST_search_InstituteOfTechnologyOfCambodia_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CamREN was not found in the APCERT members list (page searched for “CamREN”; no matches). A search for “Cambodia” also returned no matches, so no Cambodian national team was found on the page either.",
+        "evidence": "CamREN_Check6_APCERT_search_CamREN_2026-10-08.png, CamREN_Check6_APCERT_search_Cambodia_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CamREN was not found in the Trusted Introducer directory (page searched for “CamREN”; no matches).",
+        "evidence": "CamREN_Check7_TrustedIntroducer_search_CamREN_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Cambodian federation was found in the eduGAIN federation list (technical.edugain.org status page), so no federation or IdP could be assessed for CamREN.",
+        "evidence": "CamREN_Check8_eduGAIN_Federations_Cambodia_NotListed_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "CERNET",
+    "slug": "cernet",
+    "name": "CERNET",
+    "fullName": "China Education and Research Network",
+    "country": "China",
+    "region": "East Asia",
+    "asns": "AS4538, AS23910 (CERNET2)",
+    "mainDomain": "cernet.edu.cn",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Below Level 3",
+        "detail": "AS4538 originated 10,239 prefixes (5,162 IPv4 and 5,077 IPv6). The public summary reported 6,483 RPKI Valid originations (1,457 IPv4, 5,026 IPv6) and 5 RPKI Invalid (3 IPv4, 2 IPv6). About 63% of originated prefixes were Valid (IPv4 about 28%, IPv6 about 99%); 3,751 had no ROA (3,702 IPv4, 49 IPv6).",
+        "evidence": "CERNET_Check1_RPKI_AS4538_Summary_2026-10-07.png\n\nhttps://bgp.he.net/AS4538",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "PARTIAL",
+        "signal": "Partial ROV signal (IPv6 only); below Level 4",
+        "detail": "APNIC Labs reported 7.47% overall I-RoV filtering for AS4538 using a 7-day average on 2026-10-11 at 0530. Observed IPv4 filtering was 7.49% and IPv6 filtering was 98.11%. CC-I-RoV filtering for China was 2.85%. The 1-month view shows IPv4 filtering near 0% until late September and rising to about 7%, while IPv6 stayed at about 90 to 98%. The result indicates address-family-dependent filtering: high for IPv6, very low for IPv4.",
+        "evidence": "CERNET_Check2_ROV_AS4538_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS4538?a=4538&c=CN&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "cernet.edu.cn is signed: DNSKEY ZSK (tag 47694) and KSK (tag 6901) are present, algorithm 8 (RSASHA-256). The DS record in the parent zone (tag 6901, algorithm 8, SHA-256) matches the KSK; the digest was recomputed and agrees. dig +dnssec cernet.edu.cn SOA @1.1.1.1 returned the ad flag with a valid RRSIG (2026-10-11 to 2026-10-25). Full chain of trust confirmed.",
+        "evidence": "CERNET_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, CERNET_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, CERNET_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/cernet.edu.cn/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CERNET was not found in the FIRST members list (searched CERNET; no matches). A search for China returned 8 Chinese teams (ASRC, China Mobile, CNCERT/CC, Dahua PSIRT, HSRC, Huawei PSIRT, Tencent Cloud, ZTE PSIRT), none of them CERNET; it also returned a number of Taiwan teams (context only).",
+        "evidence": "CERNET_Check5_FIRST_search_CERNET_2026-10-07.png, CERNET_Check5_FIRST_search_China_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "CCERT (CERNET Computer Emergency Response Team, People’s Republic of China) is listed on the APCERT Members page. The match was found by searching CERNET.",
+        "evidence": "CERNET_Check6_APCERT_search_CERNET_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CERNET was not found in the Trusted Introducer directory (searched CERNET and CCERT; no matches). A search for China returned Huawei PSIRT (context only).",
+        "evidence": "CERNET_Check7_TI_search_CERNET_2026-10-07.png, CERNET_Check7_TI_search_China_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "China has two eduGAIN federations, CARSI and CSTCloudFederation. CARSI is an eduGAIN participant (declaration v3 signed 2024-11-01). An IdP named CERNET-SD (https://idp.sd.edu.cn/idp/shibboleth) is listed under CARSI, with the ECCS badge red and no entity categories or Sirtfi shown.",
+        "evidence": "CERNET_Check8_eduGAIN_CARSI_federation_2026-10-07.png, CERNET_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "CSTNET",
+    "slug": "cstnet",
+    "name": "CSTNET",
+    "fullName": "China Leading S&T Network",
+    "country": "China",
+    "region": "East Asia",
+    "asns": "AS7497, AS37944, AS37951",
+    "mainDomain": "cstnet.cn",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Below Level 3",
+        "detail": "AS7497 originated 645 prefixes (467 IPv4 and 178 IPv6). The public summary reported 642 RPKI Valid originations (464 IPv4, 178 IPv6) and 0 RPKI Invalid. About 99.5% of originated prefixes were Valid; 3 IPv4 prefixes had no ROA.",
+        "evidence": "CSTNET_Check1_RPKI_AS7497_Summary_2026-10-07.png\n\nhttps://bgp.he.net/AS7497",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "APNIC Labs reported 94.9% overall I-RoV filtering for AS7497 using a 7-day average on 2026-10-11 at 0530. Observed IPv4 filtering was 94.9% and IPv6 filtering was 100%. CC-I-RoV filtering for China was 2.85%. The 1-month view shows IPv4 filtering at about 62 to 78% through September and early October, then rising sharply to about 90 to 95% in the first week of October; IPv6 stayed at about 90 to 100%. The result indicates high ROV filtering at the time checked.",
+        "evidence": "CSTNET_Check2_ROV_AS7497_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS7497?a=7497&c=CN&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "cstnet.cn is not signed. The DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (cn). dig +dnssec cstnet.cn SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "CSTNET_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, CSTNET_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, CSTNET_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/cstnet.cn/analyze/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CSTNET was not found in the FIRST members list (searched CSTNET and CNIC; no matches). The earlier China search (done for CERNET) returned 8 Chinese teams, none of them CSTNET (context only).",
+        "evidence": "CSTNET_Check5_FIRST_search_CSTNET_2026-10-07.png, CSTNET_Check5_FIRST_search_CNIC_2026-10-07.png, CERNET_Check5_FIRST_search_China_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CSTNET is not an APCERT member (searched CSTNET and CNIC on the Members page; no matches).",
+        "evidence": "CSTNET_Check6_APCERT_search_CSTNET_2026-10-07.png, CSTNET_Check6_APCERT_search_CNIC_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "CSTNET was not found in the Trusted Introducer directory (searched CSTNET and CNIC; no matches). The earlier China search (done for CERNET) returned only Huawei PSIRT, a vendor team (context only).",
+        "evidence": "CSTNET_Check7_TI_search_CSTNET_2026-10-07.png, CSTNET_Check7_TI_search_CNIC_2026-10-07.png, CERNET_Check7_TI_search_China_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "China’s federation CSTCloudFederation is an eduGAIN participant (declaration v3 signed 2024-11-26), with contact addresses at cnic.cn. An IdP named CSTCloud ID (https://passport.escience.cn/idp/shibboleth, organisation CSTCloud ID (CAS)) is listed under it, with Sirtfi asserted, the R&S category present and the ECCS badge green. It was the only listing matching CST.",
+        "evidence": "CSTNET_Check8_eduGAIN_CSTCloudFederation_2026-10-07.png, CSTNET_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "DrukREN",
+    "slug": "drukren",
+    "name": "DrukREN",
+    "fullName": "Druk Research & Education Network",
+    "country": "Bhutan",
+    "region": "South Asia",
+    "asns": "AS134715, AS59219",
+    "mainDomain": "drukren.bt",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS134715 originated and announced 42 prefixes: 30 IPv4 and 12 IPv6. The public summary reported 42 RPKI Valid originations (30 IPv4, 12 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "DrukREN_Check1_RPKI_AS134715_Summary_2026-10-13.png\n\nhttps://bgp.he.net/AS134715",
+        "checkedAt": "2026-10-13"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 1.8% overall I-RoV filtering for AS134715 using a 7-day average on 2026-10-12 at 05:30. Observed IPv4 filtering was 2.06% and IPv6 filtering was 0.73%. CC-I-RoV filtering for Bhutan was 36.65%. The 1-month view shows the AS’s filtering staying low throughout, while the country figure is much higher. The result indicates no meaningful ROV enforcement at the time checked.",
+        "evidence": "DrukREN_Check2_ROV_AS134715_1Month_2026-10-13.png\n\nhttps://stats.labs.apnic.net/rpki/AS134715?a=134715&c=BT&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-13"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "drukren.bt is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (.bt; the DS query returned NOERROR with an empty answer and the ad flag). dig +dnssec drukren.bt SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "DrukREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-13.png, DrukREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-13.png, DrukREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-13.png\n\nhttps://dnsviz.net/d/drukren.bt/dnssec/",
+        "checkedAt": "2026-10-13"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "DrukREN was not found in the FIRST members list (searched “Druk Research and Education Network”; no matches). A search for “Bhutan” returned one team, BtCIRT (Bhutan Computer Incident Response Team), the national team, which is not DrukREN.",
+        "evidence": "DrukREN_Check5_FIRST_search_DrukResearchAndEducationNetwork_2026-10-13.png, DrukREN_Check5_FIRST_search_Bhutan_BtCIRT_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "DrukREN was not found on the APCERT Members page (page searched for “DrukREN”; no matches). A search for “Bhutan” matched one team, BtCIRT, the national CERT of Bhutan.",
+        "evidence": "DrukREN_Check6_APCERT_search_DrukREN_2026-10-13.png, DrukREN_Check6_APCERT_search_Bhutan_BtCIRT_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "DrukREN was not found in the Trusted Introducer directory (page searched for “DrukREN”; no matches).",
+        "evidence": "DrukREN_Check7_TI_search_DrukREN_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No federation for Bhutan was found among the eduGAIN participants on technical.edugain.org/status, so no DrukREN identity provider (IdP) could be identified in eduGAIN.",
+        "evidence": "DrukREN_Check8_eduGAIN_federation_list_NoBhutan_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      }
+    }
+  },
+  {
+    "key": "ErdemNet",
+    "slug": "erdemnet",
+    "name": "ErdemNet",
+    "fullName": "Mongolia Education and Research Network",
+    "country": "Mongolia",
+    "region": "East Asia",
+    "asns": "AS10076",
+    "mainDomain": "erdemnet.mn",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS10076 originated and announced 6 prefixes: 5 IPv4 and 1 IPv6. The public summary reported 6 RPKI Valid originations (5 IPv4, 1 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "ErdemNet_Check1_RPKI_AS10076_Summary_2026-10-12.png\n\nhttps://bgp.he.net/AS10076",
+        "checkedAt": "2026-10-12"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 1.17% overall I-RoV filtering for AS10076 using a 7-day average on 2026-10-12 at 05:30. Observed IPv4 filtering was 1.17% and IPv6 filtering was 33.33%. CC-I-RoV filtering for Mongolia was 21.66%. The 1-month view shows IPv4 filtering at about 0% to 5% throughout. The result indicates no meaningful ROV enforcement at the time checked.",
+        "evidence": "ErdemNet_Check2_ROV_AS10076_1Month_2026-10-12.png\n\nhttps://stats.labs.apnic.net/rpki/AS10076?a=10076&c=MN&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-12"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "erdemnet.mn is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (.mn). dig +dnssec erdemnet.mn SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain. The SOA query also returned extended error 23 (Network Error): the nameserver 202.12.31.53 returned REFUSED for erdemnet.mn.",
+        "evidence": "ErdemNet_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-12.png, ErdemNet_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-12.png, ErdemNet_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-12.png\n\nhttps://dnsviz.net/d/erdemnet.mn/dnssec/",
+        "checkedAt": "2026-10-12"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ErdemNet was not found in the FIRST members list (searched \"Mongolian National Research and Education Network\" and \"Mongolia\"). The \"Mongolia\" search returned 3 teams: MNCERT/CC (Mongolian Cyber Emergency Response Team / Coordination Center), National CSIRT of Mongolia and Public CSIRT / CC of Mongolia; none is ErdemNet (context only).",
+        "evidence": "ErdemNet_Check5_FIRST_search_MongolianNationalResearchAndEducationNetwork_2026-10-12.png, ErdemNet_Check5_FIRST_search_Mongolia_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ErdemNet is not an APCERT member (page searched for \"Mongolian National Research and Education Network\" and \"Mongolia\"). Three Mongolian teams are listed: MNCERT/CC, National CSIRT of Mongolia and Public CSIRT/CC of Mongolia (context only).",
+        "evidence": "ErdemNet_Check6_APCERT_Members_MongolianNationalResearchAndEducationNetwork_2026-10-12.png, ErdemNet_Check6_APCERT_Members_Mongolia_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ErdemNet is not listed in the Trusted Introducer directory (searched \"Mongolian National Research and Education Network\" and \"Mongolia\"). The \"Mongolia\" search returned one team: NCSIRT (MN), [status pending] (context only).",
+        "evidence": "ErdemNet_Check7_TI_search_MongolianNationalResearchAndEducationNetwork_2026-10-12.png, ErdemNet_Check7_TI_search_Mongolia_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Mongolian federation was found in the eduGAIN participants list (quick filter \"Mong\"; no matches), so no ErdemNet IdP is listed.",
+        "evidence": "ErdemNet_Check8_eduGAIN_NoFederation_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      }
+    }
+  },
+  {
+    "key": "ERNET",
+    "slug": "ernetindia",
+    "name": "ERNET India",
+    "fullName": "Education & Research Network (ERNET), India",
+    "country": "India",
+    "region": "South Asia",
+    "asns": "AS2697",
+    "mainDomain": "ernet.in",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS2697 originated and announced 27 prefixes: 26 IPv4 and 1 IPv6. The public summary reported 27 RPKI Valid originations (26 IPv4, 1 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "ERNETIndia_Check1_RPKI_AS2697_Summary_2026-10-08.png\n\nhttps://bgp.he.net/AS2697",
+        "checkedAt": "2026-10-08"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "No ROV signal (no data)",
+        "detail": "No data: AS2697 is not listed in the APNIC Labs RPKI filtering list for India, so no ROV filtering figure is available.",
+        "evidence": "ERNETIndia_Check2_ROV_AS2697_NotListed_2026-10-08.png\n\nhttps://stats.labs.apnic.net/rpki/IN",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "ernet.in is not signed: the DNSKEY query via 8.8.8.8 returned NOERROR with no answer records, and no DS record was returned for the domain from the parent zone (.in). dig +dnssec ernet.in SOA @8.8.8.8 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain. Queries to 1.1.1.1 for DNSKEY, SOA and NS failed with SERVFAIL (extended error 22, No Reachable Authority).",
+        "evidence": "ERNETIndia_Check3_DNSSEC_dig_DNSKEY_8.8.8.8_2026-10-08.png, ERNETIndia_Check3_DNSSEC_dig_SOA_8.8.8.8_2026-10-08.png, ERNETIndia_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-08.png, ERNETIndia_Check3_DNSSEC_dig_NS_1.1.1.1_2026-10-08.png\n\nhttps://dnsviz.net/d/ernet.in/dnssec/",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ERNET India was not found in the FIRST members list (searched \"ERNET\" and \"Education and Research Network\"). The \"ERNET\" search matched two unrelated teams through the word \"Internet\" in their names (ICANN CIRT and ID-SIRTII/CC); neither is ERNET India.",
+        "evidence": "ERNETIndia_Check5_FIRST_search_ERNET_2026-10-08.png, ERNETIndia_Check5_FIRST_search_EducationAndResearchNetwork_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ERNET India is not an APCERT member (page searched for \"Education and Research Network\"; no matches).",
+        "evidence": "ERNETIndia_Check6_APCERT_Members_EducationAndResearchNetwork_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ERNET India is not listed in the Trusted Introducer directory (searched \"Education and Research Network\"; no matches).",
+        "evidence": "ERNETIndia_Check7_TI_search_EducationAndResearchNetwork_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "India's federation, INFED, is an eduGAIN participant (declaration v3 signed 2024-12-05), operated by INFLIBNET. No ERNET India IdP was found in the INFED identity provider list. The only \"ernet\" match was Tezpur University's IdP (https://idp.tezu.ernet.in/idp/shibboleth), an institution using a subdomain of ernet.in.",
+        "evidence": "ERNETIndia_Check8_eduGAIN_IdP_search_ernet_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "HARNET",
+    "slug": "harnet",
+    "name": "HARNET",
+    "fullName": "The Hong Kong Academic and Research Network",
+    "country": "Hong Kong",
+    "region": "East Asia",
+    "asns": "AS3662, AS137207 (JUCC)",
+    "mainDomain": "jucc.edu.hk",
+    "checks": {
+      "RPKI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "AS3662 originated 18 prefixes (7 IPv4 and 11 IPv6). The public summary reported 0 RPKI Valid originations and no Invalid line. Both prefix tables show no ROA key icon on any row, so none of the 18 originated prefixes has a ROA. The IPv6 table shows IRR route objects (green check) on all 11 prefixes; the 7 IPv4 prefixes show no IRR record either.",
+        "evidence": "HARNET_Check1_RPKI_AS3662_Summary_2026-10-07.png, HARNET_Check1_RPKI_AS3662_Prefixes_IPv4_2026-10-07.png, HARNET_Check1_RPKI_AS3662_Prefixes_IPv6_2026-10-07.png\n\nhttps://bgp.he.net/AS3662",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "ROV signal (no data)",
+        "detail": "AS3662 is not listed in the APNIC Labs RPKI ROV ASN list for China (Hong Kong has no separate country entry in APNIC’s list), so no ROV filtering figure is available for HARNET.",
+        "evidence": "HARNET_Check2_ROV_China_ASNList_AS3662_NotListed_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "jucc.edu.hk is not signed. The DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (edu.hk). dig +dnssec jucc.edu.hk SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "HARNET_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, HARNET_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, HARNET_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/ucc.edu.hk/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "HARNET was not found in the FIRST members list (searched HARNET and JUCC; no matches). A search for Hong Kong returned 2 teams: GovCERT.HK (Government Computer Emergency Response Team Hong Kong) and HKCERT (Hong Kong Computer Emergency Response Team Coordination Centre); neither is a HARNET or JUCC team (context only).",
+        "evidence": "HARNET_Check5_FIRST_search_HARNET_2026-10-07.png, HARNET_Check5_FIRST_search_JUCC_2026-10-07.png, HARNET_Check5_FIRST_search_HongKong_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "HARNET is not an APCERT member (searched HARNET and JUCC on the Members page; no matches). A search for Hong Kong returned GovCERT.HK and HKCERT (context only).",
+        "evidence": "HARNET_Check6_APCERT_search_HARNET_2026-10-07.png, HARNET_Check6_APCERT_search_JUCC_2026-10-07.png, HARNET_Check6_APCERT_search_HongKong_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "HARNET was not found in the Trusted Introducer directory (searched HARNET and JUCC; no matches). A search for Hong Kong returned only HKCERT, which is listed (context only).",
+        "evidence": "HARNET_Check7_TI_search_HARNET_2026-10-07.png, HARNET_Check7_TI_search_JUCC_2026-10-07.png, HARNET_Check7_TI_search_HongKong_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "Hong Kong’s federation, HKAF, is an eduGAIN participant (declaration v3 signed 2024-11-27), with contact addresses at jucc.edu.hk. An IdP named JUCC Institution (organisation Joint Universities Computer Centre Ltd) is listed under HKAF with entity ID https://ec2-52-6-26-82.compute-1.amazonaws.com/idp/shibboleth; the ECCS badge is red, and no entity categories or Sirtfi are shown.",
+        "evidence": "HARNET_Check8_eduGAIN_HKAF_federation_2026-10-07.png, HARNET_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "IDREN",
+    "slug": "idren",
+    "name": "IDREN",
+    "fullName": "Indonesia Research and Education Networks",
+    "country": "Indonesia",
+    "region": "Southeast Asia",
+    "asns": "AS64302",
+    "mainDomain": "idren.id",
+    "checks": {
+      "RPKI": {
+        "result": "NO_DATA",
+        "signal": "Not assessed",
+        "detail": "Not assessable: bgp.he.net reports that AS64302 has not been visible in the global routing table since 2026-09-15, and the displayed data is from that time. The page lists 5 prefixes originated (4 IPv4, 1 IPv6) and 117 announced, with 0 RPKI Valid and no Invalid line shown.",
+        "evidence": "IDREN_Check1_RPKI_AS64302_Summary_2026-10-08.png\n\nhttps://bgp.he.net/AS64302",
+        "checkedAt": "2026-10-08"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "No ROV signal (no data)",
+        "detail": "No data: AS64302 is not listed in the APNIC Labs RPKI filtering list for Indonesia, so no ROV filtering figure is available.",
+        "evidence": "IDREN_Check2_ROV_AS64302_NotListed_2026-10-08.png\n\nhttps://stats.labs.apnic.net/rpki/ID?hc=ID&hx=0&hv=0&hp=1&hr=1&w=7&v=1",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "idren.id is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (.id; the DS query returned NOERROR with an empty answer and the ad flag). dig +dnssec idren.id SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain. Both the DNSKEY and SOA queries also returned extended error 23 (Network Error): the nameserver 175.45.184.58 returned REFUSED for idren.id.",
+        "evidence": "IDREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-08.png, IDREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-08.png, IDREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-08.png\n\nhttps://dnsviz.net/d/idren.id/dnssec/",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "IDREN was not found in the FIRST members list (searched “IDREN” and “Indonesia Research and Education Network”). Neither search returned a matching team.",
+        "evidence": "IDREN_Check5_FIRST_search_IDREN_2026-10-08.png, IDREN_Check5_FIRST_search_IndonesiaResearchAndEducationNetwork_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "IDREN was not found in the APCERT members list (page searched for “IDREN”; no matches). A search for “Indonesia” matched two national-level teams: ID-CERT (Indonesia Computer Emergency Response Team) and Id-SIRTII/CC (Indonesia Security Incident Response Team on Internet Infrastructure Coordination Center). Neither is IDREN.",
+        "evidence": "IDREN_Check6_APCERT_search_IDREN_2026-10-08.png, IDREN_Check6_APCERT_search_Indonesia_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "IDREN was not found in the Trusted Introducer directory (page searched for “IDREN”; no matches).",
+        "evidence": "IDREN_Check7_TrustedIntroducer_search_IDREN_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Indonesian federation was found in the eduGAIN federation list (technical.edugain.org status page), so no federation or IdP could be assessed for IDREN.",
+        "evidence": "IDREN_Check8_eduGAIN_Federations_Indonesia_NotListed_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "LEARN",
+    "slug": "learn",
+    "name": "LEARN",
+    "fullName": "Lanka Education and Research Network",
+    "country": "Sri Lanka",
+    "region": "South Asia",
+    "asns": "AS38229",
+    "mainDomain": "learn.ac.lk",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Below Level 3",
+        "detail": "AS38229 announced 22 prefixes: 16 IPv4 and 6 IPv6. The public summary reported 12 RPKI Valid announcements, comprising 11 IPv4 and 1 IPv6, and 9 RPKI Invalid announcements, comprising 5 IPv4 and 4 IPv6. One announced IPv6 prefix was not accounted for in the displayed Valid/Invalid totals.",
+        "evidence": "LEARN_Check1_RPKI_AS38229_Summary_2026-10-06.png\nLEARN_Check1_RPKI_AS38229_Prefixes_IPv4_2026-10-06.png\nLEARN_Check1_RPKI_AS38229_Prefixes_IPv6_2026-10-06.png\n\nhttps://bgp.he.net/AS38229",
+        "checkedAt": "2026-10-06"
+      },
+      "ROV": {
+        "result": "PARTIAL",
+        "signal": "Partial ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 58.82% overall I-RoV filtering for AS38229 using a 7-day average on 2026-10-05 at 05:30. Observed IPv4 filtering was 59.76%, while IPv6 filtering was 7.14%. CC-I-RoV filtering was 54.64%. The result indicates partial and address-family-dependent filtering rather than consistently high ROV enforcement.",
+        "evidence": "LEARN_Check2_ROV_AS38229_1Month_2026-10-06.png\n\nhttps://stats.labs.apnic.net/rpki/AS38229?a=38229&c=LK&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-06"
+      },
+      "DNSSEC": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "learn.ac.lk is signed: DNSKEY ZSK (tag 65113) and KSK (tag 5342) present. The DS record in the parent zone (tag 5342, algorithm 5, SHA-256) matches the KSK digest. dig +dnssec learn.ac.lk SOA returned the ad flag with a valid RRSIG (2026-10-04 to 2026-11-03) from both the local resolver and 1.1.1.1. Full chain of trust confirmed.",
+        "evidence": "LEARN_Check3_DNSSEC_dig_DNSKEY_DS_2026-10-06.png\nLEARN_Check3_DNSSEC_dig_SOA_local_2026-10-06.png\nLEARN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-06.png\n\nhttps://dnsviz.net/d/learn.ac.lk/dnssec/",
+        "checkedAt": "2026-10-06"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "LEARN CSIRT not found in the FIRST members list (searched \"LEARN\", \"Lanka Education and Reseach Network\", \"Sri Lanka\"). National CERT, Sri Lanka CERT/CC, is a FIRST member but no LEARN. (context only).",
+        "evidence": "LEARN_Check5_FIRST_search_FindLEARN_2026-10-06.png\nLEARN_Check5_FIRST_search_FindLanka_2026-10-06.png\n\nhttps://www.first.org/members/teams/",
+        "checkedAt": "2026-10-06"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "LEARN is not an APCERT member. Sri Lankan members listed: Sri Lanka CERT|CC (national CERT) and TechCERT.",
+        "evidence": "LEARN_Check6_APCERT_FindLEARN_2026-10-06.png\nLEARN_Check6_APCERT_FindLanka_2026-10-06.png\n\nhttps://www.apcert.org/about/structure/members.html",
+        "checkedAt": "2026-10-06"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "LEARN is not listed in the Trusted Introducer directory (searched \"LEARN\" and \"Lanka Education\"). Sri Lanka CERT/CC and TechCERT are both listed (context only).",
+        "evidence": "LEARN_Check7_TI_search_LEARN_2026-10-06.png\nLEARN_Check7_TI_search_LankaEducation_2026-10-06.png\n\nhttps://tf-csirt.org/trusted-introducer/directory/list/country/",
+        "checkedAt": "2026-10-06"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "Sri Lanka's federation, LIAF, is an eduGAIN participant (declaration v3 signed 2024-09-01), operated by LEARN. LEARN's IdP (https://idp.learn.ac.lk/idp/shibboleth) is listed in eduGAIN, with Sirtfi asserted, R&S category present and ECCS shown green.",
+        "evidence": "LEARN_Check8_eduGAIN_LIAF_federation_2026-10-06.png\nLEARN_Check8_eduGAIN_IdP_listing_2026-10-06.png\n\nhttps://technical.edugain.org/status\nhttps://technical.edugain.org/entities\nhttps://idp.learn.ac.lk/idp/shibboleth",
+        "checkedAt": "2026-10-06"
+      }
+    }
+  },
+  {
+    "key": "LERNET",
+    "slug": "lernet",
+    "name": "LERNET",
+    "fullName": "Lao Education and Research Network",
+    "country": "Laos",
+    "region": "Southeast Asia",
+    "asns": "AS45906",
+    "mainDomain": "nuol.edu.la",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS45906 originated and announced 1 prefix: 1 IPv4 and 0 IPv6. The public summary reported 1 RPKI Valid origination (1 IPv4, 0 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA. The AS originates 1,024 IPv4 addresses and was seen by 1 BGP peer.\n\nhttps://bgp.he.net/AS45906",
+        "evidence": "LERNET_Check1_RPKI_AS45906_Summary_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "No ROV signal (no data)",
+        "detail": "No data: AS45906 is not listed in the APNIC Labs RPKI filtering list for Laos, so no ROV filtering figure is available.\n\nhttps://stats.labs.apnic.net/rpki/LA",
+        "evidence": "LERNET_Check2_ROV_AS45906_NotListed_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "nuol.edu.la is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (edu.la; the DS query returned NOERROR with an empty answer and no ad flag). dig +dnssec nuol.edu.la SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "LERNET_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-08.png, LERNET_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-08.png, LERNET_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "LERNET was not found in the FIRST members list (searched “LERNET”, “Lao Education and Research Network” and “National University of Laos”). No matching team was returned for any of the three searches.",
+        "evidence": "LERNET_Check5_FIRST_search_LERNET_2026-10-08.png, LERNET_Check5_FIRST_search_LaoEducationAndResearchNetwork_2026-10-08.png, LERNET_Check5_FIRST_search_NationalUniversityOfLaos_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "LERNET was not found in the APCERT members list (page searched for “LERNET”; no matches). A search for “Lao” matched one national-level team, Lao CERT. It is not LERNET.",
+        "evidence": "LERNET_Check6_APCERT_search_LERNET_2026-10-08.png, LERNET_Check6_APCERT_search_Lao_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "LERNET was not found in the Trusted Introducer directory (page searched for “LERNET”; no matches).",
+        "evidence": "LERNET_Check7_TrustedIntroducer_search_LERNET_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Laotian federation was found in the eduGAIN federation list (technical.edugain.org status page), so no federation or IdP could be assessed for LERNET.",
+        "evidence": "LERNET_Check8_eduGAIN_Federations_Laos_NotListed_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "MAFFIN",
+    "slug": "maffin",
+    "name": "MAFFIN",
+    "fullName": "Ministy of Agriculture, Forestry and Fisheries Reseach Network",
+    "country": "Japan",
+    "region": "East Asia",
+    "asns": "AS18125",
+    "mainDomain": "affrc.go.jp",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS18125 originated and announced 1 prefix: 150.26.0.0/16 (IPv4); no IPv6 prefixes. The public summary reported 1 RPKI Valid and 0 RPKI Invalid, and the prefix table shows a Valid ROA for the /16.",
+        "evidence": "MAFFIN_Check1_RPKI_AS18125_Summary_2026-10-06.png, MAFFIN_Check1_RPKI_AS18125_Prefixes_IPv4_2026-10-06.png\n\nhttps://bgp.he.net/AS18125",
+        "checkedAt": "2026-10-06"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0% overall I-RoV filtering for AS18125 using a 7-day average on 2026-10-06 at 05:30. Observed IPv4 filtering was 0% and IPv6 filtering was 0%. CC-I-RoV filtering for Japan was 40.41%. The 1-month view shows IPv4 filtering falling from about 6% to 0% by mid-September and staying at 0%. The result indicates no ROV enforcement at the time checked.",
+        "evidence": "MAFFIN_Check2_ROV_AS18125_1Month_2026-10-06.png\n\nhttps://stats.labs.apnic.net/rpki/AS18125?a=18125&c=JP&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-06"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "maffin.ad.jp and affrc.go.jp are not signed: the DNSKEY queries via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone for either domain. dig +dnssec SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for either domain.",
+        "evidence": "MAFFIN_Check3_DNSSEC_dig_DNSKEY_maffin.ad.jp_2026-10-06.png, MAFFIN_Check3_DNSSEC_dig_DS_maffin.ad.jp_2026-10-06.png, MAFFIN_Check3_DNSSEC_dig_SOA_maffin.ad.jp_1.1.1.1_2026-10-06.png, MAFFIN_Check3_DNSSEC_dig_DNSKEY_DS_SOA_affrc.go.jp_2026-10-06.png\n\nhttps://dnsviz.net/d/maffin.ad.jp/dnssec/\nhttps://dnsviz.net/d/affrc.go.jp/dnssec/",
+        "checkedAt": "2026-10-06"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "MAFFIN was not found in the FIRST members list (searched \"MAFF\" and \"AFFRC\"; no matches).",
+        "evidence": "MAFFIN_Check5_FIRST_search_MAFF_2026-10-06.png, MAFFIN_Check5_FIRST_search_AFFRC_2026-10-06.png",
+        "checkedAt": "2026-10-06"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "MAFFIN is not an APCERT member (page searched for \"MAFF\" and \"AFFRC\"; no matches).",
+        "evidence": "MAFFIN_Check6_APCERT_Members_MAFF_2026-10-06.png, MAFFIN_Check6_APCERT_Members_AFFRC_2026-10-06.png",
+        "checkedAt": "2026-10-06"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "MAFFIN is not listed in the Trusted Introducer directory (searched \"MAFF\" and \"AFFRC\"; no matches).",
+        "evidence": "MAFFIN_Check7_TI_search_MAFF_2026-10-06.png, MAFFIN_Check7_TI_search_AFFRC_2026-10-06.png",
+        "checkedAt": "2026-10-06"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "Japan's federation, GakuNin, is an eduGAIN participant (declaration v2 signed 2013-04-30), operated by NII. No MAFFIN IdP was found in the GakuNin identity provider list (searched \"MAFF\", \"affrc\", \"Fisheries\" and \"maffin\": 0 matches; the \"Agriculture\" search matched only Obihiro University of Agriculture and Veterinary Medicine, unrelated to MAFFIN).",
+        "evidence": "MAFFIN_Check8_eduGAIN_GakuNin_federation_2026-10-06.png, MAFFIN_Check8_eduGAIN_IdP_search_MAFF_2026-10-06.png, MAFFIN_Check8_eduGAIN_IdP_search_Agriculture_2026-10-06.png",
+        "checkedAt": "2026-10-06"
+      }
+    }
+  },
+  {
+    "key": "mmREN",
+    "slug": "mmren",
+    "name": "mmREN",
+    "fullName": "Myanmar Research and Education Network",
+    "country": "Myanmar",
+    "region": "Southeast Asia",
+    "asns": null,
+    "mainDomain": "ucsy.edu.mm",
+    "checks": {
+      "RPKI": {
+        "result": "NO_DATA",
+        "signal": "Not assessed",
+        "detail": "Not available: no ASN was found for mmREN, so the RPKI check could not be run.",
+        "evidence": "None",
+        "checkedAt": "2026-10-08"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "Not assessed",
+        "detail": "Not available: no ASN was found for mmREN, so the ROV check could not be run.",
+        "evidence": "None",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "ucsy.edu.mm is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (edu.mm; the DS query returned NOERROR with an empty answer and the ad flag). dig +dnssec ucsy.edu.mm SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "mmREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-08.png, mmREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-08.png, mmREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-08.png\n\nhttps://dnsviz.net/d/ucsy.edu.mm/dnssec/",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "mmREN was not found in the FIRST members list (searched “mmREN”, “Myanmar Research and Education Network” and “University of Computer Studies, Yangon”). No matching team was returned for any of the three searches.",
+        "evidence": "mmREN_Check5_FIRST_search_mmREN_2026-10-08.png, mmREN_Check5_FIRST_search_MyanmarResearchAndEducationNetwork_2026-10-08.png, mmREN_Check5_FIRST_search_UniversityOfComputerStudiesYangon_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "mmREN is not an APCERT member (page searched for \"Myanmar Research and Education Network\", \"Myanmar\" and \"mmREN\"). One Myanmar team is listed: mmCERT (context only).",
+        "evidence": "mmREN_Check6_APCERT_Members_MyanmarResearchAndEducationNetwork_2026-10-08.png, mmREN_Check6_APCERT_Members_Myanmar_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "mmREN is not listed in the Trusted Introducer directory (searched \"Myanmar Research and Education Network\" and \"Myanmar\"; no matches). No Myanmar team is listed.",
+        "evidence": "mmREN_Check7_TI_search_MyanmarResearchAndEducationNetwork_2026-10-08.png, mmREN_Check7_TI_search_Myanmar_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Myanmar federation was found in the eduGAIN participants list (quick filter \"Myan\"; no matches), so no mmREN IdP is listed.",
+        "evidence": "mmREN_Check8_eduGAIN_NoFederation_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "MYREN",
+    "slug": "myren",
+    "name": "MYREN",
+    "fullName": "Malaysian Research and Education Network",
+    "country": "Malaysia",
+    "region": "Southeast Asia",
+    "asns": "AS24514",
+    "mainDomain": "myren.net.my",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS24514 originated 29 prefixes: 25 IPv4 and 4 IPv6 (143 announced in total). The public summary reported 29 RPKI Valid originations (25 IPv4, 4 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "MYREN_Check1_RPKI_AS24514_Summary_2026-10-12.png\n\nhttps://bgp.he.net/AS24514",
+        "checkedAt": "2026-10-12"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0.19% overall I-RoV filtering for AS24514 using a 7-day average on 2026-10-12 at 05:30. Observed IPv4 filtering was 0.19% and IPv6 filtering was 0%. CC-I-RoV filtering for Malaysia was 27.22%. The 1-month view shows IPv4 filtering below about 1% throughout. The result indicates no meaningful ROV enforcement at the time checked.",
+        "evidence": "MYREN_Check2_ROV_AS24514_1Month_2026-10-12.png\n\nhttps://stats.labs.apnic.net/rpki/AS24514?a=24514&c=MY&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-12"
+      },
+      "DNSSEC": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "myren.net.my publishes DNSSEC keys: DNSKEY ZSK (tag 31172) and KSK (tag 36705), both algorithm 7 (RSASHA1-NSEC3-SHA1). No DS record exists in the parent zone (net.my; the DS query returned NOERROR with no answer records), so the domain is not linked into the chain of trust. dig +dnssec myren.net.my SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag.",
+        "evidence": "MYREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-12.png, MYREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-12.png, MYREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-12.png\n\nhttps://dnsviz.net/d/myren.net.my/dnssec/",
+        "checkedAt": "2026-10-12"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "MYREN was not found in the FIRST members list (searched \"Malaysian Research and Education Network\" and \"Malaysia\"). The \"Malaysia\" search returned 3 teams: AIA-CSIRT (AIA Cyber Security Incident Response Team), DNB-MY CFC (Digital Nasional Berhad Cyber Fusion Centre) and MyCERT (Malaysian Computer Emergency Response Team); none is MYREN (context only).",
+        "evidence": "MYREN_Check5_FIRST_search_MalaysianResearchAndEducationNetwork_2026-10-12.png, MYREN_Check5_FIRST_search_Malaysia_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "MYREN is not an APCERT member (page searched for \"Malaysian Research and Education Network\" and \"Malaysia\"). One Malaysian team is listed: CyberSecurity Malaysia (context only).",
+        "evidence": "MYREN_Check6_APCERT_Members_MalaysianResearchAndEducationNetwork_2026-10-12.png, MYREN_Check6_APCERT_Members_Malaysia_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "MYREN is not listed in the Trusted Introducer directory (searched \"Malaysian Research and Education Network\"; no matches).",
+        "evidence": "MYREN_Check7_TI_search_MalaysianResearchAndEducationNetwork_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "Malaysia's federation, SIFULAN Malaysian Access Federation, is an eduGAIN participant (declaration v3 signed 2024-08-05). MYREN's IdP (https://sso.myren.net.my/idp/shibboleth) is listed in eduGAIN, with the R&S category present, no Sirtfi tag shown and ECCS shown red.",
+        "evidence": "MYREN_Check8_eduGAIN_SIFULAN_federation_2026-10-12.png, MYREN_Check8_eduGAIN_IdP_listing_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      }
+    }
+  },
+  {
+    "key": "NASTIS",
+    "slug": "nastis",
+    "name": "NASTIS",
+    "fullName": "National Agency for Science and Technology Information and Statistics",
+    "country": "Vietnam",
+    "region": "Southeast Asia",
+    "asns": "AS24175",
+    "mainDomain": "vinaren.vn",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "AS24175 originated and announced 10 prefixes: 9 IPv4 and 1 IPv6. The public summary reported 8 RPKI Valid originations (8 IPv4, 0 IPv6) and 0 RPKI Invalid, so 2 originated prefixes have no ROA (1 IPv4 and 1 IPv6). The AS originates 4,096 IPv4 addresses and was seen by 1 BGP peer.",
+        "evidence": "NASTISVinaREN_Check1_RPKI_AS24175_Summary_2026-10-12.png\n\nhttps://bgp.he.net/AS24175",
+        "checkedAt": "2026-10-12"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0% overall I-RoV filtering for AS24175 using a 7-day average on 2026-10-12 at 05:30. Observed IPv4 filtering was 0% and IPv6 filtering was 100%. CC-I-RoV filtering for Vietnam was 19.14%. The 1-month view shows IPv4 filtering at 0 throughout, while the IPv6 line jumps between 0% and 100%. The overall and IPv4 figures indicate no meaningful ROV enforcement at the time checked.",
+        "evidence": "NASTISVinaREN_Check2_ROV_AS24175_1Month_2026-10-12.png\n\nhttps://stats.labs.apnic.net/rpki/AS24175?a=24175&c=VN&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-12"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "vinaren.vn is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (.vn; the DS query returned NOERROR with an empty answer and no ad flag). dig +dnssec vinaren.vn SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "NASTISVinaREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-12.png, NASTISVinaREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-12.png, NASTISVinaREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-12.png\n\nhttps://dnsviz.net/d/vinaren.vn/dnssec/",
+        "checkedAt": "2026-10-12"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NASTIS / VinaREN was not found in the FIRST members list (searched “Vietnam Research and Education Network” and “National Agency for Scientific and Technological Information”). No matching team was returned for either search.",
+        "evidence": "NASTISVinaREN_Check5_FIRST_search_VietnamResearchAndEducationNetwork_2026-10-12.png, NASTISVinaREN_Check5_FIRST_search_NationalAgencyForScientificAndTechnologicalInformation_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NASTIS / VinaREN was not found on the APCERT Members page (page searched for “NASTIS” and “VinaREN”; no matches). A search for “Vietnam” matched one team, VNCERT/CC, the national CERT of Vietnam.",
+        "evidence": "NASTISVinaREN_Check6_APCERT_search_NASTIS_2026-10-12.png, NASTISVinaREN_Check6_APCERT_search_VinaREN_2026-10-12.png, NASTISVinaREN_Check6_APCERT_search_Vietnam_VNCERT-CC_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NASTIS / VinaREN was not found in the Trusted Introducer directory (page searched for “NASTIS” and “VinaREN”; no matches).",
+        "evidence": "NASTISVinaREN_Check7_TI_search_NASTIS_2026-10-12.png, NASTISVinaREN_Check7_TI_search_VinaREN_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No federation for Vietnam was found among the eduGAIN participants on technical.edugain.org/status, so no NASTIS / VinaREN identity provider (IdP) could be identified in eduGAIN.",
+        "evidence": "NASTISVinaREN_Check8_eduGAIN_federation_list_NoVietnam_2026-10-12.png",
+        "checkedAt": "2026-10-12"
+      }
+    }
+  },
+  {
+    "key": "NIA",
+    "slug": "nia",
+    "name": "NIA",
+    "fullName": "National Information Society Agency (Korea)",
+    "country": "South Korea",
+    "region": "East Asia",
+    "asns": "AS9270",
+    "mainDomain": "koren.kr",
+    "checks": {
+      "RPKI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "AS9270 originated 24 prefixes (23 IPv4 and 1 IPv6) and announced 212 (209 IPv4 and 3 IPv6). The public summary reported 0 RPKI Valid originations and 0 RPKI Invalid, so none of the 24 originated prefixes has a ROA. The AS originates 18,432 IPv4 addresses and was seen by 14 BGP peers.",
+        "evidence": "NIAKOREN_Check1_RPKI_AS9270_Summary_2026-10-08.png\n\nhttps://bgp.he.net/AS9270",
+        "checkedAt": "2026-10-08"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0% overall I-RoV filtering for AS9270 using a 7-day average on 2026-10-12 at 05:30. Observed IPv4 filtering was 0% and IPv6 filtering was 0%. CC-I-RoV filtering for South Korea was 1.35%. The 1-month view shows the AS’s own filtering at 0 throughout. The result indicates no ROV enforcement at the time checked.",
+        "evidence": "NIAKOREN_Check2_ROV_AS9270_1Month_2026-10-08.png\n\nhttps://stats.labs.apnic.net/rpki/AS9270?a=9270&c=KR&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "koren.kr is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (.kr; the DS query returned NOERROR with an empty answer and no ad flag). dig +dnssec koren.kr SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "NIAKOREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-08.png, NIAKOREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-08.png, NIAKOREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-08.png\n\nhttps://dnsviz.net/d/ikoren.kr/dnssec/",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NIA (KOREN) was not found in the FIRST members list (searched “KOREN”, “Korea Advanced Research Network” and “National Information Society Agency”). No matching team was returned for any of the three searches.",
+        "evidence": "NIAKOREN_Check5_FIRST_search_KOREN_2026-10-08.png, NIAKOREN_Check5_FIRST_search_KoreaAdvancedResearchNetwork_2026-10-08.png, NIAKOREN_Check5_FIRST_search_NationalInformationSocietyAgency_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NIA (KOREN) was not found in the APCERT members list (page searched for “KOREN”; no matches). A search for “Korea” matched two national-level teams: KN-CERT (Korea National Computer Emergency Response Team) and KrCERT/CC (Korea Internet Security Center). Neither is KOREN.",
+        "evidence": "NIAKOREN_Check6_APCERT_search_KOREN_2026-10-08.png, NIAKOREN_Check6_APCERT_search_Korea_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NIA (KOREN) was not found in the Trusted Introducer directory (page searched for “KOREN”; no matches).",
+        "evidence": "NIAKOREN_Check7_TrustedIntroducer_search_KOREN_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "South Korea’s federation, KAFE, is an eduGAIN participant (declaration v3 signed 2024-08-26), with an English version of its policy supplied. No KOREN IdP was found in the KAFE identity provider list: searches for “KOREN”, “koren.kr” and “National Information Society Agency” returned no results.",
+        "evidence": "NIAKOREN_Check8_eduGAIN_KAFE_federation_2026-10-08.png, NIAKOREN_Check8_eduGAIN_IdP_search_KOREN_2026-10-08.png, NIAKOREN_Check8_eduGAIN_IdP_search_korenkr_2026-10-08.png, NIAKOREN_Check8_eduGAIN_IdP_search_NationalInformationSocietyAgency_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "NII",
+    "slug": "nii",
+    "name": "NII",
+    "fullName": "National Institute of Informatics",
+    "country": "Japan",
+    "region": "East Asia",
+    "asns": "AS2907",
+    "mainDomain": "nii.ac.jp",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "AS2907 originated 607 prefixes: 605 IPv4 and 2 IPv6 (1,152 announced in total). The public summary reported 40 RPKI Valid originations (39 IPv4, 1 IPv6) and 0 RPKI Invalid. The remaining 567 originated prefixes have no ROA, so about 6.6% are covered.",
+        "evidence": "NII_Check1_RPKI_AS2907_Summary_2026-10-07.png\n\nhttps://bgp.he.net/AS2907",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 1.16% overall I-RoV filtering for AS2907 using a 7-day average on 2026-10-06 at 05:30. Observed IPv4 filtering was 1.16% and IPv6 filtering was 1.74%. CC-I-RoV filtering for Japan was 40.41%. The 1-month view shows a temporary rise in late September (IPv4 up to about 20%, IPv6 up to about 12%) before returning to about 1%. The result indicates no meaningful ROV enforcement at the time checked.",
+        "evidence": "NII_Check2_ROV_AS2907_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS2907?a=2907&c=JP&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "nii.ac.jp and sinet.ad.jp are not signed: the DNSKEY queries via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone for either domain. dig +dnssec nii.ac.jp SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for either domain.",
+        "evidence": "NII_Check3_DNSSEC_dig_DNSKEY_nii.ac.jp_2026-10-07.png, NII_Check3_DNSSEC_dig_DS_nii.ac.jp_2026-10-07.png, NII_Check3_DNSSEC_dig_SOA_nii.ac.jp_1.1.1.1_2026-10-07.png, NII_Check3_DNSSEC_dig_DNSKEY_DS_sinet.ad.jp_2026-10-07.png\n\nhttps://dnsviz.net/d/nii.ac.jp/dnssec/\nhttps://dnsviz.net/d/sinet.ad.jp/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NII was not found in the FIRST members list (searched \"NII\", \"National Institute of Informatics\" and \"SINET\"; no matches).",
+        "evidence": "NII_Check5_FIRST_search_NII_2026-10-07.png, NII_Check5_FIRST_search_NationalInstituteOfInformatics_2026-10-07.png, NII_Check5_FIRST_search_SINET_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NII is not an APCERT member (page searched for \"NII\" and \"Informatics\"; no matches).",
+        "evidence": "NII_Check6_APCERT_Members_NII_2026-10-07.png, NII_Check6_APCERT_Members_Informatics_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NII is not listed in the Trusted Introducer directory (searched \"NII\", \"Informatics\" and \"SINET\"; no matches). The Japan section of the directory lists only one team, Panasonic PSIRT (context only).",
+        "evidence": "NII_Check7_TI_Japan_section_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "Japan's federation, GakuNin, is an eduGAIN participant (declaration v2 signed 2013-04-30), operated by NII. An IdP hosted on nii.ac.jp (https://idp.gakunin.nii.ac.jp/idp/shibboleth, org \"GakuNin IdP\") is listed in eduGAIN with ECCS shown green; no Sirtfi or entity category was shown on the listing.",
+        "evidence": "NII_Check8_eduGAIN_GakuNin_federation_2026-10-07.png, NII_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "NKN",
+    "slug": "nkn",
+    "name": "NKN",
+    "fullName": "National Knowledge Network",
+    "country": "India",
+    "region": "South Asia",
+    "asns": "AS55824",
+    "mainDomain": "nkn.in",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Below Level 3",
+        "detail": "AS55824 originated 269 prefixes (178 IPv4 and 91 IPv6). The public summary reported 263 RPKI Valid originations (177 IPv4, 86 IPv6) and 4 RPKI Invalid (all IPv6). About 98% of originated prefixes were Valid; 2 had no ROA (1 IPv4, 1 IPv6). In the part of the IPv6 table captured, the 4 Invalid prefixes are 2001:4408:5b01::/48, 2001:4408:5d00:1::/64, 2403:c380:1::/48 and 2405:8a00:2052::/48, and 2403:89c0::/32 shows no ROA.",
+        "evidence": "NKN_Check1_RPKI_AS55824_Summary_2026-10-07.png, NKN_Check1_RPKI_AS55824_Prefixes_IPv6_Partial_2026-10-07.png\n\nhttps://bgp.he.net/AS55824",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 4.83% overall I-RoV filtering for AS55824 using a 7-day average on 2026-10-11 at 0530. Observed IPv4 filtering was 4.86% and IPv6 filtering was 7.69%. CC-I-RoV filtering for India was 1.16%. The 1-month view shows IPv4 filtering rising from about 1% to about 9.7% in early October and then falling to about 5%, while IPv6 swung between about 0% and 9%. The result indicates no meaningful ROV enforcement at the time checked.",
+        "evidence": "NKN_Check2_ROV_AS55824_1Month_2026-10-08.png\n\nhttps://stats.labs.apnic.net/rpki/AS55824?a=55824&c=IN&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-08"
+      },
+      "DNSSEC": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "nkn.in is signed: DNSKEY ZSK (tag 20586) and KSK (tag 13711) present, algorithm 8 (RSA/SHA-256). The DS record in the parent zone (tag 13711, algorithm 8, SHA-256) matches the KSK digest. dig +dnssec nkn.in SOA @1.1.1.1 returned the ad flag with a valid RRSIG (2026-10-12 to 2026-11-11). Full chain of trust confirmed.",
+        "evidence": "NKN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-12.png, NKN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-12.png, NKN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-12.png\n\nhttps://dnsviz.net/d/nkn.in/dnssec/",
+        "checkedAt": "2026-10-08"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NKN was not found in the FIRST members list (searched \"NKN\" and \"National Knowledge Network\"; no matches).",
+        "evidence": "NKN_Check5_FIRST_search_NKN_2026-10-08.png, NKN_Check5_FIRST_search_NationalKnowledgeNetwork_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ERNET (Education and Research Netwo+[@Check]",
+        "evidence": "NKN_Check6_APCERT_Members_NKN_2026-10-08.png, NKN_Check6_APCERT_Members_NationalKnowledgeNetwork_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NKN is not listed in the Trusted Introducer directory (searched \"NKN\" and \"National Knowledge Network\"; no matches).",
+        "evidence": "NKN_Check7_TI_search_NKN_2026-10-08.png, NKN_Check7_TI_search_NationalKnowledgeNetwork_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "India's federation, INFED, is an eduGAIN participant (declaration v3 signed 2024-12-05), operated by INFLIBNET. No NKN IdP was found in the INFED identity provider list (find for \"nkn\"; no NKN entry identified).",
+        "evidence": "NKN_Check8_eduGAIN_INFED_federation_2026-10-08.png, NKN_Check8_eduGAIN_IdP_search_nkn_2026-10-08.png",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  },
+  {
+    "key": "NREN",
+    "slug": "nren",
+    "name": "NREN",
+    "fullName": "Nepal Research and Education Network",
+    "country": "Nepal",
+    "region": "South Asia",
+    "asns": "AS45170",
+    "mainDomain": "nren.net.np",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS45170 originated 3 prefixes (2 IPv4 and 1 IPv6). The public summary reported 3 RPKI Valid originations (2 IPv4, 1 IPv6) and 0 RPKI Invalid. All 3 announced prefixes are also originated, so every announced prefix was assessed.",
+        "evidence": "NRENNepal_Check1_RPKI_AS45170_Summary_2026-10-07.png\n\nhttps://bgp.he.net/AS45170",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 0% overall I-RoV filtering for AS45170 using a 7-day average on 2026-10-07 at 0530. Observed IPv4 filtering was 0% and IPv6 filtering was 0%. CC-I-RoV filtering for Nepal was 0.41%. The 1-month view shows the country average between about 0.34% and 0.41% throughout. The result indicates no measurable ROV enforcement at the time checked.",
+        "evidence": "NRENNepal_Check2_ROV_AS45170_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS45170?a=45170&c=NP&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "nren.net.np is not signed. The DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (net.np). dig +dnssec nren.net.np SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "NRENNepal_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, NRENNepal_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, NRENNepal_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/nren.net.np/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NREN Nepal was not found in the FIRST members list (searched NREN Nepal; no matches). A search for Nepal also returned no results, so no Nepalese team of any kind is listed (context only).",
+        "evidence": "NRENNepal_Check5_FIRST_search_NRENNepal_2026-10-07.png, NRENNepal_Check5_FIRST_search_Nepal_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NREN Nepal is not an APCERT member (searched NREN and Nepal on the Members page; no matches). No Nepalese team of any kind appears in the member list (context only).",
+        "evidence": "NRENNepal_Check6_APCERT_search_NREN_2026-10-07.png, NRENNepal_Check6_APCERT_search_Nepal_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "NREN Nepal was not found in the Trusted Introducer directory (searched NREN Nepal and Nepal; no matches). No Nepalese team of any kind is listed (context only).",
+        "evidence": "NRENNepal_Check7_TI_search_NRENNepal_2026-10-07.png, NRENNepal_Check7_TI_search_Nepal_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "No Nepalese federation was found on the eduGAIN federation status page (search for Nepal returned no matches). Without a national federation in eduGAIN, no NREN Nepal IdP is expected to be listed.",
+        "evidence": "NRENNepal_Check8_eduGAIN_status_Nepal_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "PERN",
+    "slug": "pern",
+    "name": "PERN",
+    "fullName": "Pakistan Education and Research Network",
+    "country": "Pakistan",
+    "region": "South Asia",
+    "asns": "AS45773",
+    "mainDomain": "hec.gov.pk",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS45773 originated 113 prefixes (51 IPv4 and 62 IPv6). The public summary reported 113 RPKI Valid originations (51 IPv4, 62 IPv6) and 0 RPKI Invalid. It also lists 114 prefixes announced (51 IPv4, 63 IPv6), so one announced IPv6 prefix is not originated by AS45773.",
+        "evidence": "PERN_Check1_RPKI_AS45773_Summary_2026-10-07.png\n\nhttps://bgp.he.net/AS45773",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "FAIL",
+        "signal": "No ROV signal; below Level 4",
+        "detail": "APNIC Labs reported 2.01% overall I-RoV filtering for AS45773 using a 7-day average on 2026-10-07 at 0530. Observed IPv4 filtering was 2.04% and IPv6 filtering was 0%. CC-I-RoV filtering for Pakistan was 15.75%. The 1-month view shows IPv4 filtering rising to about 17% in mid-September, then falling sharply to about 1 to 2% by late September and staying there. The result indicates no meaningful ROV enforcement at the time checked.",
+        "evidence": "PERN_Check2_ROV_AS45773_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS45773?c=PK&w=7&l=1&v=1&p=thisp&x=thisx",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "pern.edu.pk is not signed. The DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone. dig +dnssec pern.edu.pk SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "PERN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, PERN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, PERN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/pern.edu.pk/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "PERN was not found in the FIRST members list (searched PERN, Pakistan Education and Research Network, and HEC; no matches). A search for Pakistan returned the national CERT, which is a FIRST member (context only).",
+        "evidence": "PERN_Check5_FIRST_search_PERN_2026-10-07.png, PERN_Check5_FIRST_search_PakistanEducation_2026-10-07.png, PERN_Check5_FIRST_search_HEC_2026-10-07.png, PERN_Check5_FIRST_search_Pakistan_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "PERN is not an APCERT member (searched PERN on the Members page; no matches). A search for Pakistan returned only the national CERT (context only).",
+        "evidence": "PERN_Check6_APCERT_search_PERN_2026-10-07.png, PERN_Check6_APCERT_search_Pakistan_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "PERN was not found in the Trusted Introducer directory (searched PERN; no matches). A search for Pakistan also returned no entries, so no Pakistani team appears to be listed under another name (context only).",
+        "evidence": "PERN_Check7_TI_search_PERN_2026-10-07.png, PERN_Check7_TI_search_Pakistan_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "Pakistan’s federation, PKIFED, is an eduGAIN participant (declaration v3 signed 2024-11-20). Two PERN IdPs are listed in eduGAIN under PKIFED: https://idp.pern.edu.pk/idp/shibboleth (org Pakistan Education & Research Network) and https://idp2.pern.edu.pk/idp/shibboleth (org PERN IdP Pakistan). Both assert Sirtfi and carry the R&S category; ECCS shows green on the idp2 listing.",
+        "evidence": "PERN_Check8_eduGAIN_PKIFED_federation_2026-10-07.png, PERN_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "REANNZ",
+    "slug": "reannz",
+    "name": "REANNZ",
+    "fullName": "Research and Education Advanced Network New Zealand",
+    "country": "New Zealand",
+    "region": "Pacific/Oceania",
+    "asns": "AS38022",
+    "mainDomain": "reannz.co.nz",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS38022 originated 16 prefixes: 13 IPv4 and 3 IPv6 (138 announced in total). The public summary reported 16 RPKI Valid originations (13 IPv4, 3 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "REANNZ_Check1_RPKI_AS38022_Summary_2026-10-07.png\n\nhttps://bgp.he.net/AS38022",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "APNIC Labs reported 100% overall I-RoV filtering for AS38022 using a 7-day average on 2026-10-07 at 05:30. Observed IPv4 filtering was 100% and IPv6 filtering was 0%. CC-I-RoV filtering for New Zealand was 28.66%. The 1-month view shows IPv4 filtering at about 100% throughout, apart from a one-day dip to about 0% around 2026-10-01 to 2026-10-02.",
+        "evidence": "REANNZ_Check2_ROV_AS38022_1Month_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/AS38022?a=38022&c=NZ&ll=1&ss=1&mm=1&vv=0&w=7&v=1",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "FAIL",
+        "signal": "Level 1 to 2",
+        "detail": "reannz.co.nz is not signed: the DNSKEY query via 1.1.1.1 returned NOERROR with no answer records, and no DS record exists in the parent zone (co.nz). dig +dnssec reannz.co.nz SOA @1.1.1.1 returned the SOA with no RRSIG and no ad flag. No chain of trust exists for the domain.",
+        "evidence": "REANNZ_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, REANNZ_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, REANNZ_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/reannz.co.nz/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "REANNZ was not found in the FIRST members list (searched \"REANNZ\" and \"New Zealand\"). The \"New Zealand\" search returned 3 teams: ASB CSIRT, NCSC NZ (National Cyber Security Centre NZ) and S-SIRT (Spark Security Incident Response Team); none is REANNZ (context only).",
+        "evidence": "REANNZ_Check5_FIRST_search_REANNZ_2026-10-07.png, REANNZ_Check5_FIRST_search_NewZealand_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "REANNZ is not an APCERT member (page searched for \"REANNZ\" and \"New Zealand\"; no matches). No New Zealand team is listed.",
+        "evidence": "REANNZ_Check6_APCERT_Members_REANNZ_2026-10-07.png, REANNZ_Check6_APCERT_Members_NewZealand_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "REANNZ is not listed in the Trusted Introducer directory (searched \"REANNZ\" and \"New Zealand\"; no matches).",
+        "evidence": "REANNZ_Check7_TI_search_REANNZ_2026-10-07.png, REANNZ_Check7_TI_search_NewZealand_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "New Zealand's federation, Tuakiri New Zealand Access Federation, is an eduGAIN participant (declaration v3 signed 2024-08-26), operated by REANNZ. REANNZ's IdP (https://hosted-login.tuakiri.ac.nz/hosting/reannz.co.nz/idp/shibboleth) is listed in eduGAIN, with the R&S category present, Sirtfi asserted and ECCS shown green.",
+        "evidence": "REANNZ_Check8_eduGAIN_Tuakiri_federation_2026-10-07.png, REANNZ_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  },
+  {
+    "key": "SingAREN",
+    "slug": "singaren",
+    "name": "SingAREN",
+    "fullName": "Singapore Advanced Research & Education Network",
+    "country": "Singapore",
+    "region": "Southeast Asia",
+    "asns": "AS23855",
+    "mainDomain": "singaren.net.sg",
+    "checks": {
+      "RPKI": {
+        "result": "PASS",
+        "signal": "Level 3",
+        "detail": "AS23855 originated 3 prefixes (2 IPv4, 1 IPv6) and announced 39 (34 IPv4, 5 IPv6). The public summary reported 3 RPKI Valid originations (2 IPv4, 1 IPv6) and 0 RPKI Invalid. All originated prefixes have a Valid ROA.",
+        "evidence": "SingAREN_Check1_RPKI_AS23855_Summary_2026-10-13.png\n\nhttps://bgp.he.net/AS23855",
+        "checkedAt": "2026-10-13"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "No ROV signal (no data)",
+        "detail": "No data: AS23855 is not listed in the APNIC Labs RPKI filtering list for Singapore, so no ROV filtering figure is available.",
+        "evidence": "SingAREN_Check2_ROV_AS23855_NotListed_2026-10-13.png\n\nhttps://stats.labs.apnic.net/rpki/SG",
+        "checkedAt": "2026-10-13"
+      },
+      "DNSSEC": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "singaren.net.sg is signed: DNSKEY ZSK (tag 32008) and KSK (tag 17767) present, algorithm 14 (ECDSA P-384). The DS record in the parent zone (tag 17767, algorithm 14, SHA-256) matches the KSK digest. dig +dnssec singaren.net.sg SOA @1.1.1.1 returned the ad flag with a valid RRSIG (2026-09-23 to 2026-10-21). Full chain of trust confirmed.",
+        "evidence": "SingAREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-13.png, SingAREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-13.png, SingAREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-13.png\n\nhttps://dnsviz.net/d/singaren.net.sg/dnssec/",
+        "checkedAt": "2026-10-13"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "SingAREN was not found in the FIRST members list (searched “SingAREN”; no matches). A search for “Singapore” returned 14 Singapore teams, none of them SingAREN, including the national team SingCERT and the university teams NTU CSIRT and NUSCERT.",
+        "evidence": "SingAREN_Check5_FIRST_search_SingAREN_2026-10-13.png, SingAREN_Check5_FIRST_search_Singapore_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "SingAREN was not found on the APCERT Members page (page searched for “SingAREN”; no matches). A search for “Singapore” matched one team, SingCERT, the national CERT of Singapore.",
+        "evidence": "SingAREN_Check6_APCERT_search_SingAREN_2026-10-13.png, SingAREN_Check6_APCERT_search_Singapore_SingCERT_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "SingAREN was not found in the Trusted Introducer directory (page searched for “SingAREN”; no matches).",
+        "evidence": "SingAREN_Check7_TI_search_SingAREN_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      },
+      "EDUGAIN": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "Singapore’s federation, SGAF (Singapore Access Federation), is an eduGAIN participant (declaration v3 signed 2024-07-17). SingAREN’s own IdP (https://idp.singaren.net.sg/simplesaml/saml2/idp/metadata.php, registrar SGAF) is listed in eduGAIN with the REFEDS Research and Scholarship category. No Sirtfi line is shown. The ECCS badge is yellow, with an orange warning triangle beside the row.",
+        "evidence": "SingAREN_Check8_eduGAIN_SGAF_federation_2026-10-13.png, SingAREN_Check8_eduGAIN_IdP_listing_2026-10-13.png",
+        "checkedAt": "2026-10-13"
+      }
+    }
+  },
+  {
+    "key": "ThaiREN",
+    "slug": "thairen",
+    "name": "ThaiREN",
+    "fullName": "Thailand Research Education Network Association",
+    "country": "Thailand",
+    "region": "Southeast Asia",
+    "asns": "AS24475, AS3836 (ThaiSARN / NECTEC), AS4621 (UniNet)",
+    "mainDomain": "nectec.or.th",
+    "checks": {
+      "RPKI": {
+        "result": "PARTIAL",
+        "signal": "Below Level 3",
+        "detail": "AS24475 originated 3 prefixes (1 IPv4 and 2 IPv6). The public summary reported 2 RPKI Valid originations (1 IPv4, 1 IPv6) and 1 RPKI Invalid (IPv6). The IPv6 table shows 2001:3c8:1012::/48 as Valid and 2001:3c8:e105::/48 as Invalid. It also lists 458 prefixes announced (418 IPv4, 40 IPv6).",
+        "evidence": "ThaiREN_Check1_RPKI_AS24475_Summary_2026-10-07.png, ThaiREN_Check1_RPKI_AS24475_Prefixes_IPv6_2026-10-07.png\n\nhttps://bgp.he.net/AS24475",
+        "checkedAt": "2026-10-07"
+      },
+      "ROV": {
+        "result": "NO_DATA",
+        "signal": "ROV signal (no data)",
+        "detail": "AS24475 is not listed in the APNIC Labs RPKI ROV ASN list for Thailand, so no ROV filtering figure is available for ThaiREN. The country-wide figures for Thailand (7-day average, 2026-10-09 at 0530) were I-RoV 0.41%, IPv4 0.59% and IPv6 0.41%.",
+        "evidence": "ThaiREN_Check2_ROV_Thailand_ASNList_AS24475_NotListed_2026-10-07.png\n\nhttps://stats.labs.apnic.net/rpki/TH",
+        "checkedAt": "2026-10-07"
+      },
+      "DNSSEC": {
+        "result": "PASS",
+        "signal": "Level 4",
+        "detail": "thairen.net.th is signed: DNSKEY ZSK (tag 35740) and KSK (tag 31129) are present, algorithm 8 (RSASHA-256). The DS record in the parent zone (tag 31129, algorithm 8, digest types 1 and 2) matches the KSK; the SHA-256 digest was recomputed and agrees. dig +dnssec thairen.net.th SOA @1.1.1.1 returned the ad flag with a valid RRSIG (2026-10-10 to 2026-10-24). Full chain of trust confirmed.",
+        "evidence": "ThaiREN_Check3_DNSSEC_dig_DNSKEY_1.1.1.1_2026-10-07.png, ThaiREN_Check3_DNSSEC_dig_DS_1.1.1.1_2026-10-07.png, ThaiREN_Check3_DNSSEC_dig_SOA_1.1.1.1_2026-10-07.png\n\nhttps://dnsviz.net/d/thairen.net.th/dnssec/",
+        "checkedAt": "2026-10-07"
+      },
+      "FIRST": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ThaiREN was not found in the FIRST members list (searched ThaiREN and NECTEC; no matches). A search for Thailand returned 3 teams: ETDA (Electronic Transactions Development Agency), TB-CERT (Thailand Banking Sector CERT) and ThaiCERT (Thailand Computer Emergency Response Team); none is ThaiREN (context only).",
+        "evidence": "ThaiREN_Check5_FIRST_search_ThaiREN_2026-10-07.png, ThaiREN_Check5_FIRST_search_NECTEC_2026-10-07.png, ThaiREN_Check5_FIRST_search_Thailand_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "APCERT": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ThaiREN is not an APCERT member (searched ThaiREN on the Members page; no matches). A search for Thailand returned ThaiCERT and ETDA (context only).",
+        "evidence": "ThaiREN_Check6_APCERT_search_ThaiREN_2026-10-07.png, ThaiREN_Check6_APCERT_search_Thailand_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "TI": {
+        "result": "FAIL",
+        "signal": "Below Level 3",
+        "detail": "ThaiREN was not found in the Trusted Introducer directory (searched ThaiREN; no matches). A search for Thailand returned ETDA, which is listed (context only).",
+        "evidence": "ThaiREN_Check7_TI_search_ThaiREN_2026-10-07.png, ThaiREN_Check7_TI_search_Thailand_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      },
+      "EDUGAIN": {
+        "result": "PARTIAL",
+        "signal": "Level 2 to 3 (partial)",
+        "detail": "Thailand’s federation, ThaiIDF, is an eduGAIN participant (declaration v3 signed 2024-12-05); its contact addresses and policy are on thairen.net.th. A ThaiREN IdP (https://idp.thairen.net.th/idp/shibboleth) is listed in eduGAIN under ThaiIDF, with the ECCS badge red and no entity categories or Sirtfi shown. A second IdP, ThaiSARN (https://idp.thaisarn.net.th/idp/shibboleth), is also listed with a yellow ECCS badge (context only).",
+        "evidence": "ThaiREN_Check8_eduGAIN_ThaiIDF_federation_2026-10-07.png, ThaiREN_Check8_eduGAIN_IdP_listing_2026-10-07.png",
+        "checkedAt": "2026-10-07"
+      }
+    }
+  }
+]
