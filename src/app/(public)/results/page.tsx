@@ -15,7 +15,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
   if (!year) {
     return (
-      <PublicPageHeader eyebrow="Readiness Benchmark" title="Benchmark results" intro="Results will be published here once the project team releases them." />
+      <PublicPageHeader image="banner-padlock-net" eyebrow="Readiness Benchmark" title="Benchmark results" intro="Results will be published here once the project team releases them." />
     );
   }
 
@@ -29,6 +29,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   return (
     <>
     <PublicPageHeader
+        image="banner-padlock-net"
       eyebrow="Readiness Benchmark"
       title={`${year} Benchmark results`}
       intro={<>{all.length} NRENs · Regional average Readiness Index <strong className="text-ink">{avg?.overall.toFixed(0)}</strong>/100</>}

@@ -14,6 +14,15 @@ function ToolFields({ t }: { t?: Tool }) {
     <div className="grid gap-3 sm:grid-cols-2">
       {t && <input type="hidden" name="id" value={t.id} />}
       <div className="sm:col-span-2"><label className="label">Title</label><input name="title" defaultValue={t?.title} required className="input" /></div>
+      <div>
+        <label className="label">Section on the Tools page</label>
+        <select name="category" defaultValue={t?.category ?? "toolkit"} className="input">
+          <option value="online">Try it online</option>
+          <option value="toolkit">Self-assessment toolkit</option>
+          <option value="report">Reports and frameworks</option>
+        </select>
+      </div>
+      <div><label className="label">Order in section (toolkit: tool number)</label><input name="sortOrder" type="number" min="0" max="99" defaultValue={t?.sortOrder ?? 0} className="input w-28" /></div>
       <div className="sm:col-span-2"><label className="label">One-line purpose</label><input name="purpose" defaultValue={t?.purpose} className="input" /></div>
       <div>
         <label className="label">Domain it helps</label>
@@ -39,6 +48,7 @@ function NewsFields({ p }: { p?: Post }) {
     <div className="space-y-3">
       {p && <input type="hidden" name="id" value={p.id} />}
       <div><label className="label">Title</label><input name="title" defaultValue={p?.title} required className="input" /></div>
+      <div><label className="label">Author</label><input name="author" list={`news-authors-${p?.id ?? "new"}`} defaultValue={p?.author ?? "Project team"} maxLength={120} className="input" /><datalist id={`news-authors-${p?.id ?? "new"}`}><option value="Project team" /><option value="Prof. Roshan Ragel" /></datalist></div>
       <div><label className="label">Date</label><input name="date" type="date" defaultValue={(p?.publishedAt ?? new Date()).toISOString().slice(0, 10)} className="input w-48" /></div>
       <div><label className="label">Text (blank line = new paragraph)</label><textarea name="body" rows={5} defaultValue={p?.body} className="input" /></div>
       <label className="flex gap-2 text-sm"><input type="checkbox" name="published" defaultChecked={p?.published ?? true} /> Published</label>
@@ -50,7 +60,7 @@ function NewsFields({ p }: { p?: Post }) {
 export default async function Content() {
   const [pages, tools, news] = await Promise.all([
     db.page.findMany({ orderBy: { key: "asc" } }),
-    db.tool.findMany({ orderBy: { releasedAt: "desc" } }),
+    db.tool.findMany({ orderBy: [{ category: "asc" }, { sortOrder: "asc" }] }),
     db.newsPost.findMany({ orderBy: { publishedAt: "desc" } }),
   ]);
 

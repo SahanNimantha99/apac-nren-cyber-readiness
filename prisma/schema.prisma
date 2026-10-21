@@ -197,6 +197,9 @@ model Tool {
   releasedAt  DateTime
   licence     String
   url         String? // external repo link or /files/... path; empty = "coming soon"
+  // Section on the Tools page: online | toolkit | report
+  category    String   @default("report")
+  sortOrder   Int      @default(0) // order within its section (toolkit: the tool number)
   downloads   Int      @default(0)
   published   Boolean  @default(true)
 }
@@ -206,6 +209,7 @@ model NewsPost {
   slug        String   @unique
   title       String
   body        String
+  author      String   @default("Project team") // byline, e.g. "Prof. Roshan Ragel"
   publishedAt DateTime @default(now())
   published   Boolean  @default(true)
 }

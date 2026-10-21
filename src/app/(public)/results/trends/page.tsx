@@ -24,7 +24,7 @@ export default async function Trends() {
 
   return (
     <>
-    <PublicPageHeader eyebrow="Readiness Benchmark" title="Year-on-year trends" intro="Readiness Index (0–100) for each NREN and the regional average." />
+    <PublicPageHeader image="banner-padlock-net" eyebrow="Readiness Benchmark" title="Year-on-year trends" intro="Readiness Index (0–100) for each NREN and the regional average." />
     <div className="container-page py-10">
       {years.length < 2 && (
         <p className="card bg-sunken text-sm">

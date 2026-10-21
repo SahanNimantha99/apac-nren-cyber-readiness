@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Award, Lock, ShieldCheck } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
@@ -14,8 +15,9 @@ const POINTS = [
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main id="main" className="grid flex-1 lg:grid-cols-[1fr_1.1fr]">
-      <aside className="relative hidden overflow-hidden bg-brand-strong p-12 text-white lg:flex lg:flex-col lg:justify-between dark:bg-brand-soft">
-        <div className="grid-pattern absolute inset-0 opacity-20" aria-hidden />
+      <aside className="relative isolate hidden overflow-hidden bg-footer p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <Image src="/images/site/photo-hacker-lock.webp" alt="" fill priority sizes="50vw" className="-z-20 object-cover object-[62%_center]" />
+        <div className="photo-overlay absolute inset-0 -z-10" aria-hidden />
         <Link href="/" className="relative flex items-center gap-2.5 font-bold">
           <span className="rounded-xl bg-white p-1"><LogoMark className="h-8 w-8" /></span>
           APAC NREN Cyber Readiness

@@ -11,7 +11,7 @@ export const metadata = {
 export default function PublicGuide() {
   return (
     <>
-    <PublicPageHeader eyebrow="Guide" title="How the NREN portal works">
+    <PublicPageHeader image="banner-ai" eyebrow="Guide" title="How the NREN portal works">
       <Link href="/portal/signup" className="btn-primary">Request access</Link>
       <Link href="/portal/login" className="btn-secondary">Sign in</Link>
     </PublicPageHeader>

@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Logo } from "./Logo";
+import { ArrowRight, ArrowUp } from "lucide-react";
+import { LogoMark } from "./Logo";
 
 const COLUMNS = [
   {
@@ -32,32 +34,70 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line bg-paper">
-      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="max-w-xs">
-          <Logo />
-          <p className="mt-4 text-sm text-muted">
-            An ISIF Asia Fellowship project supported by the APNIC Foundation, measuring and improving the cybersecurity
-            readiness of Asia-Pacific research and education networks.
+    <footer className="mt-20 bg-footer text-footer-ink">
+      {/* Call to action */}
+      <div className="relative isolate overflow-hidden border-b border-footer-line">
+        <Image src="/images/site/banner-hacker.webp" alt="" fill sizes="100vw" className="-z-20 object-cover object-center opacity-80" />
+        <div className="photo-overlay absolute inset-0 -z-10" aria-hidden />
+        <div className="container-page flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-xl">
+            <p className="text-xl font-bold tracking-tight sm:text-2xl">How ready is your NREN?</p>
+            <p className="mt-2 text-sm text-footer-muted">
+              Take the free self-assessment in about 15 minutes, or join the portal to be part of the yearly benchmark.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/self-assessment" className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:opacity-90">
+              Start the self-assessment <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <Link href="/portal/signup" className="inline-flex items-center gap-2 rounded-lg border border-footer-line px-4 py-2 text-sm font-semibold text-footer-ink transition hover:bg-white/5">
+              Request portal access
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Links */}
+      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="max-w-sm">
+          <Link href="/" className="flex items-center gap-2.5 font-bold">
+            <span className="rounded-xl bg-white/10 p-1"><LogoMark className="h-8 w-8" /></span>
+            <span className="leading-tight">
+              APAC NREN
+              <span className="block text-xs font-medium text-footer-muted">Cyber Readiness Benchmark</span>
+            </span>
+          </Link>
+          <p className="mt-5 text-sm leading-relaxed text-footer-muted">
+            Measuring and improving the cybersecurity readiness of Asia-Pacific research and education networks.
           </p>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-footer-muted">Supported by</p>
+          <ul className="mt-2 flex flex-wrap gap-2 text-xs">
+            <li className="rounded-md border border-footer-line px-2.5 py-1">APNIC Foundation</li>
+            <li className="rounded-md border border-footer-line px-2.5 py-1">ISIF Asia Fellowship</li>
+          </ul>
         </div>
         {COLUMNS.map((c) => (
-          <div key={c.title}>
-            <p className="text-sm font-semibold text-ink">{c.title}</p>
-            <ul className="mt-3 space-y-2 text-sm">
+          <nav key={c.title} aria-label={c.title}>
+            <p className="text-sm font-semibold">{c.title}</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-muted transition hover:text-brand">{l.label}</Link>
+                  <Link href={l.href} className="text-footer-muted transition hover:text-footer-ink">{l.label}</Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
         ))}
       </div>
-      <div className="border-t border-line">
-        <p className="container-page py-5 text-xs text-muted">
-          Website source code is open source. Content licensed CC BY 4.0 unless stated otherwise.
-        </p>
+
+      {/* Legal */}
+      <div className="border-t border-footer-line">
+        <div className="container-page flex flex-col gap-3 py-5 text-xs text-footer-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} APAC NREN Cybersecurity Readiness Benchmark. Content licensed CC BY 4.0; website source code is open source.</p>
+          <a href="#main" className="inline-flex items-center gap-1.5 font-medium hover:text-footer-ink">
+            Back to top <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+          </a>
+        </div>
       </div>
     </footer>
   );

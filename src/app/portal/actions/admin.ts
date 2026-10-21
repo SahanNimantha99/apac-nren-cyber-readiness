@@ -358,7 +358,7 @@ export async function saveNews(_: FormState, form: FormData): Promise<FormState>
   }
   const title = str(form, "title");
   if (!title) return { error: "Title is required." };
-  const data = { title, body: str(form, "body"), published: form.get("published") === "on", publishedAt: str(form, "date") ? new Date(str(form, "date")) : new Date() };
+  const data = { title, body: str(form, "body"), author: str(form, "author").slice(0, 120) || "Project team", published: form.get("published") === "on", publishedAt: str(form, "date") ? new Date(str(form, "date")) : new Date() };
   if (id) await db.newsPost.update({ where: { id }, data });
   else await db.newsPost.create({ data: { ...data, slug: `${slugify(title)}-${randomBytes(2).toString("hex")}` } });
   await audit(me.id, id ? "news.updated" : "news.created", title);
@@ -398,6 +398,8 @@ export async function saveTool(_: FormState, form: FormData): Promise<FormState>
     licence: str(form, "licence"),
     releasedAt: str(form, "releasedAt") ? new Date(str(form, "releasedAt")) : new Date(),
     url: url || null,
+    category: ["online", "toolkit", "report"].includes(str(form, "category")) ? str(form, "category") : "report",
+    sortOrder: Math.min(99, Math.max(0, Math.round(Number(str(form, "sortOrder")) || 0))),
     published: form.get("published") === "on",
   };
   if (id) await db.tool.update({ where: { id }, data });

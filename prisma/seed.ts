@@ -110,36 +110,51 @@ async function main() {
     }
   }
 
-  // ---------- Tools and resources: the project's six final outputs ----------
+  // ---------- Tools page: the online tool, the self-assessment toolkit (Phase 7 plan) and the reports ----------
+  const CC = "CC BY 4.0";
   const tools = [
-    { slug: "self-assessment", title: "NREN Cybersecurity Self-Assessment", purpose: "Answer the 19 benchmark questions online and get your Readiness Index, domain levels and next steps instantly. Nothing is stored.", domainKey: null, format: "Web tool", version: "2026.1", licence: "CC BY 4.0", url: "/self-assessment" },
-    { slug: "benchmark-2026", title: "Cybersecurity Readiness Benchmark 2026", purpose: "The 7 domains, indicators, scoring system and maturity levels.", domainKey: null, format: "PDF", version: "1.0", licence: "CC BY 4.0", url: null },
-    { slug: "resilience-framework", title: "Operational Resilience Framework", purpose: "Staged recommendations by maturity level and resource availability, for NREN leadership.", domainKey: null, format: "PDF", version: "1.0", licence: "CC BY 4.0", url: null },
-    { slug: "self-assessment-toolkit", title: "Self-Assessment Toolkit", purpose: "Questionnaire, scoring guide, evidence checklist and improvement roadmap to run your own assessment offline.", domainKey: null, format: "XLSX / PDF", version: "1.0", licence: "CC BY 4.0", url: null },
-    { slug: "technical-verification-guideline", title: "Technical Verification Guideline", purpose: "How to check RPKI, ROV, DNSSEC, FIRST, APCERT, Trusted Introducer and eduGAIN status from public data.", domainKey: "RDS", format: "PDF", version: "1.0", licence: "CC BY 4.0", url: null },
-    { slug: "learn-case-study", title: "LEARN Case Study (Sri Lanka)", purpose: "The framework applied to a real lower-resourced NREN, with its improvement roadmap.", domainKey: null, format: "PDF", version: "1.0", licence: "CC BY 4.0", url: null },
-    { slug: "regional-summary-2026", title: "Anonymised Regional Summary 2026", purpose: "Regional patterns and common gaps, without naming NRENs.", domainKey: null, format: "PDF", version: "1.0", licence: "CC BY 4.0", url: null },
-    { slug: "technical-report-policy-brief", title: "Technical Report and Policy Brief", purpose: "Full findings for technical staff, and a short non-technical brief for boards and ministries.", domainKey: null, format: "PDF", version: "1.0", licence: "CC BY 4.0", url: null },
+    { slug: "self-assessment", category: "online", sortOrder: 0, title: "NREN Cybersecurity Self-Assessment", purpose: "Answer the 19 benchmark questions online and get your Readiness Index, domain levels and next steps instantly. Nothing is stored.", domainKey: null, format: "Web tool", version: "2026.1", licence: CC, url: "/self-assessment" },
+
+    { slug: "self-assessment-toolkit", category: "toolkit", sortOrder: 0, title: "Complete Self-Assessment Toolkit", purpose: "Every toolkit file in one download, to run the whole assessment offline.", domainKey: null, format: "ZIP", version: "1.0", licence: CC, url: null },
+    { slug: "question-bank", category: "toolkit", sortOrder: 1, title: "Question Bank and Scoring Rules", purpose: "The 19 scored benchmark questions with every answer option mapped to a level from 1 to 5, how each domain is scored, and the evidence that proves each level. The master copy every other tool uses.", domainKey: null, format: "CSV + PDF", version: "1.0", licence: CC, url: null },
+    { slug: "self-assessment-workbook", category: "toolkit", sortOrder: 2, title: "Self-Assessment Workbook", purpose: "Answer the questions offline in Excel or LibreOffice. Formulas score each domain, and the summary shows a radar chart, your three weakest domains and what the next level looks like. About 30 minutes.", domainKey: null, format: "XLSX", version: "1.0", licence: CC, url: null },
+    { slug: "maturity-evidence-checklist", category: "toolkit", sortOrder: 3, title: "Maturity Model and Evidence Checklist", purpose: "What each level looks like in each domain, in plain language, and what proves it: a document, a public record, or a log or screenshot. Includes a printable checklist for each domain.", domainKey: null, format: "PDF", version: "1.0", licence: CC, url: null },
+    { slug: "improvement-roadmap", category: "toolkit", sortOrder: 4, title: "Improvement Guide and Roadmap", purpose: "Improvements that move each domain up one level, each tagged by cost (free, low cost, needs budget) and roadmap stage, from Quick Wins (0 to 3 months) to Maturing (2 years or more).", domainKey: null, format: "PDF + XLSX", version: "1.0", licence: CC, url: null },
+    { slug: "public-registry-checker", category: "toolkit", sortOrder: 5, title: "Public Registry Checker", purpose: "Checks your NREN against public sources: RPKI coverage, ROV, DNSSEC and national DNSSEC validation, with guided look-ups for FIRST, APCERT, Trusted Introducer and eduGAIN. Produces a one-page report and a CSV. It never scans your systems.", domainKey: null, format: "Command-line script", version: "1.0", licence: "MIT", url: null },
+    { slug: "registry-checks-manual", category: "toolkit", sortOrder: 6, title: "Public Registry Checks: Manual Guide", purpose: "Step-by-step instructions to run the same eight public-registry checks by hand in a web browser, with no script needed.", domainKey: null, format: "PDF", version: "1.0", licence: CC, url: null },
+    { slug: "starter-templates", category: "toolkit", sortOrder: 7, title: "Starter Templates", purpose: "Editable templates for an incident response plan, a business continuity plan and a security policy, plus a short guide to joining FIRST, APCERT and Trusted Introducer.", domainKey: null, format: "DOCX", version: "1.0", licence: CC, url: null },
+    { slug: "regional-comparison", category: "toolkit", sortOrder: 8, title: "Regional Comparison Sheet", purpose: "Paste your domain levels to see where you sit against anonymised regional averages. Available once participating NRENs agree to share anonymised data.", domainKey: null, format: "XLSX", version: "1.0", licence: CC, url: null },
+
+    { slug: "benchmark-2026", category: "report", sortOrder: 1, title: "Cybersecurity Readiness Benchmark 2026", purpose: "The 7 domains, indicators, scoring system and maturity levels.", domainKey: null, format: "PDF", version: "1.0", licence: CC, url: null },
+    { slug: "resilience-framework", category: "report", sortOrder: 2, title: "Operational Resilience Framework", purpose: "Staged recommendations by maturity level and resource availability, for NREN leadership.", domainKey: null, format: "PDF", version: "1.0", licence: CC, url: null },
+    { slug: "technical-verification-guideline", category: "report", sortOrder: 3, title: "Technical Verification Guideline", purpose: "The method behind the public checks of RPKI, ROV, DNSSEC, FIRST, APCERT, Trusted Introducer and eduGAIN status.", domainKey: "RDS", format: "PDF", version: "1.0", licence: CC, url: null },
+    { slug: "learn-case-study", category: "report", sortOrder: 4, title: "LEARN Case Study (Sri Lanka)", purpose: "The framework applied to a real lower-resourced NREN, with its improvement roadmap.", domainKey: null, format: "PDF", version: "1.0", licence: CC, url: null },
+    { slug: "regional-summary-2026", category: "report", sortOrder: 5, title: "Anonymised Regional Summary 2026", purpose: "Regional patterns and common gaps, without naming NRENs.", domainKey: null, format: "PDF", version: "1.0", licence: CC, url: null },
+    { slug: "technical-report-policy-brief", category: "report", sortOrder: 6, title: "Technical Report and Policy Brief", purpose: "Full findings for technical staff, and a short non-technical brief for boards and ministries.", domainKey: null, format: "PDF", version: "1.0", licence: CC, url: null },
   ];
   for (const t of tools) {
-    await db.tool.upsert({ where: { slug: t.slug }, update: {}, create: { ...t, releasedAt: new Date("2026-11-30") } });
+    // Re-seeding only re-files tools into their section; it never overwrites an admin's edits to the text or links.
+    await db.tool.upsert({ where: { slug: t.slug }, update: { category: t.category, sortOrder: t.sortOrder }, create: { ...t, releasedAt: new Date("2026-11-30") } });
   }
 
   const news = [
     {
       slug: "survey-launched",
+      author: "Project team",
       title: "2026 benchmark survey opens to APAC NRENs",
       body: "The APAC NREN Cybersecurity Readiness Benchmark survey is now open to around 30 NRENs across 23 economies. The 30-minute survey covers 7 everyday parts of running an NREN and can be answered by up to three people per organisation: the Director/CEO, a Technical Lead and a NOC/CSIRT Lead.\n\nEverything shared stays confidential. Each NREN's own results, benchmarked anonymously against the region, come back to them first.",
       publishedAt: new Date("2026-07-08"),
     },
     {
       slug: "apan62-interim-findings",
+      author: "Prof. Roshan Ragel",
       title: "Interim findings presented at APAN62 in Auckland",
-      body: "Early benchmark results were presented at APAN62 in Auckland, in the session \"Emerging NRENs Session 2: Cross-border Collaboration in Enhancing eNREN Security – From SOC to CIRT\".\n\nThe region shows strong technical foundations: most responding NRENs have issued RPKI ROAs, and monitoring is the strongest domain. Institutional coordination and business continuity are the biggest gaps. Session participants also helped validate the 7 domains and their relative importance.",
+      body: "Prof. Roshan Ragel presented the early benchmark results at APAN62 in Auckland, in the session \"Emerging NRENs Session 2: Cross-border Collaboration in Enhancing eNREN Security – From SOC to CIRT\".\n\nThe region shows strong technical foundations: most responding NRENs have issued RPKI ROAs, and monitoring is the strongest domain. Institutional coordination and business continuity are the biggest gaps. Session participants also helped validate the 7 domains and their relative importance.",
       publishedAt: new Date("2026-08-14"),
     },
     {
       slug: "technical-verification-complete",
+      author: "Project team",
       title: "Technical verification completed for 27 NRENs",
       body: "The project team has completed passive technical checks for 27 APAC NRENs using public registries: RPKI and Route Origin Validation, DNSSEC, FIRST, APCERT, Trusted Introducer and eduGAIN. The checks independently verify self-reported survey answers. No NREN system was scanned.",
       publishedAt: new Date("2026-10-13"),
@@ -158,7 +173,7 @@ async function main() {
     {
       key: "contact",
       title: "Contact",
-      body: "Project lead: Lanka Education and Research Network (LEARN), Sri Lanka.\n\nIs your NREN not yet part of the benchmark? Request a portal account and tell us about your network. The project team will review your request and set up your NREN.",
+      body: "Is your NREN not yet part of the benchmark? Request a portal account and tell us about your network. The project team will review your request and set up your NREN.",
     },
   ];
   for (const p of pages) {
