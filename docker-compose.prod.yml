@@ -2,6 +2,17 @@
 # Full steps: docs/DEPLOY.md
 #   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 services:
+  registry-checker:
+    build: ./services/registry-checker
+    restart: unless-stopped
+    environment:
+      NREN_MODE: hosted
+      NREN_SECRET_KEY: ${REGISTRY_CHECKER_SECRET:?Set REGISTRY_CHECKER_SECRET in .env.production}
+      NREN_RESULTS_DIR: /data
+    volumes:
+      - checker_data:/data
+    mem_limit: 512m
+
   app:
     build: .
     restart: unless-stopped
@@ -60,6 +71,7 @@ services:
       - app
 
 volumes:
+  checker_data:
   pgdata:
   storage:
   caddy_data:

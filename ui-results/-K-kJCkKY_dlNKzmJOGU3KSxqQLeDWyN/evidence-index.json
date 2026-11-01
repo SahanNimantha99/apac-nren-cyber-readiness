@@ -1,0 +1,112 @@
+[
+  {
+    "url": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS63961&starttime=2026-11-01T06%3A20%3A40&endtime=2026-11-01T06%3A20%3A40&min_peers_seeing=1",
+    "file": "evidence-001.txt",
+    "retrieved_utc": "2026-11-01T06:20:41.152129+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.140.181.0%2F24",
+    "file": "evidence-002.txt",
+    "retrieved_utc": "2026-11-01T06:20:41.616977+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.147.242.0%2F24",
+    "file": "evidence-003.txt",
+    "retrieved_utc": "2026-11-01T06:20:42.115857+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.147.243.0%2F24",
+    "file": "evidence-004.txt",
+    "retrieved_utc": "2026-11-01T06:20:42.616937+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.157.134.0%2F24",
+    "file": "evidence-005.txt",
+    "retrieved_utc": "2026-11-01T06:20:43.089371+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.157.135.0%2F24",
+    "file": "evidence-006.txt",
+    "retrieved_utc": "2026-11-01T06:20:43.562141+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.159.2.0%2F24",
+    "file": "evidence-007.txt",
+    "retrieved_utc": "2026-11-01T06:20:44.047190+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.28.120.0%2F22",
+    "file": "evidence-008.txt",
+    "retrieved_utc": "2026-11-01T06:20:44.532486+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.84.156.0%2F24",
+    "file": "evidence-009.txt",
+    "retrieved_utc": "2026-11-01T06:20:45.013224+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=163.47.36.0%2F22",
+    "file": "evidence-010.txt",
+    "retrieved_utc": "2026-11-01T06:20:46.071963+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=203.96.188.0%2F22",
+    "file": "evidence-011.txt",
+    "retrieved_utc": "2026-11-01T06:20:46.560574+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=203.96.188.0%2F24",
+    "file": "evidence-012.txt",
+    "retrieved_utc": "2026-11-01T06:20:48.053600+00:00"
+  },
+  {
+    "url": "https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=2402%3Af500%3A%3A%2F32",
+    "file": "evidence-013.txt",
+    "retrieved_utc": "2026-11-01T06:20:57.033741+00:00"
+  },
+  {
+    "url": "https://stats.labs.apnic.net/rpki/AS63961",
+    "file": "evidence-014.txt",
+    "retrieved_utc": "2026-11-01T06:21:04.569484+00:00"
+  },
+  {
+    "url": "https://stats.labs.apnic.net/cgi-bin/rpki-json-table.pl?x=BD63961",
+    "file": "evidence-015.txt",
+    "retrieved_utc": "2026-11-01T06:21:14.448133+00:00"
+  },
+  {
+    "url": "https://dnsviz.net/d/bdren.net.bd/dnssec/",
+    "file": "evidence-016.txt",
+    "retrieved_utc": "2026-11-01T06:21:15.475275+00:00"
+  },
+  {
+    "url": "https://dnsviz.net/d/bdren.net.bd/aiF1Jg/dnssec/auth_graph.js",
+    "file": "evidence-017.txt",
+    "retrieved_utc": "2026-11-01T06:21:22.715328+00:00"
+  },
+  {
+    "url": "https://stats.labs.apnic.net/dnssec/BD",
+    "file": "evidence-018.txt",
+    "retrieved_utc": "2026-11-01T06:21:26.134450+00:00"
+  },
+  {
+    "url": "https://stats.labs.apnic.net/cgi-bin/json-table.pl?x=BD",
+    "file": "evidence-019.txt",
+    "retrieved_utc": "2026-11-01T06:21:31.013617+00:00"
+  },
+  {
+    "url": "https://api.first.org/data/v1/teams?country=BD&limit=100&offset=0",
+    "file": "evidence-020.txt",
+    "retrieved_utc": "2026-11-01T06:21:31.748571+00:00"
+  },
+  {
+    "url": "https://www.trusted-introducer.org/trusted-introducer/directory/downloads/json/teams/",
+    "file": "evidence-021.txt",
+    "retrieved_utc": "2026-11-01T06:21:33.216821+00:00"
+  },
+  {
+    "url": "https://technical.edugain.org/api.php?action=list_entities&format=json&type=idp&search_type=entityid&e_id=https%3A%2F%2Fidp.bdren.net.bd%2Fidp%2Fshibboleth",
+    "file": "evidence-022.txt",
+    "retrieved_utc": "2026-11-01T06:21:34.242963+00:00"
+  }
+]

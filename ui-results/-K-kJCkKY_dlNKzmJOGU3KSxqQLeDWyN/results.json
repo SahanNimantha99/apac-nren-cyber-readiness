@@ -1,0 +1,124 @@
+[
+  {
+    "check": 1,
+    "name": "RPKI coverage",
+    "result": "12 observed prefixes; 12 valid, 0 invalid, 0 no ROA, 0 unavailable. RIS visibility may differ from HE.",
+    "facts": {
+      "all_valid": true,
+      "any_invalid": false,
+      "some_valid": true
+    },
+    "measurement_date": "2026-11-01T00:00:00",
+    "needs_review": false,
+    "checked_utc": "2026-11-01T06:20:57.035320+00:00",
+    "source": "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS63961&starttime=2026-11-01T06%3A20%3A40&endtime=2026-11-01T06%3A20%3A40&min_peers_seeing=1 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.140.181.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.147.242.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.147.243.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.157.134.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.157.135.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.159.2.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.28.120.0%2F22 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=103.84.156.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=163.47.36.0%2F22 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=203.96.188.0%2F22 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=203.96.188.0%2F24 | https://stat.ripe.net/data/rpki-validation/data.json?resource=63961&prefix=2402%3Af500%3A%3A%2F32",
+    "method": "automatic",
+    "survey_answer": "",
+    "verdict": "No survey answer",
+    "candidates": []
+  },
+  {
+    "check": 2,
+    "name": "ROV measurement",
+    "result": "APNIC I-ROV filtering 0.62% (7-day window). Measurement signal; does not prove local router policy.",
+    "facts": {
+      "filtering_percent": 0.619195
+    },
+    "measurement_date": "2026-10-31",
+    "needs_review": false,
+    "checked_utc": "2026-11-01T06:21:14.456232+00:00",
+    "source": "https://stats.labs.apnic.net/rpki/AS63961 | https://stats.labs.apnic.net/cgi-bin/rpki-json-table.pl?x=BD63961",
+    "method": "automatic",
+    "survey_answer": "",
+    "verdict": "No survey answer",
+    "candidates": []
+  },
+  {
+    "check": 3,
+    "name": "Domain DNSSEC",
+    "result": "Stored DNSViz analysis: DNSKEY not identified; DS not identified; secure key and DS not established. Age 149 days. No new DNSViz test triggered.",
+    "facts": {},
+    "measurement_date": "2026-06-04T12:52:54+00:00",
+    "needs_review": true,
+    "checked_utc": "2026-11-01T06:21:22.716408+00:00",
+    "source": "https://dnsviz.net/d/bdren.net.bd/dnssec/ | https://dnsviz.net/d/bdren.net.bd/aiF1Jg/dnssec/auth_graph.js",
+    "method": "automatic",
+    "survey_answer": "",
+    "verdict": "Insufficient evidence",
+    "candidates": []
+  },
+  {
+    "check": 4,
+    "name": "Country DNSSEC context",
+    "result": "Validating 81.90%; mixed 4.92%; combined 86.81% (7-day counts, 1236825 samples). Country context only.",
+    "facts": {},
+    "measurement_date": "2026-10-30",
+    "needs_review": false,
+    "checked_utc": "2026-11-01T06:21:31.043265+00:00",
+    "source": "https://stats.labs.apnic.net/dnssec/BD | https://stats.labs.apnic.net/cgi-bin/json-table.pl?x=BD",
+    "method": "automatic",
+    "survey_answer": "",
+    "verdict": "Context only",
+    "candidates": []
+  },
+  {
+    "check": 5,
+    "name": "FIRST membership",
+    "result": "No unique exact name match. Check aliases and country directory manually.",
+    "facts": {},
+    "measurement_date": "",
+    "needs_review": true,
+    "checked_utc": "2026-11-01T06:21:31.750434+00:00",
+    "source": "https://api.first.org/data/v1/teams?country=BD&limit=100&offset=0",
+    "method": "automatic",
+    "survey_answer": "",
+    "verdict": "Insufficient evidence",
+    "candidates": []
+  },
+  {
+    "check": 6,
+    "name": "APCERT membership",
+    "result": "Review APCERT membership using every supplied alias. National CERT membership is separate from NREN membership.",
+    "facts": {},
+    "measurement_date": "",
+    "needs_review": true,
+    "checked_utc": "2026-11-01T06:21:31.751200+00:00",
+    "source": "https://www.apcert.org/about/structure/members.html",
+    "method": "manual",
+    "survey_answer": "",
+    "verdict": "Insufficient evidence",
+    "candidates": []
+  },
+  {
+    "check": 7,
+    "name": "Trusted Introducer",
+    "result": "No unique exact name match. Check aliases in the directory manually.",
+    "facts": {},
+    "measurement_date": "",
+    "needs_review": true,
+    "checked_utc": "2026-11-01T06:21:33.236441+00:00",
+    "source": "https://www.trusted-introducer.org/trusted-introducer/directory/downloads/json/teams/",
+    "method": "automatic",
+    "survey_answer": "",
+    "verdict": "Insufficient evidence",
+    "candidates": []
+  },
+  {
+    "check": 8,
+    "name": "eduGAIN federation and IdP",
+    "result": "IdP listed under TIGERFED; Sirtfi not asserted; ECCS status 1 (1=OK, 2=warning, 3=error). Federation input: TIGERfed. R&S and federation membership require review.",
+    "facts": {
+      "idp_listed": true,
+      "sirtfi": false,
+      "eccs_pass": true
+    },
+    "measurement_date": "",
+    "needs_review": false,
+    "checked_utc": "2026-11-01T06:21:34.243079+00:00",
+    "source": "https://technical.edugain.org/api.php?action=list_entities&format=json&type=idp&search_type=entityid&e_id=https%3A%2F%2Fidp.bdren.net.bd%2Fidp%2Fshibboleth",
+    "method": "automatic",
+    "survey_answer": "",
+    "verdict": "No survey answer",
+    "candidates": []
+  }
+]
