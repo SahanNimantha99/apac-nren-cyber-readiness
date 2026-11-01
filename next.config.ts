@@ -14,13 +14,6 @@ const nextConfig: NextConfig = {
   output: "standalone", // minimal server bundle for the Docker image
   // One assessment save can carry several evidence files (each up to MAX_UPLOAD_MB, default 10 MB).
   experimental: { serverActions: { bodySizeLimit: "50mb" } },
-  async rewrites() {
-    const checker = process.env.REGISTRY_CHECKER_URL || "http://127.0.0.1:8765";
-    return [
-      { source: "/registry-checker", destination: `${checker}/registry-checker/` },
-      { source: "/registry-checker/:path*", destination: `${checker}/registry-checker/:path*` },
-    ];
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

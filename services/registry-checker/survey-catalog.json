@@ -1,0 +1,245 @@
+[
+  {
+    "slug": "aarnet",
+    "name": "AARNet",
+    "fullName": "Australia's Academic and Research Network",
+    "country": "Australia",
+    "asns": "AS7575, AS7570, AS4738",
+    "mainDomain": "aarnet.edu.au",
+    "countryCode": "AU"
+  },
+  {
+    "slug": "apankr",
+    "name": "APAN-KR",
+    "fullName": "APAN-KR",
+    "country": "South Korea",
+    "asns": "AS1237, AS17579, AS9695",
+    "mainDomain": "kisti.re.kr",
+    "countryCode": "KR"
+  },
+  {
+    "slug": "asgc",
+    "name": "ASGC",
+    "fullName": "Academia Sinica Grid Computing Centre",
+    "country": "Taiwan",
+    "asns": "AS9264, AS7539 (TWAREN), AS1659 (TANet)",
+    "mainDomain": "twgrid.org",
+    "countryCode": "TW"
+  },
+  {
+    "slug": "asti",
+    "name": "ASTI",
+    "fullName": "Advanced Science and Technology Institute (Philippines)",
+    "country": "Philippines",
+    "asns": "AS9821",
+    "mainDomain": "asti.dost.gov.ph",
+    "countryCode": "PH"
+  },
+  {
+    "slug": "bdren",
+    "name": "BdREN",
+    "fullName": "Bangladesh Research and Education Network",
+    "country": "Bangladesh",
+    "asns": "AS63961",
+    "mainDomain": "bdren.net.bd",
+    "countryCode": "BD"
+  },
+  {
+    "slug": "camren",
+    "name": "CamREN",
+    "fullName": "Institute of Technology Cambodia",
+    "country": "Cambodia",
+    "asns": "AS139588",
+    "mainDomain": "camren.itc.edu.kh",
+    "countryCode": "KH"
+  },
+  {
+    "slug": "cernet",
+    "name": "CERNET",
+    "fullName": "China Education and Research Network",
+    "country": "China",
+    "asns": "AS4538, AS23910 (CERNET2)",
+    "mainDomain": "cernet.edu.cn",
+    "countryCode": "CN"
+  },
+  {
+    "slug": "cstnet",
+    "name": "CSTNET",
+    "fullName": "China Leading S&T Network",
+    "country": "China",
+    "asns": "AS7497, AS37944, AS37951",
+    "mainDomain": "cstnet.cn",
+    "countryCode": "CN"
+  },
+  {
+    "slug": "drukren",
+    "name": "DrukREN",
+    "fullName": "Druk Research & Education Network",
+    "country": "Bhutan",
+    "asns": "AS134715, AS59219",
+    "mainDomain": "drukren.bt",
+    "countryCode": "BT"
+  },
+  {
+    "slug": "erdemnet",
+    "name": "ErdemNet",
+    "fullName": "Mongolia Education and Research Network",
+    "country": "Mongolia",
+    "asns": "AS10076",
+    "mainDomain": "erdemnet.mn",
+    "countryCode": "MN"
+  },
+  {
+    "slug": "ernetindia",
+    "name": "ERNET India",
+    "fullName": "Education & Research Network (ERNET), India",
+    "country": "India",
+    "asns": "AS2697",
+    "mainDomain": "ernet.in",
+    "countryCode": "IN"
+  },
+  {
+    "slug": "harnet",
+    "name": "HARNET",
+    "fullName": "The Hong Kong Academic and Research Network",
+    "country": "Hong Kong",
+    "asns": "AS3662, AS137207 (JUCC)",
+    "mainDomain": "jucc.edu.hk",
+    "countryCode": "HK"
+  },
+  {
+    "slug": "idren",
+    "name": "IDREN",
+    "fullName": "Indonesia Research and Education Networks",
+    "country": "Indonesia",
+    "asns": "AS64302",
+    "mainDomain": "idren.id",
+    "countryCode": "ID"
+  },
+  {
+    "slug": "learn",
+    "name": "LEARN",
+    "fullName": "Lanka Education and Research Network",
+    "country": "Sri Lanka",
+    "asns": "AS38229",
+    "mainDomain": "learn.ac.lk",
+    "countryCode": "LK"
+  },
+  {
+    "slug": "lernet",
+    "name": "LERNET",
+    "fullName": "Lao Education and Research Network",
+    "country": "Laos",
+    "asns": "AS45906",
+    "mainDomain": "nuol.edu.la",
+    "countryCode": "LA"
+  },
+  {
+    "slug": "maffin",
+    "name": "MAFFIN",
+    "fullName": "Ministy of Agriculture, Forestry and Fisheries Reseach Network",
+    "country": "Japan",
+    "asns": "AS18125",
+    "mainDomain": "affrc.go.jp",
+    "countryCode": "JP"
+  },
+  {
+    "slug": "mmren",
+    "name": "mmREN",
+    "fullName": "Myanmar Research and Education Network",
+    "country": "Myanmar",
+    "asns": null,
+    "mainDomain": "ucsy.edu.mm",
+    "countryCode": "MM"
+  },
+  {
+    "slug": "myren",
+    "name": "MYREN",
+    "fullName": "Malaysian Research and Education Network",
+    "country": "Malaysia",
+    "asns": "AS24514",
+    "mainDomain": "myren.net.my",
+    "countryCode": "MY"
+  },
+  {
+    "slug": "nastis",
+    "name": "NASTIS",
+    "fullName": "National Agency for Science and Technology Information and Statistics",
+    "country": "Vietnam",
+    "asns": "AS24175",
+    "mainDomain": "vinaren.vn",
+    "countryCode": "VN"
+  },
+  {
+    "slug": "nia",
+    "name": "NIA",
+    "fullName": "National Information Society Agency (Korea)",
+    "country": "South Korea",
+    "asns": "AS9270",
+    "mainDomain": "koren.kr",
+    "countryCode": "KR"
+  },
+  {
+    "slug": "nii",
+    "name": "NII",
+    "fullName": "National Institute of Informatics",
+    "country": "Japan",
+    "asns": "AS2907",
+    "mainDomain": "nii.ac.jp",
+    "countryCode": "JP"
+  },
+  {
+    "slug": "nkn",
+    "name": "NKN",
+    "fullName": "National Knowledge Network",
+    "country": "India",
+    "asns": "AS55824",
+    "mainDomain": "nkn.in",
+    "countryCode": "IN"
+  },
+  {
+    "slug": "nren",
+    "name": "NREN",
+    "fullName": "Nepal Research and Education Network",
+    "country": "Nepal",
+    "asns": "AS45170",
+    "mainDomain": "nren.net.np",
+    "countryCode": "NP"
+  },
+  {
+    "slug": "pern",
+    "name": "PERN",
+    "fullName": "Pakistan Education and Research Network",
+    "country": "Pakistan",
+    "asns": "AS45773",
+    "mainDomain": "hec.gov.pk",
+    "countryCode": "PK"
+  },
+  {
+    "slug": "reannz",
+    "name": "REANNZ",
+    "fullName": "Research and Education Advanced Network New Zealand",
+    "country": "New Zealand",
+    "asns": "AS38022",
+    "mainDomain": "reannz.co.nz",
+    "countryCode": "NZ"
+  },
+  {
+    "slug": "singaren",
+    "name": "SingAREN",
+    "fullName": "Singapore Advanced Research & Education Network",
+    "country": "Singapore",
+    "asns": "AS23855",
+    "mainDomain": "singaren.net.sg",
+    "countryCode": "SG"
+  },
+  {
+    "slug": "thairen",
+    "name": "ThaiREN",
+    "fullName": "Thailand Research Education Network Association",
+    "country": "Thailand",
+    "asns": "AS24475, AS3836 (ThaiSARN / NECTEC), AS4621 (UniNet)",
+    "mainDomain": "nectec.or.th",
+    "countryCode": "TH"
+  }
+]

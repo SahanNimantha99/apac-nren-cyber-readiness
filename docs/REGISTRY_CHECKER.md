@@ -1,65 +1,114 @@
-# Online Registry Checker integration
+# Registry Checker: automatic 2026 survey comparison
 
-1 November 2026 · version 1.0.0
+The checker remains at `/registry-checker`. It runs the same eight public-record checks and keeps aliases, manual directory review, themes and HTML/CSV/JSON/evidence downloads. Relevant survey answers now come from the original Excel workbook on the server. No survey import, database migration, score update or database reset is required.
 
-The checker is now served at `/registry-checker` on the project website. The browser form and API are provided by the Python service under `services/registry-checker`. Next.js forwards requests to this private service. Visitors do not install or download Python. The existing Tools redirect/counting route is retained.
+## Apply this update on Windows
 
-The page supports network identifiers, multiple team aliases, optional factual survey claims, eight public-record checks, manual directory review, and detailed HTML/CSV/JSON/evidence downloads. The interface and reports have no draft labels. Source failures and stale evidence remain visible because they affect interpretation.
+1. Extract `Registry_Checker_Automatic_Survey_Update.zip` and copy its contents into the project folder containing `package.json`. Replace matching files. It contains only changed/new source files and documentation, not a complete project.
+2. Keep the confidential workbook at exactly:
+   `data/private/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx`
+   The workbook is intentionally not included in the update ZIP. Do not place it in `public` or commit it to Git.
+3. Use one of the two startup methods below. Restart the website as well as the checker: `next.config.ts` now uses an authenticated route handler instead of an unrestricted rewrite.
 
-## Add this to your existing Windows checkout
+### If the checker runs in Docker and the website uses npm
 
-Back up your project or commit local changes first. Apply the supplied integration files to your existing project. Do not replace your `.env`, database or `storage` directory. No database schema migration is required for the checker.
+Run from your project folder:
 
-In a terminal at `C:\Users\hasin\Downloads\apac-nren-cyber-readiness`:
+```powershell
+docker compose up -d --build --force-recreate registry-checker
+```
+
+Stop the existing website terminal with Ctrl+C, then:
+
+```powershell
+npm run dev
+```
+
+The checker container mounts `data/private` read-only. Compose passes the existing `SESSION_SECRET` from `.env` to the checker as `NREN_SURVEY_SECRET`; no new secret is needed. Next.js and the checker must receive the same `SESSION_SECRET`. If the website overrides it in `.env.local`, use that same value for the checker environment. Do not share or paste the value into logs.
+
+### If the checker runs directly with Python
+
+Stop its existing terminal with Ctrl+C. From the project folder:
 
 ```powershell
 py -m pip install -r services\registry-checker\requirements.txt
 py services\registry-checker\app.py --port 8765
 ```
 
-Keep that terminal open. The default development mode is for local HTTP testing. In a second terminal at the same project folder, start the website as usual with `npm run dev`. If it was already running, restart it after applying `next.config.ts`. Then open `http://localhost:3000/registry-checker` (use your actual website port if different).
+In the website terminal, stop and restart `npm run dev`. The Python service reads the signing secret from the project’s local environment files, using Next.js development precedence. There is no hard-coded project-directory depth; the Docker layout also works.
 
-Alternatively, `docker compose up -d registry-checker` starts the Python service from the updated development Compose file, exposing it only on 127.0.0.1:8765. The existing website still runs with `npm run dev`.
+If using a production build locally, rebuild the website with `npm run build` before starting it. Do not run a Python checker and a Docker checker on port 8765 simultaneously. Open the checker through the website, not port 8765, to use signed-in comparisons.
 
-## Tools entry
+## Access and confidentiality
 
-Using the admin page, edit the existing Public Registry Checker entry:
+- Visitors can run all eight public checks without signing in. They see “Sign in to compare survey answers”, not confidential survey text or submission status.
+- Active, fully signed-in editors/approvers can compare their own NREN. The website checks the current account status, session version and NREN association on each request. Pending MFA and disabled accounts receive no private access.
+- Administrators can compare every NREN. Enter its canonical NREN name, a recorded ASN, main domain and matching country code. Similar names are not silently matched.
+- The website strips incoming identity headers and forwards a short-lived HMAC-signed identity to Python. The portal login cookie is not forwarded. Python validates the signature and expiry.
+- Private runs and all downloads require both the originating checker session and the same currently authorised account. Logout, user changes and loss of NREN/admin access prevent retrieval.
+- Only the five relevant question answers are retained for comparisons; respondent names, email/contact columns and unrelated answers are not included. Survey text never goes to external registry services.
+- The raw workbook stays outside public assets and Docker images. Its contents are read only for an authorised comparison. It is not placed in evidence ZIPs. Existing `data/private` Git/Docker exclusions remain unchanged.
+- As before, results are private temporary files; completed runs expire after 24 hours on a later request, and in-memory jobs disappear when the checker restarts. Download reports before restarting if needed.
 
-- Category: online
-- URL: /registry-checker
-- Format: Web tool
-- Version: 1.0.0
-- Published: enabled
-- Purpose: Check eight public security records, search team aliases, review findings and download a detailed report. Public lookups only; no system scans.
+## Survey processing
 
-Or run `npm run checker:register` against your existing database. This upserts only the `public-registry-checker` tool entry, retaining its existing ID and click count. It changes that entry's text, category, link, version and publication settings. It does not alter scores, users or survey data. Do not run database reset or the full seed just to add this tool. New full installations get the same checker link from the updated seed.
+The supplied workbook has ten response rows from nine distinct NRENs. A notes row is excluded using the same minimum-five-answered-questions rule as the importer. LEARN has two responses. They are preserved: identical answers are compared once with a response count; different mapped answers are marked “Survey responses differ”. A missing or unmapped answer in either response is not silently discarded.
 
-## Production deployment
+All 19 question option lists match `src/lib/framework-data.ts`. The original dry-run count of 16 unmatched answers is reproduced; six are in registry-linked questions. No coding file was supplied, and this update does not guess levels from free text or consume a maturity-level coding override as proof of a factual claim. Original relevant wording remains visible to the authorised user as “Survey answer unmapped”. No PostgreSQL records are changed.
 
-The supplied Docker Compose production setup adds `registry-checker` as a private service with its own result volume. No public checker port is published. Next.js is built with the internal service address `http://registry-checker:8765`. Caddy continues to route HTTPS to Next.js.
+The file is read for each new authorised run, so replacing it updates subsequent comparisons. Existing runs retain the answers used at their start. A missing/unreadable workbook, changed headers or an unresolved NREN identity produces “Survey data unavailable”, never “Survey not submitted”. The optional server setting `NREN_SURVEY_FILE` can point to another private workbook path; it cannot be set by a browser request.
 
-Set REGISTRY_CHECKER_SECRET in `.env.production` to a separately generated random secret of at least 32 characters. For example, generate one locally with `py -c "import secrets; print(secrets.token_hex(32))"`. Do not commit the secret. The checker uses its own `nren_checker_session` cookie, restricted to `/registry-checker`; production cookies require HTTPS.
+## Mapping and comparison limits
 
-Rebuild/deploy using the project's existing procedure. If you use a different checker address, pass REGISTRY_CHECKER_URL as a Docker build argument; Next.js rewrites are fixed at build time. For non-Docker deployment, set REGISTRY_CHECKER_URL before building Next.js and run the Python service separately with NREN_MODE=hosted and NREN_SECRET_KEY set.
+| Check | Survey question | Comparison |
+|---|---|---|
+| RPKI coverage | 4.1 | Compare explicit no-RPKI or all-prefix-ROA claims. Higher options do not automatically imply unstated claims. |
+| ROV measurement | 4.1 | Show the answer alongside APNIC measurements. “Measurement only”: this does not prove local router policy. |
+| Domain DNSSEC | 4.2 | Compare signing/full-chain evidence where explicitly claimed. Resolver validation and rollover are not proven by domain checks. |
+| Country DNSSEC context | None | “Not covered by survey”. Country context remains available. |
+| FIRST membership | 7.1 | Coordination wording is retained. The APCERT-or-FIRST choice is not interpreted as two separate membership claims. |
+| APCERT membership | 7.1 | Same combined question; retain manual directory review. |
+| Trusted Introducer | 3.3 | Compare the explicitly claimed TI status. |
+| eduGAIN / IdP | 5.2 | Compare the checked portion only. IdP listing/Sirtfi/ECCS do not prove every part of federation/assurance claims. |
 
-Use one checker process/replica. Job state lives in memory, while results live in its private data directory. Runs are isolated by browser session and expire on server restart. Completed runs older than 24 hours are cleaned up on the next request; this is not permanent storage. There are two check workers, at most eight active/queued jobs, one active job per session, and a ten-minute lookup budget checked between requests. Hosting should apply per-IP request quotas before public exposure; browser sessions alone do not prevent repeated new sessions. No project-login integration has been added.
+For an authorised NREN with no response, related rows show “Survey not submitted”. Question 4 remains “Not covered by survey” regardless of participation. Blank/unmapped/conflicting answers have separate statuses. Missing or stale public evidence remains visible in findings and cannot establish a contradiction. Public checks never depend on a successful survey lookup.
 
-## Scoring
+Manual directory findings can still be entered and reports regenerated. These controls concern public evidence, not manual survey claims. The old survey-claim inputs have been removed and browser-supplied claims are ignored.
 
-The site's existing scoring code is unchanged. Its default is a weighted geometric mean of 1–5 domain levels, followed by `(mean - 1) / 4 * 100`. This aggregates the levels before normalisation, so one level-1 domain does not zero every score. The database's `scoring` setting can override the default weights/aggregation. Those deployed database settings are not part of the uploaded source ZIP.
+## Production
 
-Registry checks record evidence and comparisons with entered factual claims. They do not write to benchmark scores or automatically verify survey answers in the portal. Existing scoring edge cases, including the empty-domain fallback, have not been altered in this integration.
+The existing `.env.production` needs its existing `SESSION_SECRET` (portal authentication) and `REGISTRY_CHECKER_SECRET` (checker session, at least 32 characters). Compose passes the former to the checker for identity verification and mounts `./data/private:/survey:ro`. The website gets the private checker address at runtime. The Python service has no public port in production.
 
-## Validation and limits
+```powershell
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build app registry-checker
+```
 
-31 Python tests passed, including the mounted page path, assets, session cookie, job execution and report download flow. The backend continues to use the previously tested source adapters. JavaScript syntax checks passed. The Next.js production build and TypeScript checks passed; the built route manifest contains both checker proxy routes.
+Keep one checker process/replica because job state is in memory. For non-Docker hosting, set `REGISTRY_CHECKER_URL` on Next.js, and `NREN_SURVEY_SECRET` equal to the website’s `SESSION_SECRET` on Python, plus `NREN_SURVEY_FILE`, `NREN_MODE=hosted`, and `NREN_SECRET_KEY`. Use HTTPS for hosted cookies. The survey directory must be readable by the checker service account, but must not be publicly served.
 
-Production Docker/Caddy execution and an interactive browser run against the complete website were not performed here. The earlier managed preview could not run the Python service runtime. Test the new route on your working local installation before deploying.
+## Verification after copying
 
-DNSViz can return old stored assessments; these remain marked insufficient for current conclusions. APCERT is a manual directory step, and some eduGAIN fields require review. Multiple aliases apply to FIRST/TI candidate matching and are displayed for manual searches. These limitations are retained rather than hidden by the removal of draft labels.
+1. Open `/registry-checker`: the existing theme and identifiers remain, and manual survey inputs are gone.
+2. Sign in to the portal as an administrator (or the authorised NREN account), then return to the checker.
+3. Use the LEARN example. Its RPKI answer should be retrieved with a count of two responses. Its coordination answers remain unmapped rather than being forced into a choice.
+4. As administrator, test AARNet / AS7575 / aarnet.edu.au / AU: comparisons say “Survey not submitted”; all eight checks still run.
+5. Country DNSSEC says “Not covered by survey”. Download the HTML/CSV/evidence files and check the comparison text.
+6. After logout, a previous private run/download must not open. A fresh public run remains available.
 
-## Existing resources
+## Tests
 
-This integration retires the checker's offline download flow. It does not delete the existing workbook, guides or other Tools entries. The earlier standalone checker archives are not used by this website.
+```powershell
+python -m unittest discover -s services/registry-checker -v
+node scripts/test-registry-proxy.mjs
+npm run build
+```
 
-Dependency note: the uploaded project retains its original Next.js 15.5.4 dependency. npm reported a known vulnerability during installation. Review and update that inherited dependency before a public deployment; this checker integration does not upgrade the website framework.
+To include the private-workbook test in PowerShell:
+
+```powershell
+$env:NREN_TEST_SURVEY = (Resolve-Path "data/private/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx").Path
+python -m unittest discover -s services/registry-checker -v
+```
+
+The update was tested with the supplied workbook, the original 31 tests and 18 new tests (49 total), plus proxy tests for signed identity, spoof rejection, cookie filtering, outages and canonical options. Every catalogued NREN completed eight simulated-offline checks. MMREN has no ASN in the original catalogue, so that test supplies a test-only ASN; the application does not invent one. TypeScript and the production build passed. An HTTP runtime test through the production Next.js route completed all eight live LEARN checks and downloaded all five report formats. The Docker file layout and Compose mounts were checked, but Docker/Caddy execution and a full login against PostgreSQL were unavailable in this environment. Browser visual testing was also unavailable; the existing CSS, fonts and theme script are unchanged.
+
+The source adapters are unchanged. APCERT remains manual, DNSViz can return old assessments, and some eduGAIN facts need review. The original Next.js dependency warning remains outside this focused update.

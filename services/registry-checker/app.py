@@ -5,11 +5,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlparse
 from urllib.request import build_opener, HTTPRedirectHandler
-from flask import Flask, abort, jsonify, render_template, request, send_file, session
+from flask import Flask, abort, jsonify, render_template, request, send_file, session, g
 import registry_checker as core
+import survey
 
 FIELDS={5:['listed'],6:['listed','national_cert_member'],7:['status'],8:['federation_member','idp_listed','sirtfi','eccs_pass','rs_support']}
-CLAIMS={1:['all_valid'],3:['signed','secure'],5:['listed'],6:['listed'],7:['status'],8:['idp_listed','sirtfi','eccs_pass']}
 ALLOWED={'stat.ripe.net','stats.labs.apnic.net','dnsviz.net','api.first.org','www.trusted-introducer.org','trusted-introducer.org','technical.edugain.org'}
 class RestrictedRedirect(HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
@@ -39,25 +39,7 @@ def validate(data):
     aliases=data.get('aliases',[])
     if not isinstance(aliases,list) or len(aliases)>20 or any(not isinstance(x,str) or len(x)>200 for x in aliases):raise ValueError('Use up to 20 aliases, each up to 200 characters')
     vals['aliases']=list(dict.fromkeys(x.strip() for x in aliases if x.strip()))
-    claims={}
-    incoming=data.get('claims',{})
-    if not isinstance(incoming,dict):raise ValueError('Invalid survey claims')
-    for n,fields in CLAIMS.items():
-        block=incoming.get(str(n),{})
-        if not isinstance(block,dict):raise ValueError('Invalid claim')
-        expect={}
-        for field in fields:
-            v=block.get(field,'')
-            if v=='':continue
-            if field=='status':
-                if v not in ['Not listed','Listed','Accredited','Certified']:raise ValueError('Invalid TI status')
-                expect[field]=v
-            elif v in ['yes','no']:expect[field]=v=='yes'
-            else:raise ValueError('Choose yes, no or unknown')
-        answer=str(block.get('answer',''))
-        if len(answer)>2000:raise ValueError('Survey text too long')
-        if expect:claims[str(n)]={'answer':answer or 'Factual claim entered in the form','expect':expect}
-    return SimpleNamespace(**vals),claims
+    return SimpleNamespace(**vals),{}
 
 def create_app(result_root=None,runner=None):
     app=Flask(__name__)
@@ -79,6 +61,7 @@ def create_app(result_root=None,runner=None):
                 shutil.rmtree(j['folder'],ignore_errors=True);del jobs[jid]
     @app.before_request
     def guard():
+        g.identity=survey.principal(request.headers.get('X-NREN-Identity',''))
         with lock:cleanup()
         session.setdefault('owner',secrets.token_urlsafe(32));session.setdefault('csrf',secrets.token_urlsafe(32))
         if request.method=='POST' and not secrets.compare_digest(request.headers.get('X-CSRF-Token',''),session['csrf']):abort(403)
@@ -88,11 +71,13 @@ def create_app(result_root=None,runner=None):
         resp.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         return resp
     @app.get('/')
-    def index():return render_template('index.html',csrf=session['csrf'],hosted=hosted,claims=CLAIMS,fields=FIELDS,names=core.NAMES)
+    def index():return render_template('index.html',csrf=session['csrf'],hosted=hosted,signed_in=bool(g.identity),fields=FIELDS,names=core.NAMES)
     def owned(jid):
         with lock:
             j=jobs.get(jid)
             if not j or j['owner']!=session['owner']:abort(404)
+            if j.get('principal') and (not g.identity or g.identity['uid']!=j['principal']):abort(404)
+            if j.get('survey_slug') and g.identity['role']!='ADMIN' and g.identity.get('slug')!=j['survey_slug']:abort(404)
             return j
     def execute(j):
         with lock:j['state']='running'
@@ -105,8 +90,8 @@ def create_app(result_root=None,runner=None):
                 try:
                     result,facts,date,missing=functions[n](c,a) if n!=6 else ('Review APCERT membership using every supplied alias. National CERT membership is separate from NREN membership.',{},'',True)
                 except (core.Unavailable,OSError,ValueError,KeyError,TypeError) as e:result,facts,date,missing=(str(e),{},'',True)
-                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='manual' if n==6 else 'automatic',survey_answer=j['claims'].get(str(n),{}).get('answer',''))
-                row['verdict']=core.compare(facts,j['claims'].get(str(n),{}),missing,n==4)
+                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='manual' if n==6 else 'automatic',survey_answer=survey.describe(j['survey'],n)['answer'],survey_status=survey.describe(j['survey'],n)['status'],survey_question=survey.CODES.get(n,''),survey_response_count=len(j['survey'].get('responses',[])))
+                row['verdict']=survey.comparison(j['survey'],n,facts,missing)
                 candidate_file=j['folder']/f'candidates-{n}.json'
                 row['candidates']=json.loads(candidate_file.read_text()) if candidate_file.exists() else []
                 with lock:j['rows'].append(row)
@@ -121,18 +106,19 @@ def create_app(result_root=None,runner=None):
         details=[];esc=html.escape
         for r in j['rows']:
             links=''.join('<li><a href="'+esc(u,quote=True)+'">'+esc(u)+'</a></li>' for u in r['source'].split(' | ') if urlparse(u).scheme=='https')
-            details.append(f'<section><h2>{r["check"]}. {esc(r["name"])}</h2><p>{esc(r["result"])}</p><p>Comparison: {esc(r["verdict"])}. Method: {esc(r["method"])}.</p><p>Measurement date: {esc(r["measurement_date"] or "Not supplied")}. Retrieved: {esc(r["checked_utc"])}.</p><p>Survey answer: {esc(r["survey_answer"] or "Not supplied")}</p><pre>{esc(json.dumps(r["facts"],indent=2))}</pre><ul>{links}</ul></section>')
+            details.append(f'<section><h2>{r["check"]}. {esc(r["name"])}</h2><p>{esc(r["result"])}</p><p>Comparison: {esc(r["verdict"])}. Method: {esc(r["method"])}.</p><p>Measurement date: {esc(r["measurement_date"] or "Not supplied")}. Retrieved: {esc(r["checked_utc"])}.</p><p>2026 survey answer: {esc(r["survey_answer"] or r.get("survey_status", "Not supplied"))}</p><pre>{esc(json.dumps(r["facts"],indent=2))}</pre><ul>{links}</ul></section>')
         body='<!doctype html><meta charset="utf-8"><title>NREN detailed report</title><style>body{font:16px Calibri,Arial;max-width:900px;margin:40px auto;color:#22453B;padding:20px}h1{background:#3A6B5C;color:white;padding:20px}section{border-top:1px solid #B7CDBE;padding:16px 0}a,pre{overflow-wrap:anywhere;white-space:pre-wrap}@media print{section{break-inside:avoid}}</style><h1>'+esc(j['args'].name)+' | Detailed registry report</h1><p>'+esc(core.VERSION)+' | Self-assessment; manual findings are entered by the user.</p>'+''.join(details)
         (j['folder']/'detailed-report.html').write_text(body,encoding='utf-8')
     @app.post('/api/runs')
     def start():
-        try:a,claims=validate(request.get_json())
+        try:a,_=validate(request.get_json())
         except (ValueError,TypeError) as e:return jsonify(error=str(e)),400
         with lock:
             active=[j for j in jobs.values() if j['state'] in ['queued','running']]
             if len(active)>=8 or any(j['owner']==session['owner'] for j in active):return jsonify(error='A run is already active or the service is busy. Please wait.'),429
             jid=secrets.token_urlsafe(24);folder=root/jid;folder.mkdir()
-            j=dict(id=jid,owner=session['owner'],args=a,claims=claims,folder=folder,rows=[],created=time.time(),state='queued',progress='Waiting to start')
+            j=dict(id=jid,owner=session['owner'],args=a,survey=survey.lookup(a,g.identity),principal=g.identity['uid'] if g.identity else None,folder=folder,rows=[],created=time.time(),state='queued',progress='Waiting to start')
+            j['survey_slug']=survey.match_nren(a.name)['slug'] if j['survey']['status']=='available' else None
             jobs[jid]=j
             pool.submit(runner or execute,j)
         return jsonify(id=jid),202
@@ -160,7 +146,7 @@ def create_app(result_root=None,runner=None):
             r.setdefault('automatic_result',r['result']);r.setdefault('automatic_facts',dict(r['facts']))
             r['facts']={**r['automatic_facts'],**facts};r['result']=r['automatic_result']+' Reviewer note: '+note
             r['reviewed_utc']=dt.datetime.now(dt.timezone.utc).isoformat();r['method']='automatic + manual' if number!=6 else 'manual'
-            r['needs_review']=not bool(r['facts']);r['verdict']=core.compare(r['facts'],j['claims'].get(str(number),{}),r['needs_review'])
+            r['needs_review']=not bool(r['facts']);r['verdict']=survey.comparison(j['survey'],number,r['facts'],r['needs_review'])
             write_reports(j)
         return jsonify(ok=True)
     @app.get('/api/runs/<jid>/download/<kind>')

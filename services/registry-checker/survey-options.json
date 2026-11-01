@@ -1,0 +1,135 @@
+{
+  "1.1": [
+    "Nobody is specifically responsible for security at our organisation, and we don't have a written policy",
+    "Someone handles it informally, but we don't have a management-approved policy",
+    "We have a named person responsible, and a policy approved by management that covers our legal and regulatory obligations",
+    "Our board has approved a policy with a formal risk appetite statement, and senior management is accountable for it",
+    "We run a full Information Security Management System, reviewed regularly and audited externally"
+  ],
+  "1.2": [
+    "We haven't done a risk assessment, and there's no dedicated security budget",
+    "We've done an informal or ad hoc risk review, and budget gets allocated case-by-case",
+    "We have a documented risk assessment and an annual budget for security",
+    "We have a formally approved risk strategy with a set review schedule and a way to coordinate across departments/sectors",
+    "We monitor risk continuously, report it to the board, and formally assess third-party/supply-chain risk too"
+  ],
+  "1.3": [
+    "We don't track any KPIs, and there's no governance reporting",
+    "We track some metrics informally, but they don't get reported upward",
+    "We have defined KPIs and report them to management on a set schedule",
+    "We track KPIs, report them to the board, and use them to drive internal audits",
+    "Our governance is independently audited and certified on a recurring basis"
+  ],
+  "2.1": [
+    "We don't have structured log collection or network monitoring",
+    "We rely on basic firewall/IDS alerts only, no flow (NetFlow/IPFIX) collection",
+    "We have a NetFlow/IPFIX flow collector running, with centralised log aggregation",
+    "We have real-time anomaly detection with correlation analysis, and our network topology is documented and segmented",
+    "We use machine-learning-driven behavioural profiling with automated SIEM/SOC integration"
+  ],
+  "2.2": [
+    "We don't have any alerting process",
+    "We get reactive, signature-based alerts only, and review them irregularly",
+    "We have a centralised alarm system with a defined triage process",
+    "We monitor 24/7 with intrusion detection/prevention and keep logs for forensics",
+    "We continuously scan for vulnerabilities, including across our supply chain and third-party systems"
+  ],
+  "2.3": [
+    "One person handles monitoring informally alongside other duties",
+    "Network engineers monitor 24/7 rather than a formal NOC",
+    "We have a defined NOC model (dedicated, shared/collaborative, or outsourced)",
+    "Our NOC runs 24/7 and is integrated with incident response",
+    "Our NOC is integrated with an automated SOC/SIEM and reports metrics to governance"
+  ],
+  "3.1": [
+    "We don't have a formal incident response capability, it's fully ad hoc",
+    "We have an informal intake and basic triage process",
+    "We have a documented response plan with root-cause analysis and a containment strategy",
+    "We run a 24/7 CSIRT Watch Desk with forensic/sandbox capability and coordinate with the national CSIRT",
+    "Our CSIRT is externally audited (e.g. TI Certified) and provides crisis management support with peer CSIRTs"
+  ],
+  "3.2": [
+    "We've not tested our plan (if we have one)",
+    "We've discussed it informally but never exercised it",
+    "We've run at least one tabletop exercise, with a lessons-learned review",
+    "We exercise it at least annually against documented scenarios and update it afterward",
+    "We exercise it regularly, get audited, and are benchmarked against external accreditation"
+  ],
+  "3.3": [
+    "We're not registered with Trusted Introducer or an equivalent body",
+    "We're aware of Trusted Introducer but haven't applied",
+    "We hold Trusted Introducer 'Listed' status",
+    "We hold Trusted Introducer 'Accredited' status",
+    "We hold Trusted Introducer 'Certified' status (on-site audit passed)"
+  ],
+  "4.1": [
+    "We haven't implemented RPKI",
+    "We're aware of RPKI but haven't implemented it yet",
+    "We've issued RPKI ROAs for all our IP prefixes",
+    "We actively enforce Route Origin Validation (ROV), invalid routes get rejected",
+    "We also deploy ASPA and automated BGP route-filter generation"
+  ],
+  "4.2": [
+    "We haven't implemented DNSSEC signing",
+    "We're aware of DNSSEC but haven't implemented it yet",
+    "We have DNSSEC zone signing operational",
+    "We have a full DNSSEC chain of trust (DS in the parent zone) and our resolvers validate",
+    "We also run automated key management and have tested a KSK rollover"
+  ],
+  "5.1": [
+    "We don't use MFA; shared or default credentials are in use",
+    "We use MFA for administrative accounts only",
+    "We use MFA with documented least-privilege access for privileged accounts",
+    "MFA is mandatory for all privileged accounts, aligned with REFEDS assurance profiles",
+    "We require phishing-resistant MFA for all privileged accounts, with a zero-trust access architecture"
+  ],
+  "5.2": [
+    "We have not participate in any identity federation",
+    "We're aware of eduGAIN/our national federation but haven't connected yet",
+    "We run a SAML 2.0 Identity Provider connected to our national federation and eduGAIN",
+    "Our Identity Provider also meets REFEDS Code of Conduct and Sirtfi, and passes the eduGAIN connectivity check",
+    "We also support the REFEDS Research & Scholarship category and higher identity assurance (RAF Espresso)"
+  ],
+  "5.3": [
+    "We don't have a documented attribute release or access policy",
+    "We have an informal understanding, but nothing documented",
+    "We have a documented attribute release policy enforcing minimum-necessary disclosure",
+    "We have formal procedures for granting, reviewing, and revoking privileged access, including segregation of duties",
+    "We run regular access-rights review cycles, including identity assurance for third-party providers"
+  ],
+  "6.1": [
+    "We haven't done a BIA, and we don't have recovery targets",
+    "We have basic backups, but no formal RTO/RPO values defined",
+    "We've completed a BIA with named RTO/RPO values for each critical service",
+    "We've completed dependency mapping across our people, technology, processes, facilities, and suppliers",
+    "Our BIA and recovery targets are reviewed at board level and aligned with ISO 22301"
+  ],
+  "6.2": [
+    "We don't have a BCP",
+    "We have an informal or partial BCP that management hasn't approved",
+    "We have a documented BCP approved by management, with a named crisis management team",
+    "Our BCP includes vendor continuity assurance and succession-of-authority provisions",
+    "We run a full business continuity management cycle (S7 / ISO 22301) with management review and a 24/7 on-call disaster manager"
+  ],
+  "6.3": [
+    "We've not tested our plan (if we have one)",
+    "We've discussed it informally but never exercised it",
+    "We've tested it at least once, with a documented lessons-learned update",
+    "We exercise it annually (tabletop or live) against documented scenarios",
+    "We also take part in multi-organisation crisis simulations (e.g. GÉANT CLAW)"
+  ],
+  "7.1": [
+    "We've not participated in any coordination network; information sharing is informal only",
+    "We have an informal, bilateral relationship with our national CSIRT",
+    "We're an APCERT Operational Member or FIRST Full Member, and listed with Trusted Introducer",
+    "We actively participate in APCERT Working Groups, have a formal MoU with our national CSIRT, and share threat intelligence through something like MISP",
+    "We hold leadership roles in regional/international security communities (e.g. APCERT or FIRST SIGs)"
+  ],
+  "7.2": [
+    "We've not taken part in a regional cyber drill",
+    "We're aware of the APCERT Cyber Drill/ACID but haven't taken part",
+    "We take part in regional drills every year",
+    "We take part every year and contribute scenarios or help organise drills",
+    "We lead or host regional cyber drills"
+  ]
+}

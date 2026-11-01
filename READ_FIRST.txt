@@ -1,0 +1,45 @@
+REGISTRY CHECKER: AUTOMATIC 2026 SURVEY UPDATE
+
+Copy this ZIP's contents into your EXISTING project folder (beside package.json).
+Choose Replace for matching files. This ZIP is an update, not a complete project.
+Your .env, database, storage and confidential workbook are not included or replaced.
+
+Keep the survey at this exact existing-project path:
+data/private/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx
+
+There is NO PostgreSQL survey import or database migration to run.
+
+IF YOUR CHECKER RUNS IN DOCKER:
+From the project folder:
+  docker compose up -d --build --force-recreate registry-checker
+Stop and restart the website terminal:
+  npm run dev
+
+IF YOUR CHECKER RUNS DIRECTLY IN PYTHON:
+Stop the existing checker terminal (Ctrl+C), then run:
+  py -m pip install -r services\registry-checker\requirements.txt
+  py services\registry-checker\app.py --port 8765
+In the website terminal, stop and restart:
+  npm run dev
+
+Use only one checker on port 8765. If using a built website, run npm run build
+before starting it. Restart BOTH services; refreshing the browser alone is insufficient.
+Open /registry-checker THROUGH THE WEBSITE, then press Ctrl+F5.
+
+Sign in through the existing portal to see confidential comparisons:
+- Administrator: all NRENs.
+- Editor/approver: own NREN only.
+- Signed out: all public checks still work, without confidential survey answers.
+
+The existing SESSION_SECRET must be identical for the website and checker.
+Compose reads it from .env; direct Python reads the project environment files.
+No new secret is required. A website override in .env.local must also be used by Compose.
+
+Detailed production instructions, statuses, mappings, test results and limitations:
+docs/REGISTRY_CHECKER.md
+
+Verified: 49 Python tests, proxy tests, TypeScript, production build, and a live
+LEARN run through the website with all 8 results and all 5 report downloads.
+Docker/Caddy execution, full PostgreSQL login integration and browser visual tests
+were not available here. CSS, theme script, fonts and public-check algorithms
+are byte-for-byte unchanged from your uploaded working project.

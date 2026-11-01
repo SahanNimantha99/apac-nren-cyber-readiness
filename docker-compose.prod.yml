@@ -9,14 +9,19 @@ services:
       NREN_MODE: hosted
       NREN_SECRET_KEY: ${REGISTRY_CHECKER_SECRET:?Set REGISTRY_CHECKER_SECRET in .env.production}
       NREN_RESULTS_DIR: /data
+      NREN_SURVEY_SECRET: ${SESSION_SECRET:-}
+      NREN_SURVEY_FILE: /survey/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx
     volumes:
       - checker_data:/data
+      - ./data/private:/survey:ro
     mem_limit: 512m
 
   app:
     build: .
     restart: unless-stopped
     env_file: .env.production
+    environment:
+      REGISTRY_CHECKER_URL: http://registry-checker:8765
     volumes:
       - storage:/app/storage # evidence uploads and tool files (back this up)
     depends_on:
