@@ -14,6 +14,8 @@ WORKDIR /app
 RUN apk add --no-cache libc6-compat openssl
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+ARG REGISTRY_CHECKER_URL=http://registry-checker:8765
+ENV REGISTRY_CHECKER_URL=$REGISTRY_CHECKER_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npx prisma generate && npm run build
 

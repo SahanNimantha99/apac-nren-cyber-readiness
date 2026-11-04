@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "cybersecurity-self-assessment-workbook",
+    "title": "Cybersecurity Self-Assessment Workbook",
+    "purpose": "Assess current capabilities, identify gaps and generate an improvement roadmap.",
+    "domainKey": null,
+    "format": "XLSX",
+    "version": "1.0",
+    "releasedAt": "2026-11-02T00:00:00.000Z",
+    "licence": "CC BY 4.0",
+    "url": "/tool-downloads/cybersecurity-self-assessment-workbook.xlsx",
+    "category": "toolkit",
+    "sortOrder": 1,
+    "published": true
+  },
+  {
+    "slug": "cybersecurity-maturity-evidence-guide",
+    "title": "Cybersecurity Maturity & Evidence Guide",
+    "purpose": "Understand the five maturity levels and the evidence supporting each assessment.",
+    "domainKey": null,
+    "format": "PDF",
+    "version": "1.0",
+    "releasedAt": "2026-11-02T00:00:00.000Z",
+    "licence": "CC BY 4.0",
+    "url": "/tool-downloads/cybersecurity-maturity-evidence-guide.pdf",
+    "category": "toolkit",
+    "sortOrder": 2,
+    "published": true
+  },
+  {
+    "slug": "cybersecurity-improvement-guide-roadmap",
+    "title": "Cybersecurity Improvement Guide & Roadmap",
+    "purpose": "Plan practical improvements with suggested actions, effort and costs.",
+    "domainKey": null,
+    "format": "PDF",
+    "version": "1.0",
+    "releasedAt": "2026-11-02T00:00:00.000Z",
+    "licence": "CC BY 4.0",
+    "url": "/tool-downloads/cybersecurity-improvement-guide-roadmap.pdf",
+    "category": "toolkit",
+    "sortOrder": 3,
+    "published": true
+  },
+  {
+    "slug": "security-practices-verification-guide",
+    "title": "Security Practices & Verification Guide",
+    "purpose": "Understand security benefits, follow practical guidance and perform manual registry checks.",
+    "domainKey": null,
+    "format": "PDF",
+    "version": "1.0",
+    "releasedAt": "2026-11-02T00:00:00.000Z",
+    "licence": "CC BY 4.0",
+    "url": "/tool-downloads/security-practices-verification-guide.pdf",
+    "category": "toolkit",
+    "sortOrder": 4,
+    "published": true
+  }
+]

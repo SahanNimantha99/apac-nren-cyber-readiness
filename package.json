@@ -13,7 +13,8 @@
     "postinstall": "prisma generate",
     "import:survey": "tsx scripts/import-survey.ts",
     "start:local": "next build && next start",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "checker:register": "tsx scripts/register-checker.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",

@@ -1,6 +1,20 @@
 # Local development services: PostgreSQL and Mailpit (a test inbox that
 # catches every email the app sends). Start with: docker compose up -d
 services:
+  registry-checker:
+    build: ./services/registry-checker
+    restart: unless-stopped
+    environment:
+      NREN_MODE: local
+      NREN_RESULTS_DIR: /data
+      NREN_SURVEY_SECRET: ${SESSION_SECRET:-}
+      NREN_SURVEY_FILE: /survey/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - checker_data:/data
+      - ./data/private:/survey:ro
+
   db:
     image: postgres:16.4-alpine
     restart: unless-stopped
@@ -25,4 +39,5 @@ services:
       - "127.0.0.1:8025:8025" # web inbox: http://localhost:8025
 
 volumes:
+  checker_data:
   pgdata:

@@ -22,12 +22,13 @@ function ToolAction({ t, primary = false }: { t: Tool; primary?: boolean }) {
       </span>
     );
   }
-  const internal = t.url.startsWith("/self-assessment");
+  const checker = t.url.startsWith("/registry-checker");
+  const internal = t.url.startsWith("/self-assessment") || checker;
   const external = t.url.startsWith("http");
   const Icon = internal ? ArrowRight : external ? ExternalLink : Download;
   return (
     <a href={`/tools/${t.slug}/download`} className={primary ? "btn-primary" : "btn-secondary"} rel="noopener">
-      {internal ? "Start now" : external ? "Open" : "Download"} <Icon className="h-4 w-4" aria-hidden />
+      {checker ? "Open checker" : internal ? "Start now" : external ? "Open" : "Download"} <Icon className="h-4 w-4" aria-hidden />
     </a>
   );
 }
@@ -80,9 +81,9 @@ export default async function Tools() {
               <h2 id={`tool-${t.slug}`} className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{t.title}</h2>
               <p className="mt-3 max-w-2xl text-muted">{t.purpose}</p>
               <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <li className="inline-flex items-center gap-2"><Gauge className="h-4 w-4 text-brand" aria-hidden /> 19 questions, 7 domains</li>
-                <li className="inline-flex items-center gap-2"><Clock className="h-4 w-4 text-brand" aria-hidden /> About 15 minutes</li>
-                <li className="inline-flex items-center gap-2"><Lock className="h-4 w-4 text-brand" aria-hidden /> Nothing is stored</li>
+                <li className="inline-flex items-center gap-2"><Gauge className="h-4 w-4 text-brand" aria-hidden /> {t.url?.startsWith("/registry-checker") ? "8 public-record checks" : "19 questions, 7 domains"}</li>
+                <li className="inline-flex items-center gap-2"><Clock className="h-4 w-4 text-brand" aria-hidden /> {t.url?.startsWith("/registry-checker") ? "Usually a few minutes" : "About 15 minutes"}</li>
+                <li className="inline-flex items-center gap-2"><Lock className="h-4 w-4 text-brand" aria-hidden /> {t.url?.startsWith("/registry-checker") ? "Temporary reports for download" : "Nothing is stored"}</li>
               </ul>
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <ToolAction t={t} primary />
