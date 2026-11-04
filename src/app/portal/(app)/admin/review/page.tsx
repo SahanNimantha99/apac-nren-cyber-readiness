@@ -7,7 +7,7 @@ export const metadata = { title: "Review queue" };
 
 export default async function ReviewQueue() {
   const subs = await db.submission.findMany({
-    where: { status: { in: ["SUBMITTED", "RETURNED", "APPROVED", "DRAFT"] }, round: { isBaseline: false } },
+    where: { status: { in: ["SUBMITTED", "RETURNED", "APPROVED", "DRAFT"] } },
     include: { nren: true, round: true },
     orderBy: [{ submittedAt: "asc" }],
   });
@@ -18,7 +18,7 @@ export default async function ReviewQueue() {
     <div className="space-y-6">
       <h1 className="h1">Review queue</h1>
       <HelpTip topic="admin-review" />
-      {subs.length === 0 && <p className="card text-muted">No submissions yet for the annual rounds.</p>}
+      {subs.length === 0 && <p className="card text-muted">No submissions yet.</p>}
       {subs.length > 0 && (
         <div className="card overflow-x-auto">
           <table className="table min-w-[640px]">

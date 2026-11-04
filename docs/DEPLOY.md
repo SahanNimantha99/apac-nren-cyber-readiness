@@ -210,7 +210,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.production exec -T db 
 - [ ] Resend domain verified, and a test sign-up delivered both emails
 - [ ] Firewall allows only ports 22, 80 and 443
 - [ ] Nightly backups running, and one restore tested
-- [ ] Final content: pages, news, tool links, the `inferred` survey options, APAN62 weights
+- [ ] Final content: pages, news, tool links, the final workbook question bank and scoring (run `scripts/upgrade-workbook.ts` before starting the updated app)
 - [ ] 2026 results published only after the consent choices are confirmed
 
 ## Troubleshooting

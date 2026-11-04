@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { assertWorkbookBank } from "@/lib/workbook-bank";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { emails } from "@/lib/emails";
@@ -26,6 +27,7 @@ export async function saveAssessment(_: FormState, form: FormData): Promise<Form
     return { error: "Only your NREN's approver can submit to the project team." };
   }
 
+  try { await assertWorkbookBank(db, round.year); } catch (error) { return { error: (error as Error).message }; }
   const questions = await questionsFor(round.year);
   const prev = await previousApproved(user.nren.id, round.year);
   const prevLevel = (code: string) => prev?.answers.find((a) => a.questionCode === code)?.level ?? 0;
@@ -36,7 +38,7 @@ export async function saveAssessment(_: FormState, form: FormData): Promise<Form
   for (const q of questions) {
     const level = Number(form.get(`level_${q.code}`));
     if (!level) continue;
-    if (level < 1 || level > 5) return { error: `Invalid answer for ${q.code}.` };
+    if (!Number.isInteger(level) || level < 1 || level > 5) return { error: `Invalid answer for ${q.code}.` };
     const note = String(form.get(`note_${q.code}`) ?? "").trim().slice(0, 2000) || null;
     const link = String(form.get(`link_${q.code}`) ?? "").trim() || null;
     if (link && !/^https?:\/\//i.test(link)) return { error: `Evidence link for ${q.code} must start with http:// or https://` };
@@ -97,7 +99,9 @@ export async function saveAssessment(_: FormState, form: FormData): Promise<Form
     await audit(user.id, "assessment.submitted", `${user.nren.name} ${round.year}`, changes);
     const admins = await db.user.findMany({ where: { role: "ADMIN", status: "ACTIVE" }, select: { email: true } });
     await sendMailToAll(admins.map((a) => a.email), emails.submittedForAdmin(user.nren.name, round.year, sub.id));
-    revalidatePath("/portal");
+    revalidatePath("/portal", "layout");
+    revalidatePath("/portal/admin/review");
+    revalidatePath("/portal/admin");
     return { ok: "Submitted. The project team will review your update and email you." };
   }
 

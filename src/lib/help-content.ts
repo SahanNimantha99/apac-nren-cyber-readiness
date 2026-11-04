@@ -220,8 +220,8 @@ export const ADMIN_GUIDE: Guide = {
       title: "7. Question bank",
       steps: [
         "Each year has its own copy of the 19 questions, so past answers keep their original wording.",
-        "Edit question text, help text and the five level statements before opening the round.",
-        "Keep question codes and the meaning of each level stable so scores stay comparable between years.",
+        "Review the workbook questions and add any necessary help text before opening the round.",
+        "Question wording and options are fixed to the workbook. Help text remains editable.",
       ],
       link: { href: "/portal/admin/questions", label: "Question bank" },
     },
@@ -229,10 +229,10 @@ export const ADMIN_GUIDE: Guide = {
       id: "scoring",
       title: "8. Scoring settings",
       steps: [
-        "Enter the domain weights (e.g. the APAN62 Budget Allocation points); they are normalised automatically.",
-        "Keep geometric aggregation (the official method); arithmetic is for sensitivity analysis only.",
-        "Tick “Recalculate” to re-score every approved year with the new settings so years stay comparable.",
-        "Update the public explanation; it is shown on the Framework page.",
+        "The final workbook uses equal weights for all seven domains.",
+        "Average the answered levels in each domain, multiply by 20, then average all seven domain scores.",
+        "Recalculate approved scores after upgrading historical answers to the final workbook question set.",
+        "The Framework page explains the fixed workbook method.",
       ],
       link: { href: "/portal/admin/settings", label: "Scoring settings" },
     },
@@ -338,7 +338,7 @@ export const HELP_TIPS: Record<string, { title: string; steps: string[]; guide: 
   },
   "admin-settings": {
     title: "Changing the scoring method",
-    steps: ["Enter weights, keep geometric aggregation, and tick Recalculate to re-score all years.", "Explain the change in the public note; it appears on the Framework page."],
+    steps: ["Use the final workbook method and recalculate approved scores after upgrading the question bank.", "The Framework page explains the final workbook formula."],
     guide: { id: "admin", section: "scoring" },
   },
   "admin-content": {

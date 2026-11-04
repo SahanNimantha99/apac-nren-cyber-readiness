@@ -195,7 +195,7 @@ def comparison(survey, number, facts, missing):
     elif number == 8:
         if level in (1, 2): expected = {'idp_listed': False}
         if level == 3: expected, partial = {'idp_listed': True}, True
-        if level == 4: expected, partial = {'idp_listed': True, 'sirtfi': True, 'eccs_pass': True}, True
+        if level == 4: expected, partial = {'sirtfi': True}, True
     if expected is None:
         return 'Requires manual comparison'
     if missing or any(k not in facts for k in expected):

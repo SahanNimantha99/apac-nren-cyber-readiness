@@ -42,9 +42,9 @@ export function SelfAssessment({
   );
   const result = useMemo(() => computeAll(answers, weights, aggregation), [answers, weights, aggregation]);
   const steps = useMemo(() => nextSteps(answers, questions), [answers, questions]);
-  const answeredCount = Object.keys(levels).length;
+  const answeredCount = answers.length;
   const byDomain = (key: string) => questions.filter((q) => q.domainKey === key);
-  const domainDone = (key: string) => byDomain(key).every((q) => q.code in levels);
+  const domainDone = (key: string) => byDomain(key).every((q) => levels[q.code] > 0);
   const domainScored = (key: string) => byDomain(key).some((q) => levels[q.code] > 0);
 
   const go = (i: number) => {
@@ -164,7 +164,7 @@ function DomainStep({
 }) {
   const d = DOMAINS[index];
   const Icon = ICONS[index] ?? ShieldCheck;
-  const answered = questions.filter((q) => q.code in levels).length;
+  const answered = questions.filter((q) => levels[q.code] > 0).length;
   const last = index === DOMAINS.length - 1;
 
   return (
@@ -206,13 +206,7 @@ function DomainStep({
                   </label>
                 );
               })}
-              <label className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-3 text-sm transition ${levels[q.code] === 0 ? "border-line-strong bg-sunken text-ink" : "border-line text-muted hover:bg-sunken/60"}`}>
-                <input type="radio" name={q.code} checked={levels[q.code] === 0} onChange={() => setLevel(q.code, 0)} className="peer sr-only" />
-                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 ${levels[q.code] === 0 ? "border-muted bg-muted" : "border-line-strong"}`} aria-hidden>
-                  {levels[q.code] === 0 && <Check className="h-3 w-3 text-paper" strokeWidth={3} />}
-                </span>
-                Don&apos;t know (left out of the score)
-              </label>
+              {levels[q.code] > 0 && <button type="button" onClick={() => setLevel(q.code, 0)} className="btn-ghost justify-self-start text-xs">Clear answer</button>}
             </div>
           </fieldset>
         ))}
@@ -269,15 +263,15 @@ function LiveSummary({
   current: number;
   go: (i: number) => void;
 }) {
-  const lvl = overallLevel(result.overall);
+  const lvl = result.overall === null ? null : overallLevel(result.overall);
   return (
     <aside className="lg:sticky lg:top-20 lg:self-start print:hidden">
       <div className="card space-y-5">
         <div className="flex items-center gap-4">
-          <ScoreRing value={hasAnswers ? result.overall : null} size={112} label={`Readiness Index ${hasAnswers ? Math.round(result.overall) : "not yet calculated"}`} />
+          <ScoreRing value={hasAnswers ? result.overall : null} size={112} label={`Readiness Index ${hasAnswers && result.overall !== null ? result.overall.toFixed(0) : "not yet calculated"}`} />
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">Readiness Index</p>
-            <p className="mt-1 font-semibold">{hasAnswers ? <>Level {lvl.level} · {lvl.name}</> : "Answer to see your score"}</p>
+            <p className="mt-1 font-semibold">{lvl ? <>Level {lvl.level} · {lvl.name}</> : "Answer at least one question in every domain to see your overall score"}</p>
             {regional && <p className="mt-1 text-xs text-muted">{year} regional average: <strong className="text-ink">{regional.overall.toFixed(0)}</strong></p>}
           </div>
         </div>
@@ -349,7 +343,7 @@ function RadarChart({ mine, region, scored }: { mine: Record<string, number>; re
 }
 
 function Results({
-  result, answers, answered, total, steps, domainScored, regional, year, review, restart,
+  result, answers, total, steps, domainScored, regional, year, review, restart,
 }: {
   result: ReturnType<typeof computeAll>;
   answers: number;
@@ -373,8 +367,8 @@ function Results({
     );
   }
 
-  const lvl = overallLevel(result.overall);
-  const diff = regional ? result.overall - regional.overall : null;
+  const lvl = result.overall === null ? null : overallLevel(result.overall);
+  const diff = regional && result.overall !== null ? result.overall - regional.overall : null;
   // Only domains with at least one scored answer can be "weakest".
   const weakest = DOMAINS.filter((d) => domainScored(d.key))
     .map((d) => ({ ...d, level: result.domains[d.key] }))
@@ -387,21 +381,21 @@ function Results({
       {/* Headline */}
       <section className="card relative overflow-hidden p-0">
         <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[auto_1fr] md:items-center">
-          <ScoreRing value={result.overall} size={180} label={`Readiness Index ${Math.round(result.overall)} out of 100`} />
+          <ScoreRing value={result.overall} size={180} label={`Readiness Index ${result.overall?.toFixed(0) ?? "n/a"} out of 100`} />
           <div>
             <p className="eyebrow">Your Readiness Index</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Level {lvl.level}: {lvl.name}
+              {lvl ? `Level ${lvl.level}: ${lvl.name}` : "Overall score: n/a"}
             </h2>
-            <p className="mt-2 max-w-xl text-muted">{MATURITY_LEVELS[lvl.level - 1].text}</p>
+            <p className="mt-2 max-w-xl text-muted">{lvl ? MATURITY_LEVELS[lvl.level - 1].text : "Answer at least one question in every domain to calculate the overall score."}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-sm">
               {regional && diff !== null && (
                 <span className={`pill px-3 py-1 text-sm ${diff >= 0 ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"}`}>
                   {diff >= 0 ? "+" : ""}{diff.toFixed(0)} vs the {year} regional average ({regional.overall.toFixed(0)})
                 </span>
               )}
-              {answered < total && (
-                <span className="pill bg-sunken px-3 py-1 text-sm text-muted">Based on {answers} of {total} questions</span>
+              {answers < total && (
+                <span className="pill bg-sunken px-3 py-1 text-sm text-muted">Provisional: based on {answers} of {total} questions</span>
               )}
             </div>
           </div>

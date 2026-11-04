@@ -18,7 +18,8 @@
 //    never averaged silently.
 import { existsSync, readFileSync } from "fs";
 import ExcelJS from "exceljs";
-import { PrismaClient } from "@prisma/client";
+import { assertWorkbookBank } from "../src/lib/workbook-bank";
+import { PrismaClient, type Prisma } from "@prisma/client";
 import { DOMAINS, PUBLIC_CHECKS, QUESTION_CODES } from "../src/lib/framework-data";
 import { computeAll, getScoringSettings } from "../src/lib/scoring";
 
@@ -123,7 +124,7 @@ async function main() {
       const opt = q.options.find((o) => norm(o.label) === norm(ans));
       // Coding keys: "<code>|<answer>" (one question) takes precedence over "<answer>" (any question).
       const level = opt?.level ?? codingNorm.get(norm(`${code}|${ans}`)) ?? codingNorm.get(norm(ans));
-      if (level && level >= 1 && level <= 5) levels.set(code, level);
+      if (level && Number.isInteger(level) && level >= 1 && level <= 5) levels.set(code, level);
       else if (level !== 0) unmapped.push(`${nren.name} ${code}: "${ans.slice(0, 400)}"`); // 0 = coded as blank on purpose
     }
     const list = byNren.get(nren.id) ?? [];
@@ -131,7 +132,9 @@ async function main() {
     byNren.set(nren.id, list);
   });
 
-  const round = await db.round.upsert({ where: { year: YEAR }, update: {}, create: { year: YEAR, status: "CLOSED", isBaseline: true } });
+  const existingRound = await db.round.findUnique({ where: { year: YEAR } });
+  const writes: ((tx: Prisma.TransactionClient) => Promise<void>)[] = [];
+  const incomplete: string[] = [];
   const scoring = await getScoringSettings();
   console.log(`\n${byNren.size} NRENs from ${[...byNren.values()].reduce((s, l) => s + l.length, 0)} responses\n`);
 
@@ -166,30 +169,35 @@ async function main() {
     }
 
     const result = computeAll(answers, scoring.weights, scoring.aggregation);
-    const doms = DOMAINS.map((d) => `${d.key} ${result.domains[d.key].toFixed(1)}`).join("  ");
-    console.log(`${nren.name.padEnd(9)} ${String(resps.length)} resp  index ${result.overall.toFixed(1).padStart(5)}  ${doms}${divergent.length ? `\n          divergent: ${divergent.join(", ")}` : ""}`);
+    const doms = DOMAINS.map((d) => `${d.key} ${(result.domains[d.key]?.toFixed(1) ?? "n/a")}`).join("  ");
+    console.log(`${nren.name.padEnd(9)} ${String(resps.length)} resp  index ${(result.overall?.toFixed(1) ?? "n/a").padStart(5)}  ${doms}${divergent.length ? `\n          divergent: ${divergent.join(", ")}` : ""}`);
     if (dryRun) continue;
+    if (result.overall === null) { incomplete.push(nren.name); continue; }
+    const overall = result.overall;
+    writes.push(async (tx) => {
+      const round = await tx.round.upsert({ where: { year: YEAR }, update: {}, create: { year: YEAR, status: "CLOSED", isBaseline: true } });
 
-    const staff = resps.find((r) => r.staff)?.staff;
-    const inst = resps.find((r) => r.inst)?.inst;
-    await db.nren.update({ where: { id: nrenId }, data: { staffCount: staff ?? undefined, institutions: inst ?? undefined } });
+      const staff = resps.find((r) => r.staff)?.staff;
+      const inst = resps.find((r) => r.inst)?.inst;
+      await tx.nren.update({ where: { id: nrenId }, data: { staffCount: staff ?? undefined, institutions: inst ?? undefined } });
 
-    const sub = await db.submission.upsert({
-      where: { nrenId_roundId: { nrenId, roundId: round.id } },
-      create: { nrenId, roundId: round.id, status: "APPROVED", submittedAt: new Date(), reviewedAt: new Date(), reviewNote: divergent.length ? `Divergent respondent answers: ${divergent.join(", ")}` : null },
-      update: { status: "APPROVED", reviewNote: divergent.length ? `Divergent respondent answers: ${divergent.join(", ")}` : null },
+      const sub = await tx.submission.upsert({
+        where: { nrenId_roundId: { nrenId, roundId: round.id } },
+        create: { nrenId, roundId: round.id, status: "APPROVED", submittedAt: new Date(), reviewedAt: new Date(), reviewNote: divergent.length ? `Divergent respondent answers: ${divergent.join(", ")}` : null },
+        update: { status: "APPROVED", reviewNote: divergent.length ? `Divergent respondent answers: ${divergent.join(", ")}` : null },
+      });
+      await tx.answer.deleteMany({ where: { submissionId: sub.id } });
+      await tx.answer.createMany({
+        data: answers.map((a) => ({ submissionId: sub.id, questionCode: a.questionCode, level: a.level, verified: a.verified, evidenceNote: a.note })),
+      });
+      const data = { overall, domainScores: JSON.stringify(result.domains), recommendations: JSON.stringify(result.recommendations) };
+      await tx.scoreRecord.upsert({
+        where: { nrenId_roundId: { nrenId, roundId: round.id } },
+        create: { ...data, nrenId, roundId: round.id, source: "BASELINE_2026", published: round.status === "PUBLISHED" },
+        update: data,
+      });
+      await tx.auditLog.create({ data: { action: "survey.imported", target: `${nren.name} ${YEAR}`, detail: JSON.stringify({ respondents: resps.length, overall: result.overall, divergent }) } });
     });
-    await db.answer.deleteMany({ where: { submissionId: sub.id } });
-    await db.answer.createMany({
-      data: answers.map((a) => ({ submissionId: sub.id, questionCode: a.questionCode, level: a.level, verified: a.verified, evidenceNote: a.note })),
-    });
-    const data = { overall: result.overall, domainScores: JSON.stringify(result.domains), recommendations: JSON.stringify(result.recommendations) };
-    await db.scoreRecord.upsert({
-      where: { nrenId_roundId: { nrenId, roundId: round.id } },
-      create: { ...data, nrenId, roundId: round.id, source: "BASELINE_2026", published: round.status === "PUBLISHED" },
-      update: data,
-    });
-    await db.auditLog.create({ data: { action: "survey.imported", target: `${nren.name} ${YEAR}`, detail: JSON.stringify({ respondents: resps.length, overall: result.overall, divergent }) } });
   }
 
   if (unmatchedRows.length) console.log(`\n⚠ NREN names that matched no NREN (add the NREN in Admin → NRENs, or an alias in ALIASES):\n   ${unmatchedRows.join("\n   ")}`);
@@ -197,7 +205,14 @@ async function main() {
     console.log(`\n⚠ ${unmapped.length} answers did not match an option and were left blank. Add them to ${codingPath} as { "<answer>": level }:`);
     for (const u of unmapped) console.log("   " + u);
   }
-  console.log(dryRun ? "\nDry run: nothing written." : `\nImported. Scores are ${round.status === "PUBLISHED" ? "public" : "not public yet: publish the 2026 round in Admin → Rounds"}.`);
+  if (!dryRun) {
+    if (incomplete.length) throw new Error(`No records imported: these NRENs lack a scored answer in every domain: ${incomplete.join(", ")}. Resolve the unmatched answers and rerun the dry run.`);
+    await db.$transaction(async (tx) => {
+      await assertWorkbookBank(tx, YEAR);
+      for (const write of writes) await write(tx);
+    }, { isolationLevel: "Serializable", timeout: 120000 });
+  }
+  console.log(dryRun ? "\nDry run: nothing written." : `\nImported. Scores are ${existingRound?.status === "PUBLISHED" ? "public" : "not public yet: publish the 2026 round in Admin → Rounds"}.`);
 }
 
 main()

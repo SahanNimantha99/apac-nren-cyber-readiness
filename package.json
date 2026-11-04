@@ -14,7 +14,10 @@
     "import:survey": "tsx scripts/import-survey.ts",
     "start:local": "next build && next start",
     "demo": "node scripts/demo.mjs",
-    "checker:register": "tsx scripts/register-checker.ts"
+    "checker:register": "tsx scripts/register-checker.ts",
+    "test:workbook": "node --import tsx --test tests/workbook.test.ts",
+    "test:workbook-db": "node --import tsx --test tests/workbook-db.test.ts",
+    "workbook:upgrade": "node --import tsx scripts/upgrade-workbook.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",

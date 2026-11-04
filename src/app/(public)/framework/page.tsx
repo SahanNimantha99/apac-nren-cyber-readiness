@@ -38,7 +38,6 @@ export default async function Framework() {
   const scoring = await getScoringSettings();
   const totalW = Object.values(scoring.weights).reduce((s, w) => s + w, 0);
   const maxW = Math.max(...DOMAINS.map((d) => scoring.weights[d.key] ?? 1));
-  const geometric = scoring.aggregation === "geometric";
 
   return (
     <>
@@ -173,9 +172,8 @@ export default async function Framework() {
                   <>Each answer is a statement that maps to a maturity level from 1 to 5.</>,
                   <><strong>Domain level</strong> = the average of that domain&apos;s answered questions. A blank or &ldquo;don&apos;t know&rdquo; is left out, not counted as Level 1.</>,
                   <>
-                    <strong>Readiness Index</strong> = the {geometric ? "weighted geometric mean" : "weighted arithmetic mean"} of the 7 domain levels,
-                    rescaled so that level 1 is 0 and level 5 is 100 (OECD/JRC composite-indicator method).
-                    {geometric && " The geometric mean means a very weak domain, such as having no incident response, cannot be hidden by strong results elsewhere."}
+                    <strong>Readiness Index</strong> = the equal average of the seven domain scores. Each domain score is its average level multiplied by 20.
+                    The overall score appears only when every domain has at least one answer; Level 1 gives 20/100 and Level 5 gives 100/100.
                   </>,
                   <>Answers that public data can check are marked <strong>verified</strong> once the project team confirms them. Verified and self-reported results are shown differently on scorecards.</>,
                   <>NRENs update their answers in the portal every year, with evidence. Scores change only after the project team reviews the update, and can go down too, for example when a certification lapses.</>,
@@ -189,10 +187,10 @@ export default async function Framework() {
               <aside className="card self-start bg-sunken">
                 <p className="flex items-center gap-2 text-sm font-semibold"><Sigma className="h-4 w-4 text-brand" aria-hidden /> The formula</p>
                 <p className="mt-4 rounded-lg border border-line bg-paper p-4 text-center font-mono text-sm leading-relaxed">
-                  Index = 100 × (M − 1) / 4
+                  Index = (20 × M₁ + … + 20 × M₇) / 7
                 </p>
                 <p className="mt-3 text-sm text-muted">
-                  M is the {geometric ? "weighted geometric" : "weighted arithmetic"} mean of the 7 domain levels, each from 1 to 5. Weights are shown on each domain above.
+                  Each M is a domain’s average answered level, from 1 to 5. All seven domains have equal weight. Blank answers are excluded and verification does not add points.
                 </p>
               </aside>
             </div>

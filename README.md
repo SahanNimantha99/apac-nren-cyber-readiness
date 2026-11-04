@@ -4,7 +4,7 @@ Website and portal for the APAC NREN Cybersecurity Readiness Benchmark (ISIF Asi
 
 - **Public site** (no login): Home, About, Framework and method, Benchmark results (yearly, starting with the 2026 Benchmark), NREN scorecards with an embeddable benchmark badge, a free self-assessment, Tools and resources, News, Contact. Light and dark themes.
 - **NREN portal** (login with 2FA): sign-up with admin approval, the yearly assessment with evidence, draft and submit, review by the project team, history and recommendations.
-- **Admin**: sign-ups and users, NRENs, rounds, question bank, review queue, technical checks, publishing (named or anonymised), content, scoring weights, reports and an audit log.
+- **Admin**: sign-ups and users, NRENs, rounds, question bank, review queue, technical checks, publishing (named or anonymised), content, workbook scoring, reports and an audit log.
 
 ---
 
@@ -83,7 +83,7 @@ The link stays up while both windows are open, and the address changes each time
 | --- | --- |
 | `npm run start:local` | Production mode, which is much faster than `dev` for clicking around |
 | `npx prisma studio` | Browse the database |
-| `npx tsx scripts/sync-questions.ts 2026 2027` | Copy question wording from `framework-data.ts` into the question bank. This overwrites admin edits for those years |
+| `npm run workbook:upgrade` | Dry-run the safe workbook upgrade; add `-- --apply` only after reviewing its private report |
 | `docker compose down` | Stop the services. Add `-v` to wipe the database |
 
 ---
@@ -110,7 +110,7 @@ Browser ──HTTPS──► Next.js app
 | Backend | Next.js 15 server actions and route handlers; no separate API server | `src/app/portal/actions`, `src/app/**/route.ts` |
 | Database | PostgreSQL 16 via Prisma | `prisma/schema.prisma` |
 | Email | SMTP via nodemailer; all templates in one file | `src/lib/mail.ts`, `src/lib/emails.ts` |
-| Scoring | One module; weights and aggregation are admin settings | `src/lib/scoring-core.ts` |
+| Scoring | One module; final workbook formula, equal domain weights | `src/lib/scoring-core.ts` |
 | Reusable UI | Form fields, notices, status pills, page headers, score charts, navigation | `src/components` |
 
 ### Emails sent
@@ -183,8 +183,8 @@ How the import works (`scripts/import-survey.ts`):
 ## Scoring
 
 - **Domain level (1–5):** the mean of that domain's answered questions; "don't know" answers are left out.
-- **Readiness Index (0–100):** the weighted **geometric** mean of the 7 domains, min-max normalised (OECD/JRC; Literature Review §2.7).
-- **Weights:** equal until the APAN62 weights are entered in **Admin → Scoring settings**. "Recalculate" re-scores all years.
+- **Readiness Index (0–100):** the equal arithmetic mean of the seven domain scores (domain level × 20). Level 1 is 20/100; Level 5 is 100/100. No overall score until every domain has an answer.
+- **Weights:** fixed equal domain weights from the final workbook. **Admin → Scoring settings** recalculates approved years after the workbook upgrade.
 
 ## The annual cycle
 

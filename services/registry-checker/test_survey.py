@@ -37,6 +37,11 @@ class SurveyTests(unittest.TestCase):
     def tearDown(self):
         self.env.stop()
 
+    def test_final_workbook_federation_level_four_does_not_require_eccs(self):
+        data = dict(status='available', responses=[response(4)])
+        self.assertEqual(survey.comparison(data, 8, {'sirtfi': True, 'eccs_pass': False}, False), 'Supports checked portion')
+        self.assertEqual(survey.comparison(data, 8, {'sirtfi': False, 'eccs_pass': True}, False), 'Differs on checked portion')
+
     def test_identity_signature_and_expiry(self):
         self.assertEqual(survey.principal(identity())['slug'], 'learn')
         for token in ('', 'invalid', identity()+'x', identity(exp=time.time()-60), identity(role='PENDING')):
@@ -208,8 +213,8 @@ class OriginalWorkbookTests(unittest.TestCase):
         self.assertEqual(sum(map(len,parsed.values())),10)
         self.assertEqual(len(parsed['learn']),2)
         self.assertEqual(survey.describe({'status':'available','responses':parsed['learn']},1)['status'],'available')
-        self.assertEqual(survey.describe({'status':'available','responses':parsed['learn']},5)['status'],'Survey answer unmapped')
-        self.assertEqual(sum(a['level'] is None and bool(a['answer']) for rows in parsed.values() for row in rows for a in row.values()),6)
+        self.assertEqual(survey.describe({'status':'available','responses':parsed['learn']},5)['status'],'Survey responses differ')
+        self.assertEqual(sum(a['level'] is None and bool(a['answer']) for rows in parsed.values() for row in rows for a in row.values()),2)
 
 
 if __name__ == '__main__':
