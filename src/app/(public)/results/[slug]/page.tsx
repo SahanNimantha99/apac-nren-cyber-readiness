@@ -4,7 +4,7 @@ import { BenchmarkBadge } from "@/components/BenchmarkBadge";
 import { DomainBars, Delta, TrendChart } from "@/components/scores";
 import { db } from "@/lib/db";
 import { DOMAINS, PUBLIC_CHECKS } from "@/lib/framework-data";
-import { findPublicNren, publicIdentity } from "@/lib/public-data";
+import { findPublicNren, publicIdentity, publishedYears, publicParticipation } from "@/lib/public-data";
 import { overallLevel } from "@/lib/scoring";
 
 type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ year?: string }> };
@@ -26,10 +26,18 @@ export default async function Scorecard({ params, searchParams }: Params) {
     include: { round: true },
     orderBy: { round: { year: "asc" } },
   });
-  if (!records.length) notFound();
-
-  const year = Number(sp.year) || records[records.length - 1].round.year;
-  const idx = Math.max(0, records.findIndex((r) => r.round.year === year));
+  const years = await publishedYears();
+  const year = Number(sp.year) || years[years.length - 1];
+  if (!years.includes(year)) notFound();
+  const idx = records.findIndex((r) => r.round.year === year);
+  if (idx < 0) {
+    const participation = (await publicParticipation(year)).find(n => n.nrenId === nren.id);
+    return <div className="container-page py-12">
+      <Link href={`/results?year=${year}`} className="text-brand hover:underline">Benchmark results</Link>
+      <h1 className="h1 mt-3">{id.displayName}</h1>
+      <p className="card mt-6 text-muted">{participation?.message ?? "Results not published"}</p>
+    </div>;
+  }
   const current = records[idx];
   const prev = idx > 0 ? records[idx - 1] : null;
   const domains: Record<string, number> = JSON.parse(current.domainScores);
@@ -79,7 +87,7 @@ export default async function Scorecard({ params, searchParams }: Params) {
             Change since {prev ? prev.round.year : "last year"}: <Delta value={prev ? current.overall - prev.overall : null} />
           </p>
           <p className="mt-1 text-xs text-muted">
-            Source: {current.source === "BASELINE_2026" ? "2026 survey, technical verification and interviews" : "Annual portal update, reviewed by the project team"}
+            Source: {current.source === "BASELINE_2026" ? "2026 survey; free-text answers coded against the workbook criteria" : "Annual portal update, reviewed by the project team"}
           </p>
         </div>
         <div className="card">

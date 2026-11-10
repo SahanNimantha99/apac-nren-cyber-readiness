@@ -12,10 +12,11 @@
 //  - Each answer maps to a level by its exact option wording.
 //  - Free-text "Other" answers are mapped with the coding file: { "<answer text>": level }
 //    or { "<code>|<answer text>": level } for one question. 0 = deliberately blank.
-//    Unmapped answers are reported and left blank (blank ≠ Level 1).
-//  - When an NREN has several respondents who disagree, the lower (more
-//    conservative) level is used and the divergence is recorded for review,
-//    never averaged silently.
+//    Unmapped answers block the import until resolved (blank ≠ Level 1).
+//  - LEARN uses the highest reported level per question, as requested by the project owner.
+//    Other duplicate responses use the lower level. Every divergence is recorded.
+//  - Built-in free-text coding uses question-specific hashes; source text stays private.
+import { codedSurveyAnswer, selectSurveyLevel } from "../src/lib/survey-import-policy";
 import { existsSync, readFileSync } from "fs";
 import ExcelJS from "exceljs";
 import { assertWorkbookBank } from "../src/lib/workbook-bank";
@@ -104,7 +105,7 @@ async function main() {
   };
 
   const questions = DOMAINS.flatMap((d) => d.questions);
-  type Resp = { levels: Map<string, number>; staff?: string; inst?: string };
+  type Resp = { levels: Map<string, number>; reasons: Map<string, string>; staff?: string; inst?: string };
   const byNren = new Map<string, Resp[]>();
   const unmapped: string[] = [];
   const unmatchedRows: string[] = [];
@@ -117,18 +118,21 @@ async function main() {
     const nren = matchNren(cellText(v[nrenCol]));
     if (!nren) { unmatchedRows.push(`row ${idx}: "${cellText(v[nrenCol]).trim().slice(0, 80)}"`); return; }
     const levels = new Map<string, number>();
+    const reasons = new Map<string, string>();
     for (const [code, c] of qCols) {
       const ans = cellText(v[c]).trim();
       if (!ans) continue;
       const q = questions.find((x) => x.code === code)!;
       const opt = q.options.find((o) => norm(o.label) === norm(ans));
       // Coding keys: "<code>|<answer>" (one question) takes precedence over "<answer>" (any question).
-      const level = opt?.level ?? codingNorm.get(norm(`${code}|${ans}`)) ?? codingNorm.get(norm(ans));
+      const coded = codedSurveyAnswer(code, ans);
+      const level = opt?.level ?? codingNorm.get(norm(`${code}|${ans}`)) ?? codingNorm.get(norm(ans)) ?? coded?.level;
+      if (!opt && level) reasons.set(code, coded && level === coded.level ? coded.reason : "Private coding-file assignment.");
       if (level && Number.isInteger(level) && level >= 1 && level <= 5) levels.set(code, level);
       else if (level !== 0) unmapped.push(`${nren.name} ${code}: "${ans.slice(0, 400)}"`); // 0 = coded as blank on purpose
     }
     const list = byNren.get(nren.id) ?? [];
-    list.push({ levels, staff: cellText(v[staffCol]).trim() || undefined, inst: cellText(v[instCol]).trim() || undefined });
+    list.push({ levels, reasons, staff: cellText(v[staffCol]).trim() || undefined, inst: cellText(v[instCol]).trim() || undefined });
     byNren.set(nren.id, list);
   });
 
@@ -147,7 +151,7 @@ async function main() {
     for (const code of QUESTION_CODES) {
       const ls = resps.map((r) => r.levels.get(code)).filter((l): l is number => !!l);
       if (!ls.length) continue;
-      const level = Math.min(...ls);
+      const level = selectSurveyLevel(nren.slug, ls)!;
       const div = new Set(ls).size > 1;
       if (div) divergent.push(`${code} (${ls.join(" vs ")})`);
       // Verified when the public check passed and supports at least this level.
@@ -162,19 +166,25 @@ async function main() {
         questionCode: code,
         level,
         verified: supported && !!PUBLIC_CHECKS[keys[0] ?? ""],
-        note: div
-          ? `2026 survey: ${resps.length} respondents gave different answers (levels ${ls.join(", ")}). Lower level used pending review.`
-          : `2026 survey${resps.length > 1 ? ` (${resps.length} respondents agree)` : ""}`,
+        note: [div
+          ? `2026 survey: different reported levels (${ls.join(", ")}). ${nren.slug === "learn" ? "Highest reported level selected per project-owner instruction" : "Lowest reported level selected"}.`
+          : "2026 survey",
+          ...resps.flatMap((r, i) => r.reasons.has(code) ? [`Response ${i + 1}: coded level ${r.levels.get(code)}. ${r.reasons.get(code)}`] : [])].join(" "),
       });
     }
 
     const result = computeAll(answers, scoring.weights, scoring.aggregation);
     const doms = DOMAINS.map((d) => `${d.key} ${(result.domains[d.key]?.toFixed(1) ?? "n/a")}`).join("  ");
     console.log(`${nren.name.padEnd(9)} ${String(resps.length)} resp  index ${(result.overall?.toFixed(1) ?? "n/a").padStart(5)}  ${doms}${divergent.length ? `\n          divergent: ${divergent.join(", ")}` : ""}`);
-    if (dryRun) continue;
     if (result.overall === null) { incomplete.push(nren.name); continue; }
+    if (dryRun) continue;
     const overall = result.overall;
     writes.push(async (tx) => {
+      const old = await tx.submission.findUnique({where:{nrenId_roundId:{nrenId,roundId:existingRound?.id ?? ""}},include:{answers:true}});
+      const oldScore = existingRound ? await tx.scoreRecord.findUnique({where:{nrenId_roundId:{nrenId,roundId:existingRound.id}}}) : null;
+      if (oldScore?.published || (old && (old.submittedBy || old.reviewedBy || old.status !== "APPROVED" || old.answers.some(a => !a.evidenceNote?.startsWith("2026 survey") || a.evidenceFile || a.evidenceLink))) || (oldScore && oldScore.source !== "BASELINE_2026")) {
+        throw new Error(`Import refused for ${nren.name}: existing published or portal-reviewed data must not be overwritten.`);
+      }
       const round = await tx.round.upsert({ where: { year: YEAR }, update: {}, create: { year: YEAR, status: "CLOSED", isBaseline: true } });
 
       const staff = resps.find((r) => r.staff)?.staff;
@@ -206,12 +216,15 @@ async function main() {
     for (const u of unmapped) console.log("   " + u);
   }
   if (!dryRun) {
+    if (unmatchedRows.length || unmapped.length) throw new Error("No records imported: resolve all unmatched NRENs and answers first.");
+    if (!byNren.size) throw new Error("No survey responses found; nothing imported.");
     if (incomplete.length) throw new Error(`No records imported: these NRENs lack a scored answer in every domain: ${incomplete.join(", ")}. Resolve the unmatched answers and rerun the dry run.`);
     await db.$transaction(async (tx) => {
       await assertWorkbookBank(tx, YEAR);
       for (const write of writes) await write(tx);
     }, { isolationLevel: "Serializable", timeout: 120000 });
   }
+  if (dryRun && (!byNren.size || unmatchedRows.length || unmapped.length || incomplete.length)) process.exitCode = 1;
   console.log(dryRun ? "\nDry run: nothing written." : `\nImported. Scores are ${existingRound?.status === "PUBLISHED" ? "public" : "not public yet: publish the 2026 round in Admin → Rounds"}.`);
 }
 
