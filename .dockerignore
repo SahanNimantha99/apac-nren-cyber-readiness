@@ -8,3 +8,10 @@ storage
 data/private
 prisma/*.db
 *.log
+ui-results
+test-results
+backups
+.backup.env
+deploy-images*.tar
+*.sql
+*.dump

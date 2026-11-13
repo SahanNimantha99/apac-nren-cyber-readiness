@@ -11,7 +11,7 @@ const MFA_TTL = 60 * 10; // 10 minutes to complete the second factor
 // "mfa": password checked, second factor pending. "full": signed in.
 type Stage = "mfa" | "full";
 type Payload = { uid: string; stage: Stage; sv: number };
-export type Role = "EDITOR" | "APPROVER" | "ADMIN";
+export type Role = "EDITOR" | "APPROVER" | "ADMIN" | "VIEWER";
 
 export function sessionKey() {
   const secret = process.env.SESSION_SECRET;

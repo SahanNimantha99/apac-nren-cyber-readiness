@@ -61,6 +61,14 @@ class SurveyTests(unittest.TestCase):
             self.assertIn('restricted', survey.lookup(args, dict(role='EDITOR', slug='aarnet'))['status'])
             reader.assert_not_called()
 
+    def test_project_viewer_cannot_read_private_survey_even_with_nren_link(self):
+        args, _ = web.validate(DATA)
+        with patch.object(survey, 'load_responses') as reader:
+            principal = survey.principal(identity(role='VIEWER', slug='learn'))
+            self.assertIsNone(principal)
+            self.assertNotEqual(survey.lookup(args, principal)['status'], 'available')
+            reader.assert_not_called()
+
     def test_target_identifiers_must_match(self):
         args, _ = web.validate({**DATA, 'domain': 'other.example'})
         with patch.object(survey, 'load_responses') as reader:

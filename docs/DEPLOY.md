@@ -1,223 +1,230 @@
-# Deploying the MVP: one DigitalOcean droplet + Resend
+# Lightsail deployment
 
-Everything runs on a single small server with Docker:
+This release keeps Next.js, PostgreSQL, Prisma and the Python Registry Checker. The only new product feature is **Project Viewer**. No earlier patch is required. Use this complete project as your source, while retaining your current `.env`, `data/private` and `storage` separately.
 
-```
-Browser ──HTTPS──► Caddy (automatic Let's Encrypt certificate)
-                     └──► app container: Next.js website + portal (frontend and backend together)
-                            ├──► db container: PostgreSQL 16   (later: DigitalOcean Managed PostgreSQL)
-                            ├──► storage volume: evidence uploads and tool files
-                            └──► Resend (SMTP): notification emails
-```
+## What runs on the server
 
-| Item | Choice | Cost |
-| --- | --- | --- |
-| Server | DigitalOcean Basic droplet, 1 GB RAM, Singapore | about US$6 a month |
-| Database | PostgreSQL in Docker on the droplet | included |
-| Email | Resend free plan: 3,000 emails a month, 100 a day | free |
-| HTTPS | Caddy with Let's Encrypt | free |
-| Domain | Optional at first (an `sslip.io` name works); later about US$10–15 a year | optional |
-| Later | DigitalOcean Managed PostgreSQL (daily backups, failover) | about US$15 a month |
+Ubuntu 24.04, the $7/month Linux **IPv4** Lightsail plan: 1 GB RAM, 2 vCPUs, 40 GB disk. PostgreSQL is included in the containers; do not buy a separate managed database. The CPUs are burstable. This configuration is for a small, lightly used project; it is not a guarantee for high concurrent traffic. Backups, domain registration and any email-provider charges are separate.
 
-Prices change, so check them on the providers' sites before you start.
+| Container | Purpose | RAM ceiling |
+|---|---|---:|
+| app | Next.js standalone production server | 384 MB |
+| db | PostgreSQL 16, persistent volume | 192 MB |
+| registry-checker | All eight Python checks, one job at a time | 192 MB |
+| caddy | HTTPS reverse proxy | 64 MB |
 
----
+The host gets 2 GB swap as a safety margin. Swap is not extra physical RAM. Node's heap is capped at 256 MB; PostgreSQL uses three application connections, 48 MB shared buffers and a 20-connection server ceiling. The migration image runs only during maintenance. Builds happen on your PC, never on the server.
 
-## 1. Create the droplet
+Only TCP 443 is published. Caddy uses the TLS-ALPN certificate challenge on 443, so port 80 is not required and HTTP addresses will not redirect: use `https://`. PostgreSQL, Next.js, Python and Mailpit have no public ports in production. Mailpit is not in production at all.
 
-1. In DigitalOcean, open **Create → Droplets**.
-2. Choose these settings:
-   - **Region:** Singapore (SGP1), close to most APAC NRENs.
-   - **Image:** Ubuntu 24.04 LTS.
-   - **Size:** Basic, Regular, the 1 GB RAM / 1 vCPU plan.
-   - **Authentication:** SSH key. Add your public key; don't use a password.
-   - **Backups:** optional weekly backups, about 20% of the droplet price.
-3. Create it, and note its **IPv4 address**. This guide calls it `203.0.113.10`.
+## Before the one-hour deployment window
 
-## 2. Prepare the server
+Do these before the server/domain are ready. Download/build time, DNS propagation and account verification can otherwise exceed an hour.
 
-Connect from Git Bash on your PC:
+1. Install Docker Desktop on your Windows PC and select **Linux containers**. Allocate enough memory for a Next.js build (4 GB available to Docker is a practical starting point).
+2. Extract this project into a new folder. Keep your working project and database untouched until the deployed copy is verified.
+3. In PowerShell, in the new project folder, run:
 
-```bash
-ssh root@203.0.113.10
-```
-
-Then run, on the server:
-
-```bash
-# Updates, and a firewall that allows only SSH and web traffic
-apt update && apt -y upgrade
-ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
-
-# 2 GB of swap, so the app can be built on a 1 GB droplet
-fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
-echo '/swapfile none swap sw 0 0' >> /etc/fstab
-
-# Docker (official install script)
-curl -fsSL https://get.docker.com | sh
-
-# A normal user to run the app
-adduser --disabled-password --gecos "" deploy
-usermod -aG docker deploy
-mkdir -p /home/deploy/.ssh && cp ~/.ssh/authorized_keys /home/deploy/.ssh/ && chown -R deploy:deploy /home/deploy/.ssh
-```
-
-From now on, sign in as `ssh deploy@203.0.113.10`.
-
-## 3. Get the code
-
-The repository is private, so create a read-only **deploy key**:
-
-```bash
-ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N ""
-cat ~/.ssh/github_deploy.pub
-```
-
-1. In GitHub, open the repository's **Settings → Deploy keys → Add deploy key**.
-2. Paste the key. Leave write access off.
-3. Clone the repository:
-
-```bash
-printf 'Host github.com\n  IdentityFile ~/.ssh/github_deploy\n' >> ~/.ssh/config
-git clone git@github.com:SahanNimantha99/apac-nren-cyber-readiness.git
-cd apac-nren-cyber-readiness
-```
-
-## 4. Set up email (Resend)
-
-1. Sign up at resend.com.
-2. Open **API Keys → Create API key**. Use the **Sending access** permission and copy the key, which starts with `re_`.
-3. Open **Domains → Add domain** and add the DNS records Resend shows: SPF, DKIM and the return-path MX. Then add a DMARC record such as `v=DMARC1; p=none;`. Wait until Resend shows the domain as **Verified**.
-
-Until you verify a domain, Resend sends only to your own account email. That's enough to test the setup, but not to email NREN users.
-
-## 5. Configure
-
-```bash
-cp .env.production.example .env.production
-openssl rand -hex 32   # run twice: once for SESSION_SECRET, once for ENCRYPTION_KEY
-nano .env.production
-```
-
-| Setting | Value |
-| --- | --- |
-| `DOMAIN` | Your domain, or `203-0-113-10.sslip.io` (your IP with dashes) until you have one |
-| `SITE_URL` | `https://` followed by the same name |
-| `POSTGRES_PASSWORD` | A long random password. Use the same password inside `DATABASE_URL` |
-| `SESSION_SECRET`, `ENCRYPTION_KEY` | The two values from `openssl rand -hex 32` |
-| `SMTP_PASS` | Your Resend API key |
-| `MAIL_FROM` | An address on your Resend-verified domain, for example `no-reply@readiness.example.org` |
-
-**Save `ENCRYPTION_KEY` in a password manager.** If it's lost, every user must set up 2FA again.
-
-## 6. Start
-
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-docker compose -f docker-compose.prod.yml --env-file .env.production logs -f app   # Ctrl+C to stop watching
-```
-
-The first build takes about 5–10 minutes. Database migrations run automatically each time the app starts. Open `https://<DOMAIN>`, and Caddy gets the certificate on the first visit.
-
-## 7. Load the data (first time only)
-
-**Copy the confidential survey files** from your PC. Run this in Git Bash, from the project folder:
-
-```bash
-scp -r data/private deploy@203.0.113.10:~/apac-nren-cyber-readiness/data/
-```
-
-**Load the framework, the 27 NRENs and the technical checks, and create your admin account.** Run this on the server:
-
-```bash
-C="docker compose -f docker-compose.prod.yml --env-file .env.production"
-$C run --rm -e SEED_ADMIN_EMAIL=you@yourorg.org -e SEED_ADMIN_PASSWORD='a-long-strong-password' tools npx prisma db seed
-$C run --rm tools npx tsx scripts/import-survey.ts "data/private/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx"
-```
-
-Don't set `SEED_DEMO_USERS` in production.
-
-**Finish in the portal:**
-
-1. Sign in at `https://<DOMAIN>/portal/login` and set up 2FA with your authenticator app.
-2. When the consent choices are confirmed, go to **Admin → Rounds & publishing → Publish 2026**.
-
-## 8. Add a real domain later
-
-1. Buy a domain, or ask the host organisation for a subdomain such as `readiness.learn.ac.lk`.
-2. Create an **A record** that points the name to the droplet's IP.
-3. In `.env.production`, change `DOMAIN` and `SITE_URL`, then run `up -d` again (step 6). Caddy gets a new certificate automatically.
-4. Verify the domain in Resend (step 4) and update `MAIL_FROM`.
-5. Turn on **DNSSEC** at your DNS provider. The benchmark checks NRENs for DNSSEC, so its own site should pass.
-
-## 9. Updates
-
-```bash
-cd ~/apac-nren-cyber-readiness && git pull
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-docker image prune -f
-```
-
-## 10. Backups
-
-Back up the database and the uploaded files. Keep copies off the server.
-
-```bash
-mkdir -p ~/backups
-cat > ~/backup.sh <<'EOF'
-#!/bin/sh
-cd ~/apac-nren-cyber-readiness
-C="docker compose -f docker-compose.prod.yml --env-file .env.production"
-$C exec -T db pg_dump -U nren -Fc nren_readiness > ~/backups/db-$(date +%F).dump
-$C exec -T app tar -czf - -C /app storage > ~/backups/storage-$(date +%F).tgz
-find ~/backups -mtime +30 -delete
-EOF
-chmod +x ~/backup.sh
-(crontab -l 2>/dev/null; echo "30 2 * * * ~/backup.sh") | crontab -
-```
-
-Download a copy from time to time with `scp -r deploy@203.0.113.10:~/backups ./backups`, and keep it somewhere private. Test a restore at least once:
-
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.production exec -T db pg_restore -U nren -d nren_readiness --clean < db-YYYY-MM-DD.dump
-```
-
-## 11. Move to a managed database later (about US$15 a month)
-
-1. In DigitalOcean, open **Databases → Create → PostgreSQL 16**, in the same region. Under **Trusted sources**, add the droplet.
-2. Take a backup (step 10), then restore it into the new database:
-
-   ```bash
-   pg_restore --no-owner -d "<managed connection string>" db-YYYY-MM-DD.dump
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy/build-release.ps1 -Tag release1
    ```
 
-   Run this from the droplet. Install the client first with `apt install postgresql-client-16`.
-3. In `.env.production`:
-   - Set `DATABASE_URL` to the managed connection string, and keep `?sslmode=require`.
-   - Delete the `COMPOSE_PROFILES=localdb` line.
-4. Restart:
+   This creates `deploy-images-release1.tar` with the app, one-off administration image and Python service. No private survey or `.env` files are baked into it. Stop if any build fails. On Linux, use `bash deploy/build-release.sh release1`.
+4. Verify your sending domain with your SMTP provider and obtain credentials for port 465 or 587. Keep the current SMTP configuration if it already works. Do not use SMTP port 25. The application still uses its existing invitation/reset email and 2FA flows.
+5. Save the **exact existing** `SESSION_SECRET`, `ENCRYPTION_KEY` and `REGISTRY_CHECKER_SECRET` if one was configured. The local checker may never have had a fixed checker secret; in that case the configuration prompt can generate its first production secret. Losing/changing `ENCRYPTION_KEY` makes existing authenticator secrets unreadable. This release does not rotate any keys.
+6. Prepare an encrypted off-server backup destination as described below.
+
+## 1. Create the AWS server
+
+1. Open **Amazon Lightsail → Create instance**.
+2. Select a nearby region (for example Singapore), Linux/Unix, **OS Only → Ubuntu 24.04 LTS**, and the **$7 IPv4 plan with 1 GB RAM**. Choose an x86-64 instance: the supplied build scripts target `linux/amd64`.
+3. Download/save the SSH private key. Give the instance a recognisable name.
+4. After it starts, go to **Networking → Create static IP**, create one in the same region and attach it. Use this static IP for DNS, never the temporary address.
+5. In the instance's **Networking** firewall, remove the default HTTP rule. Allow only:
+   - TCP **443** from anywhere.
+   - TCP **22** from **your current public IP /32**. Enable Lightsail browser SSH access if you want the console connection as well.
+6. Disable IPv6 for the initial deployment, or apply the same restrictions to its separate firewall. Do not leave a permissive IPv6 rule. Do not add ports 3000, 5432, 54329, 8765, 8025 or 1025.
+
+## 2. Set DNS
+
+At the domain's DNS provider, create an **A** record for the chosen hostname pointing to the Lightsail static IPv4 address. For `readiness.example.org`, the name is normally `readiness`; for a root domain, normally `@`. The example is explanatory: use your actual domain.
+
+Remove any conflicting A or AAAA record for that hostname. Use DNS-only mode if your provider offers a proxy. If you have restrictive CAA records, allow `letsencrypt.org`. Check from your PC:
+
+```powershell
+nslookup YOUR_HOSTNAME
+```
+
+It must return the static IP. HTTPS issuance cannot complete until DNS is correct and 443 reaches Caddy. Do not keep rebuilding the application while waiting for DNS.
+
+## 3. Transfer the project and images
+
+Connect using Lightsail's browser SSH or your SSH key. In SSH:
+
+```bash
+mkdir -p ~/nren
+```
+
+Use WinSCP (SFTP, host = static IP, user = `ubuntu`, your SSH key) to upload the **contents** of the new project to `/home/ubuntu/nren/`. Upload `deploy-images-release1.tar` there too. Do not upload `node_modules` or `.next`. Keep private data outside Git.
+
+In SSH:
+
+```bash
+cd ~/nren
+sudo bash deploy/install-server.sh
+sudo docker load -i deploy-images-release1.tar
+```
+
+The installer installs Docker/Compose, restic, Python and 2 GB swap. It does not modify the Lightsail firewall. Use `sudo` for the Docker commands below; joining the Docker group also grants root-equivalent access.
+
+## 4. Move your existing data — recommended for this project
+
+Your uploaded ZIP does **not** contain the live PostgreSQL database. Do not seed an empty replacement and assume it contains your imported survey and accounts.
+
+On Windows, stop the local website (Ctrl+C) and avoid making further changes during transfer. Leave the local database running. Let active Registry Checker jobs finish before exporting. Copy `deploy/export-local.ps1` into your **existing working project** and run it there:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy/export-local.ps1
+```
+
+It creates `data/private/database.dump` without PowerShell binary redirection. If you use the normal local `storage` folder, it also creates `data/private/storage.tar.gz`. It also exports checker files when the local checker is running. If uploads are instead in a Docker volume, export that volume to a tar archive using the same path layout; do not copy the raw PostgreSQL data directory.
+
+Upload your entire `data/private` directory via SFTP to `~/nren/data/private`. This includes the original Excel workbook, named exactly:
+
+`APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx`
+
+The workbook remains private and is mounted read-only into Python. Existing imported survey scores/answers move with the database; **do not re-import the survey unnecessarily**.
+
+In SSH:
+
+```bash
+cd ~/nren
+python3 deploy/configure.py
+```
+
+Enter your actual domain, SMTP settings and paste the three original secrets when prompted. The script creates `.env.production` with restrictive permissions. It generates a new PostgreSQL password for the new empty Docker volume; this does not alter your original local database. On subsequent upgrades, do not run this generator again or change the database password casually.
+
+Configure the off-server repository in step 5 now, then:
+
+```bash
+sudo bash deploy/compose.sh up -d --wait db
+sudo bash deploy/import-existing.sh data/private/database.dump
+# Only if you have an existing storage archive:
+sudo bash deploy/compose.sh run --rm --no-deps -T --user root --entrypoint tar app xzf - -C /app/storage < data/private/storage.tar.gz
+# Only if you exported checker files:
+sudo bash deploy/compose.sh run --rm --no-deps -T --user root --entrypoint tar registry-checker xzf - -C /data < data/private/checker.tar.gz
+sudo bash deploy/compose.sh run --rm --no-deps --user root --entrypoint sh registry-checker -c 'chown -R checker:checker /data'
+sudo bash deploy/deploy.sh
+```
+
+The importer refuses a non-empty target. The deployment script backs up an existing database, stops the application for migration, uses only `prisma migrate deploy`, repairs upload-volume ownership and starts the services. It never runs reset, db push, seed or the workbook-upgrade script. A failed migration leaves the app stopped for investigation rather than starting against a partly upgraded schema.
+
+**Existing server upgrades:** keep the same project directory, `COMPOSE_PROJECT_NAME`, volume names, `.env.production` and original keys. Do not copy local development Compose settings over production. Never use `docker compose down -v` or `docker volume prune`.
+
+### Truly empty installation only
+
+If there are no existing users, answers or encrypted data to preserve, use `python3 deploy/configure.py --fresh`, then `sudo bash deploy/deploy.sh`, then `sudo bash deploy/bootstrap.sh`. Bootstrap asks for a strong admin password and seeds the 27 NRENs and framework with no demo accounts. This is **not** the migration path for your existing database.
+
+## 5. Set up encrypted off-server backups
+
+The backup script uses restic encryption before uploading. A private S3 bucket is convenient in AWS but incurs small storage/request charges outside the $7 server fee. You can use an existing restic-compatible SFTP repository instead.
+
+1. Create an S3 bucket in your selected region. Keep **Block all public access ON** and default server-side encryption enabled. Do not make a public website bucket.
+2. Create a dedicated IAM identity for backups. Give access only to this bucket/prefix, using `deploy/backup-policy.example.json` with your bucket name substituted. Use no AWS administrator credentials.
+3. Create an access key for that identity and save it securely.
+4. On the server:
 
    ```bash
-   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans
+   cd ~/nren
+   cp deploy/backup.env.example .backup.env
+   chmod 600 .backup.env
+   nano .backup.env
    ```
 
-   The local db container stops. Keep its volume until you've confirmed everything works.
+   Set the correct bucket URL/region, access key and secret. Set `RESTIC_PASSWORD` to a new strong random password; **save it separately off-server** in a password manager. Without it, backups cannot be decrypted. This password is different from the application's encryption key.
+5. Initialise once:
 
-## Go-live checklist
+   ```bash
+   sudo bash -c 'set -a; source .backup.env; set +a; restic init'
+   ```
 
-- [ ] Strong, unique `SESSION_SECRET`, `ENCRYPTION_KEY` and database password; `ENCRYPTION_KEY` stored safely
-- [ ] Your admin account signs in with 2FA
-- [ ] Resend domain verified, and a test sign-up delivered both emails
-- [ ] Firewall allows only ports 22, 80 and 443
-- [ ] Nightly backups running, and one restore tested
-- [ ] Final content: pages, news, tool links, the final workbook question bank and scoring (run `scripts/upgrade-workbook.ts` before starting the updated app)
-- [ ] 2026 results published only after the consent choices are confirmed
+6. After the first successful deployment:
 
-## Troubleshooting
+   ```bash
+   sudo bash deploy/backup.sh
+   sudo bash deploy/install-backup-timer.sh
+   sudo systemctl list-timers nren-backup.timer
+   ```
 
-| Problem | Check |
-| --- | --- |
-| The site doesn't load | `docker compose ... ps` and `logs app`. The DNS A record must point to the droplet, and ports 80 and 443 must be open |
-| The build is killed or very slow | Swap is missing: repeat the swap step in section 2 |
-| No emails arrive | `logs app` shows `Email to … failed`. Check the Resend API key, that `MAIL_FROM` uses a verified domain, and the Resend dashboard logs |
-| "Can't reach database server" | The `db` container must be healthy (`ps`), and `DATABASE_URL` must use host `db` and the same password as `POSTGRES_PASSWORD` |
+Backups include a PostgreSQL custom dump, private workbook/coding files, uploaded evidence/tools, checker reports, production configuration and the original keys. The script briefly stops the app/checker so the DB and evidence files agree, restarts them, uploads the encrypted snapshot and checks the repository. Failed uploads leave the local recovery copy in `backups/`; inspect errors and retry. Keep that folder private.
+
+Review failures with `sudo journalctl -u nren-backup.service --since yesterday`. The timer runs daily around 02:30 UTC. It does not send failure emails. Check it regularly. After verifying restore capability, optionally apply retention monthly:
+
+```bash
+sudo bash -c 'set -a; source .backup.env; set +a; restic forget --tag nren --host nren-production --group-by host,tags --keep-daily 7 --keep-weekly 4 --keep-monthly 3 --prune'
+```
+
+### Restore after server loss
+
+Use a **fresh empty** server/project. Install Docker/restic, upload the matching project and release images, and recover `.env.production` from your secure copy. Keep its original encryption keys. Recreate `.backup.env` using the separately saved restic password.
+
+```bash
+sudo bash -c 'set -a; source .backup.env; set +a; restic snapshots'
+sudo bash deploy/restore.sh --empty-target SNAPSHOT_ID
+sudo bash deploy/deploy.sh
+```
+
+Restore refuses to replace a non-empty database. It verifies checksums and that encryption/session/checker keys match, restores PostgreSQL in one transaction and restores file volumes. It deliberately leaves the downloaded private recovery files until you verify the restored site. Remove that printed recovery folder securely afterwards. Test this recovery procedure on a separate server before relying on it as your only backup.
+
+If the only copy of `.env.production` is in restic, first use `restic restore SNAPSHOT_ID --target /root/nren-recovery`, locate its `.env.production` and copy it into the project. Keep the new server's DB credentials consistent with its empty database. Never publish this recovery directory.
+
+## 6. Verify before handing the site to users
+
+```bash
+cd ~/nren
+sudo bash deploy/verify.sh
+sudo bash deploy/compose.sh logs --tail=80 caddy
+sudo docker stats --no-stream
+```
+
+Then open **https://your-domain** and check:
+
+- Home, results, self-assessment and all downloads retain the current design.
+- All 27 NRENs are present; missing respondents still show “Survey not submitted”.
+- Existing admin password and authenticator code work. Do not reset MFA just because a key was copied incorrectly.
+- Invite a Project Viewer from **Admin → Sign-ups & users**. Verify the invitation/reset email actually arrives. Sign in as Viewer and check named results/CSV. Admin pages and private evidence must be inaccessible.
+- Use a designated test NREN/round to save as editor, send to approver, submit, see the admin queue and approve. Do not manufacture changes to real approved data for this check.
+- Start a Registry Checker run. All eight sections and report downloads must appear. APCERT remains the existing manual review check; unavailable upstream data must show its real status. Survey details remain restricted to their existing authorised roles.
+- Restart the stack (`sudo bash deploy/compose.sh restart`), then confirm data/uploads remain.
+- Run an off-server backup and inspect the timer status.
+
+## Updates and troubleshooting
+
+Build a new tag on your PC, e.g. `release2`. Upload/load its image archive. Save a private copy of `.env.production`, then change only `APP_IMAGE`, `OPS_IMAGE`, `CHECKER_IMAGE` to the matching new tag. Run `sudo bash deploy/deploy.sh`. It backs up before migration. Retain the previous image archive and source release until the new one is verified. Do not automatically downgrade a database after a migration; use a matching tested backup on an empty target if recovery is needed.
+
+Useful commands:
+
+```bash
+sudo bash deploy/compose.sh ps
+sudo bash deploy/compose.sh logs --tail=100 app registry-checker db
+sudo docker stats --no-stream
+free -h
+df -h
+sudo journalctl -u nren-backup.service --since yesterday
+```
+
+If Caddy cannot obtain a certificate, check A/AAAA records, TCP 443, CAA and DNS proxying. If containers are killed for memory, check `docker inspect` for `OOMKilled` and reduce simultaneous usage; sustained swap or repeated OOM needs a larger plan. Do not lower password hashing cost or disable 2FA. Checker jobs run sequentially on this size server. Large file uploads and simultaneous report exports can still create memory pressure.
+
+After a verified upload and backup, remove the image `.tar` from the server to save space; keep your off-server release copy. Avoid automatic image pruning until you know which release you need for recovery.
+
+## Verification scope for this delivery
+
+See `docs/DEPLOYMENT_TESTS.md` for executed checks and remaining environment checks. Local production builds and browser/database tests do not establish real Lightsail memory headroom, public HTTPS issuance or SMTP delivery. Docker startup, off-server restore and these external services must be verified on the target. The scripts include checks for this; there is no promise of “100%” operation without that final deployment test.
+
+## Official setup references
+
+- AWS plan: https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-bundles.html
+- Static IP: https://docs.aws.amazon.com/lightsail/latest/userguide/lightsail-create-static-ip.html
+- Firewall: https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-editing-firewall-rules.html
+- Docker Ubuntu installation: https://docs.docker.com/engine/install/ubuntu/
+- Caddy automatic certificates: https://caddyserver.com/docs/automatic-https

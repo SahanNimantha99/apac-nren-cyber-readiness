@@ -48,7 +48,7 @@ def create_app(result_root=None,runner=None):
     if hosted and (not key or len(key)<32):raise RuntimeError('Hosted mode requires NREN_SECRET_KEY of at least 32 random characters')
     app.config.update(SECRET_KEY=key or secrets.token_hex(32),MAX_CONTENT_LENGTH=32*1024,SESSION_COOKIE_NAME='nren_checker_session',SESSION_COOKIE_PATH='/registry-checker',SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE='Lax',SESSION_COOKIE_SECURE=hosted)
     root=Path(result_root or os.environ.get('NREN_RESULTS_DIR','ui-results'));root.mkdir(parents=True,exist_ok=True)
-    jobs={};lock=threading.RLock();pool=ThreadPoolExecutor(max_workers=2)
+    jobs={};lock=threading.RLock();pool=ThreadPoolExecutor(max_workers=max(1, min(2, int(os.environ.get("NREN_JOB_WORKERS", "2")))))
     app.extensions['jobs']=jobs;app.extensions['job_lock']=lock
     def cleanup():
         # Expired run data is deleted only from this app-owned results directory.
@@ -173,4 +173,4 @@ if __name__=='__main__':
     from werkzeug.middleware.dispatcher import DispatcherMiddleware
     from werkzeug.wrappers import Response
     application=DispatcherMiddleware(Response('Not found',status=404),{'/registry-checker':create_app()})
-    serve(application,host=a.host,port=a.port,threads=8)
+    serve(application,host=a.host,port=a.port,threads=max(2, min(8, int(os.environ.get("NREN_HTTP_THREADS", "8")))))

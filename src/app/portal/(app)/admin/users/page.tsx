@@ -88,6 +88,7 @@ export default async function Users() {
                       <option value="EDITOR">Editor</option>
                       <option value="APPROVER">Approver</option>
                       <option value="ADMIN">Admin</option>
+                      <option value="VIEWER">Project viewer (all NRENs, read only)</option>
                     </select>
                     <button className="text-xs text-brand">Set</button>
                   </form>
@@ -129,9 +130,10 @@ export default async function Users() {
               <option value="EDITOR">Editor</option>
               <option value="APPROVER">Approver</option>
               <option value="ADMIN">Project admin</option>
+              <option value="VIEWER">Project viewer (all NRENs, read only)</option>
             </select>
             <select name="nrenId" className="input" aria-label="NREN" defaultValue="">
-              <option value="">NREN (not needed for admins)</option>
+              <option value="">NREN (not needed for admins or viewers)</option>
               {nrens.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
             </select>
           </ActionForm>

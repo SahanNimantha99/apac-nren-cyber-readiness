@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 async function navFor(role: string): Promise<NavGroup[]> {
   const help: NavGroup = { title: "Support", items: [{ href: "/portal/help", label: "Help & guide", icon: "help" }] };
+  if (role === "VIEWER") return [{ title: "Project viewer", items: [{href:"/portal/viewer",label:"NREN results & history",icon:"reports"}] }, help];
   if (role === "ADMIN") {
     const [pending, queue] = await Promise.all([
       db.user.count({ where: { status: "PENDING" } }),
@@ -85,7 +86,7 @@ export default async function PortalLayout({ children }: { children: React.React
               <span className="leading-tight">
                 NREN Portal
                 <span className="block text-xs font-medium text-muted">
-                  {user.role === "ADMIN" ? "Project administration" : user.nren?.name}
+                  {user.role === "ADMIN" ? "Project administration" : user.role === "VIEWER" ? "Project viewer · read only" : user.nren?.name}
                 </span>
               </span>
             </Link>

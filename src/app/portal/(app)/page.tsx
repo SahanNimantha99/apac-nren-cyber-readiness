@@ -14,6 +14,7 @@ export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const user = await requireUser();
+  if (user.role === "VIEWER") redirect("/portal/viewer");
   if (user.role === "ADMIN") redirect("/portal/admin");
   if (!user.nren) {
     return <p className="card">Your account is not linked to an NREN yet. Please contact the project team.</p>;

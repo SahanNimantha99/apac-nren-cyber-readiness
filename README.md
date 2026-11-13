@@ -148,17 +148,20 @@ Browser ──HTTPS──► Next.js app
 
 ## Hosting
 
-**MVP:** one DigitalOcean droplet (about US$6 a month) runs the app, PostgreSQL and Caddy for automatic HTTPS in Docker. Email goes through Resend's free plan, with 3,000 emails a month. Step-by-step guide: **[docs/DEPLOY.md](docs/DEPLOY.md)**.
+Production target: **AWS Lightsail Ubuntu, $7/month IPv4 plan, 1 GB RAM / 2 vCPUs**. The existing Next.js + PostgreSQL + Prisma + Python architecture is retained. Read **[docs/DEPLOY.md](docs/DEPLOY.md)** for Windows image builds, data transfer, AWS/DNS, encrypted off-server backups and updates.
 
-- **No domain yet:** use `<ip-with-dashes>.sslip.io`. It still gets a real HTTPS certificate.
-- **Later:** add a real domain. Optionally move the database to DigitalOcean Managed PostgreSQL (about US$15 a month) by changing one setting.
+Only HTTPS is published. Build images on your PC using `deploy/build-release.ps1`; use `deploy/deploy.sh` on the server. Migrations are a separate maintenance step, never a container-start command. Keep the original database and encryption keys.
+
+Project admins can grant the new **Project Viewer** role. Viewers see named approved NREN results, history and summary CSVs; they cannot edit, approve, publish, administer users or read private evidence/raw answers.
 
 | File | Purpose |
 | --- | --- |
-| `Dockerfile` | Production image: Next.js standalone server, runs database migrations on start |
-| `docker-compose.prod.yml` | app + db + Caddy, plus a `tools` service for seeding and survey import |
-| `Caddyfile` | HTTPS reverse proxy |
-| `.env.production.example` | Every production setting, with comments |
+| `Dockerfile` | Standalone app image plus separate one-off operations target |
+| `docker-compose.prod.yml` | App, PostgreSQL, Python checker and Caddy; private Docker network |
+| `Caddyfile` | Automatic HTTPS on TCP 443 |
+| `.env.production.example` | Production configuration template |
+| `deploy/` | Build, setup, migrate, backup, restore and verification scripts |
+| `docs/DEPLOYMENT_TESTS.md` | Executed tests and remaining target checks |
 
 ---
 

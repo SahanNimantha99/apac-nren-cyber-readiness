@@ -22,6 +22,9 @@ function anonLabels(keys: string[]) {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === "production" && (!process.env.SEED_ADMIN_EMAIL || !process.env.SEED_ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD.length < 16 || process.env.SEED_DEMO_USERS === "1")) {
+    throw new Error("Production seeding requires an explicit admin email, a 16+ character password and no demo users. Use deploy/bootstrap.sh only for an empty installation.");
+  }
   // ---------- Framework: one question set per year ----------
   for (const [i, d] of DOMAINS.entries()) {
     const domain = await db.domain.upsert({

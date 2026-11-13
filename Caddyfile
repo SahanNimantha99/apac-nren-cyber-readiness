@@ -1,6 +1,17 @@
-# Caddy obtains and renews a Let's Encrypt HTTPS certificate for $DOMAIN automatically.
+{
+	email {$ACME_EMAIL}
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+}
 {$DOMAIN} {
-	encode zstd gzip
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	encode gzip
 	request_body {
 		max_size 60MB
 	}

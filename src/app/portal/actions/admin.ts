@@ -23,7 +23,7 @@ import type { FormState } from "./auth";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
-const ROLES = ["EDITOR", "APPROVER", "ADMIN"];
+const ROLES = ["EDITOR", "APPROVER", "ADMIN", "VIEWER"];
 
 async function admin() {
   return requireUser(["ADMIN"]);
@@ -109,8 +109,8 @@ export async function createUser(_: FormState, form: FormData): Promise<FormStat
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email." };
   if (await db.user.findUnique({ where: { email } })) return { error: "That email already has an account." };
   const role = ROLES.includes(str(form, "role")) ? str(form, "role") : "EDITOR";
-  const nrenId = role === "ADMIN" ? null : str(form, "nrenId") || null;
-  if (role !== "ADMIN" && !nrenId) return { error: "Choose the user's NREN." };
+  const nrenId = ["ADMIN", "VIEWER"].includes(role) ? null : str(form, "nrenId") || null;
+  if (!["ADMIN", "VIEWER"].includes(role) && !nrenId) return { error: "Choose the user's NREN." };
   const nren = nrenId ? await db.nren.findUnique({ where: { id: nrenId } }) : null;
   const { token, hash } = newToken();
   const name = str(form, "name") || email;
