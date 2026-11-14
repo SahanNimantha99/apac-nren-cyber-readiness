@@ -18,9 +18,15 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const [pref, setPref] = useState<Pref>("system");
 
   useEffect(() => {
-    try {
-      setPref((localStorage.getItem("theme") as Pref) || "system");
-    } catch {}
+    const sync = () => {
+      let value: string | null = null;
+      try { value = localStorage.getItem("theme"); } catch {}
+      const saved = ORDER.includes(value as Pref) ? value as Pref : "system";
+      setPref(saved); apply(saved);
+    };
+    sync();
+    window.addEventListener("pageshow", sync); window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("pageshow", sync); window.removeEventListener("storage", sync); };
   }, []);
 
   useEffect(() => {

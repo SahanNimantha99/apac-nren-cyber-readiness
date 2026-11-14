@@ -45,6 +45,7 @@ services:
       NREN_SURVEY_SECRET: ${SESSION_SECRET:?Keep SESSION_SECRET}
       NREN_RESULTS_DIR: /data
       NREN_SURVEY_FILE: /survey/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx
+      NREN_REQUIRE_COMPARISON: "true"
       NREN_JOB_WORKERS: "1"
       NREN_HTTP_THREADS: "4"
     volumes:

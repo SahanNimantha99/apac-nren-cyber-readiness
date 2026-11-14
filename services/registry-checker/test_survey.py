@@ -212,6 +212,29 @@ class PrivateRunTests(unittest.TestCase):
         self.assertNotIn(b'data-claim',self.client.get('/').data)
 
 
+class AnnualComparisonTests(PrivateRunTests):
+    def signed(self, value, uid='test-user', slug='learn', expiry=None):
+        body=base64.urlsafe_b64encode(json.dumps(dict(uid=uid,slug=slug,exp=expiry or time.time()+60,survey=value)).encode()).decode().rstrip('=')
+        return body+'.'+hmac.new(KEY.encode(),('registry-comparison.'+body).encode(),hashlib.sha256).hexdigest()
+    def test_annual_report_year_and_private_downloads(self):
+        value=dict(status='available',year=2030,source='approved assessment',responses=[response(4)])
+        with patch.object(survey,'load_responses') as reader:
+            jid,headers,result=self.run_job(data={**DATA,'_survey':self.signed(value)},token=identity())
+            reader.assert_not_called()
+        self.assertEqual(result['survey_year'],2030)
+        for kind in ('report','summary','csv','json'):
+            route='/api/runs/'+jid+'/download/'+kind
+            self.assertIn(b'2030',self.client.get(route,headers=headers).data)
+            self.assertEqual(self.client.get(route).status_code,404)
+    def test_signature_binding_expiry_and_baseline(self):
+        args,_=web.validate(DATA);who=survey.principal(identity());value=dict(status='baseline')
+        for token in [self.signed(value)+'x',self.signed(value,uid='other'),self.signed(value,slug='other'),self.signed(value,expiry=time.time()-1)]:
+            with patch.object(survey,'load_responses') as reader:
+                self.assertEqual(survey.lookup(args,who,token)['status'],'Survey data unavailable');reader.assert_not_called()
+        with patch.object(survey,'load_responses',return_value={'learn':[response()]}):self.assertEqual(survey.lookup(args,who,self.signed(value))['year'],2026)
+        with patch.dict(os.environ,NREN_REQUIRE_COMPARISON='true'):self.assertEqual(survey.lookup(args,who)['status'],'Survey data unavailable')
+
+
 @unittest.skipUnless(os.environ.get('NREN_TEST_SURVEY'), 'Set NREN_TEST_SURVEY to test the original private workbook')
 class OriginalWorkbookTests(unittest.TestCase):
     def test_original_responses_and_known_dry_run_counts(self):

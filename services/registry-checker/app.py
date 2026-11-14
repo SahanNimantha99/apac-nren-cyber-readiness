@@ -90,7 +90,7 @@ def create_app(result_root=None,runner=None):
                 try:
                     result,facts,date,missing=functions[n](c,a) if n!=6 else ('Review APCERT membership using every supplied alias. National CERT membership is separate from NREN membership.',{},'',True)
                 except (core.Unavailable,OSError,ValueError,KeyError,TypeError) as e:result,facts,date,missing=(str(e),{},'',True)
-                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='manual' if n==6 else 'automatic',survey_answer=survey.describe(j['survey'],n)['answer'],survey_status=survey.describe(j['survey'],n)['status'],survey_question=survey.CODES.get(n,''),survey_response_count=len(j['survey'].get('responses',[])))
+                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='manual' if n==6 else 'automatic',survey_answer=survey.describe(j['survey'],n)['answer'],survey_status=survey.describe(j['survey'],n)['status'],survey_question=survey.CODES.get(n,''),survey_year=j['survey'].get('year'),survey_source=j['survey'].get('source',''),survey_response_count=len(j['survey'].get('responses',[])))
                 row['verdict']=survey.comparison(j['survey'],n,facts,missing)
                 candidate_file=j['folder']/f'candidates-{n}.json'
                 row['candidates']=json.loads(candidate_file.read_text()) if candidate_file.exists() else []
@@ -106,7 +106,7 @@ def create_app(result_root=None,runner=None):
         details=[];esc=html.escape
         for r in j['rows']:
             links=''.join('<li><a href="'+esc(u,quote=True)+'">'+esc(u)+'</a></li>' for u in r['source'].split(' | ') if urlparse(u).scheme=='https')
-            details.append(f'<section><h2>{r["check"]}. {esc(r["name"])}</h2><p>{esc(r["result"])}</p><p>Comparison: {esc(r["verdict"])}. Method: {esc(r["method"])}.</p><p>Measurement date: {esc(r["measurement_date"] or "Not supplied")}. Retrieved: {esc(r["checked_utc"])}.</p><p>2026 survey answer: {esc(r["survey_answer"] or r.get("survey_status", "Not supplied"))}</p><pre>{esc(json.dumps(r["facts"],indent=2))}</pre><ul>{links}</ul></section>')
+            details.append(f'<section><h2>{r["check"]}. {esc(r["name"])}</h2><p>{esc(r["result"])}</p><p>Comparison: {esc(r["verdict"])}. Method: {esc(r["method"])}.</p><p>Measurement date: {esc(r["measurement_date"] or "Not supplied")}. Retrieved: {esc(r["checked_utc"])}.</p><p>Survey answer ({r.get("survey_year") or "no eligible year"}): {esc(r["survey_answer"] or r.get("survey_status", "Not supplied"))}</p><pre>{esc(json.dumps(r["facts"],indent=2))}</pre><ul>{links}</ul></section>')
         body='<!doctype html><meta charset="utf-8"><title>NREN detailed report</title><style>body{font:16px Calibri,Arial;max-width:900px;margin:40px auto;color:#22453B;padding:20px}h1{background:#3A6B5C;color:white;padding:20px}section{border-top:1px solid #B7CDBE;padding:16px 0}a,pre{overflow-wrap:anywhere;white-space:pre-wrap}@media print{section{break-inside:avoid}}</style><h1>'+esc(j['args'].name)+' | Detailed registry report</h1><p>'+esc(core.VERSION)+' | Self-assessment; manual findings are entered by the user.</p>'+''.join(details)
         (j['folder']/'detailed-report.html').write_text(body,encoding='utf-8')
     @app.post('/api/runs')
@@ -117,7 +117,7 @@ def create_app(result_root=None,runner=None):
             active=[j for j in jobs.values() if j['state'] in ['queued','running']]
             if len(active)>=8 or any(j['owner']==session['owner'] for j in active):return jsonify(error='A run is already active or the service is busy. Please wait.'),429
             jid=secrets.token_urlsafe(24);folder=root/jid;folder.mkdir()
-            j=dict(id=jid,owner=session['owner'],args=a,survey=survey.lookup(a,g.identity),principal=g.identity['uid'] if g.identity else None,folder=folder,rows=[],created=time.time(),state='queued',progress='Waiting to start')
+            j=dict(id=jid,owner=session['owner'],args=a,survey=survey.lookup(a,g.identity,(request.get_json() or {}).get('_survey')),principal=g.identity['uid'] if g.identity else None,folder=folder,rows=[],created=time.time(),state='queued',progress='Waiting to start')
             j['survey_slug']=survey.match_nren(a.name)['slug'] if j['survey']['status']=='available' else None
             jobs[jid]=j
             pool.submit(runner or execute,j)
@@ -125,7 +125,7 @@ def create_app(result_root=None,runner=None):
     @app.get('/api/runs/<jid>')
     def status(jid):
         j=owned(jid)
-        with lock:return jsonify(id=jid,state=j['state'],progress=j['progress'],rows=j['rows'],aliases=[j['args'].name,j['args'].csirt,*j['args'].aliases])
+        with lock:return jsonify(id=jid,state=j['state'],progress=j['progress'],rows=j['rows'],survey_year=j['survey'].get('year'),survey_status=j['survey']['status'],survey_source=j['survey'].get('source',''),aliases=[j['args'].name,j['args'].csirt,*j['args'].aliases])
     @app.post('/api/runs/<jid>/review/<int:number>')
     def review(jid,number):
         j=owned(jid)

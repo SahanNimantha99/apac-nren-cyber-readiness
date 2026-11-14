@@ -1,2 +1,2 @@
-/** Runs before first paint (inlined in <head>) so the page never flashes the wrong theme. */
-export const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("theme")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}})()`;
+/** Before-paint and history restoration use the same saved preference. */
+export const THEME_SCRIPT = `(function(){function sync(){var p="system";try{p=localStorage.getItem("theme")||"system"}catch(e){}if(!["light","dark","system"].includes(p))p="system";document.documentElement.dataset.theme=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}sync();window.addEventListener("pageshow",sync);window.addEventListener("storage",sync)})()`;

@@ -28,24 +28,23 @@ const signupSchema = z
     nrenId: z.string().optional(),
     newNrenName: z.string().trim().max(120).optional(),
     newNrenCountry: z.string().trim().max(80).optional(),
-    role: z.enum(["EDITOR", "APPROVER"]),
+    role: z.enum(["EDITOR", "APPROVER", "VIEWER"]),
+    organization: z.string().trim().max(200).optional(),
     note: z.string().trim().max(1000).optional(),
     password: passwordSchema,
     confirm: z.string(),
-    consent: z.literal("on", { message: "Please confirm you are authorised by your NREN." }),
+    consent: z.literal("on", { message: "Please confirm you are authorised to request this access." }),
   })
   .refine((d) => d.password === d.confirm, { message: "Passwords do not match.", path: ["confirm"] })
-  .refine((d) => (d.nrenId && d.nrenId !== "NEW") || (d.newNrenName && d.newNrenCountry), {
+  .refine((d) => d.role === "VIEWER" || (d.nrenId && d.nrenId !== "NEW") || (d.newNrenName && d.newNrenCountry), {
     message: "Choose your NREN, or enter its name and country.",
-  });
+  })
+  .refine(d => d.role !== "VIEWER" || ((d.organization?.length ?? 0) >= 2 && !!d.note?.trim()), { message: "Enter your organisation and reason for requesting Project Viewer access." });
 
 async function registerFailure(user: { id: string; email: string; failedLogins: number }) {
-  const failed = user.failedLogins + 1;
-  const lock = failed >= MAX_FAILED;
-  await db.user.update({
-    where: { id: user.id },
-    data: lock ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000) } : { failedLogins: failed },
-  });
+  const updated = await db.user.update({where:{id:user.id},data:{failedLogins:{increment:1}}});
+  const lock = updated.failedLogins >= MAX_FAILED;
+  if(lock) await db.user.update({where:{id:user.id},data:{lockedUntil:new Date(Date.now()+LOCK_MINUTES*60_000)}});
   if (lock) await audit(user.id, "user.locked", user.email);
   return lock;
 }
@@ -60,9 +59,10 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (await db.user.findUnique({ where: { email: d.email } })) {
     return { error: "An account with this email already exists. Try signing in or resetting your password." };
   }
+  const viewer = d.role === "VIEWER";
   const isNew = !d.nrenId || d.nrenId === "NEW";
-  const nren = isNew ? null : await db.nren.findUnique({ where: { id: d.nrenId } });
-  if (!isNew && !nren) return { error: "Choose your NREN from the list." };
+  const nren = viewer || isNew ? null : await db.nren.findUnique({ where: { id: d.nrenId } });
+  if (!viewer && !isNew && !nren) return { error: "Choose your NREN from the list." };
 
   const user = await db.user.create({
     data: {
@@ -73,19 +73,19 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
       role: d.role,
       status: "PENDING", // cannot sign in until an admin approves
       nrenId: nren?.id ?? null,
-      requestedNren: isNew ? `${d.newNrenName} (${d.newNrenCountry})` : null,
+      requestedNren: viewer ? d.organization! : isNew ? `${d.newNrenName} (${d.newNrenCountry})` : null,
       signupNote: d.note || null,
       passwordHash: await bcrypt.hash(d.password, BCRYPT_COST),
     },
   });
-  await audit(user.id, "user.signup", user.email, { role: d.role, nren: nren?.name ?? d.newNrenName });
+  await audit(user.id, "user.signup", user.email, { role: d.role, nren: viewer ? d.organization : nren?.name ?? d.newNrenName });
 
   const admins = await db.user.findMany({ where: { role: "ADMIN", status: "ACTIVE" }, select: { email: true } });
   await sendMailToAll(
     admins.map((a) => a.email),
-    emails.newSignupForAdmin({ name: d.name, email: d.email, jobTitle: d.jobTitle, nren: nren?.name ?? `${d.newNrenName} (${d.newNrenCountry}, new)`, role: d.role }),
+    emails.newSignupForAdmin({ name: d.name, email: d.email, jobTitle: d.jobTitle, nren: viewer ? d.organization! : nren?.name ?? `${d.newNrenName} (${d.newNrenCountry}, new)`, role: d.role }),
   );
-  await sendMail(d.email, emails.signupReceived(d.name));
+  await sendMail(d.email, emails.signupReceived(d.name, d.role));
   redirect("/portal/signup/done");
 }
 
@@ -104,6 +104,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (user.lockedUntil && user.lockedUntil > new Date()) {
     return { error: `Account locked after repeated failed attempts. Try again after ${user.lockedUntil.toLocaleTimeString()} or reset your password.` };
   }
+  if(user.lockedUntil && user.lockedUntil <= new Date()) await db.user.updateMany({where:{id:user.id,lockedUntil:user.lockedUntil},data:{failedLogins:0,lockedUntil:null}});
   if (!(await bcrypt.compare(pw, user.passwordHash))) {
     await registerFailure(user);
     return generic;
@@ -125,7 +126,10 @@ export async function mfaSetupData() {
   let secret = user.totpSecret ? decrypt(user.totpSecret) : null;
   if (!secret) {
     secret = authenticator.generateSecret();
-    await db.user.update({ where: { id: user.id }, data: { totpSecret: encrypt(secret) } });
+    await db.user.updateMany({where:{id:user.id,totpSecret:null,sessionVersion:s.sv},data:{totpSecret:encrypt(secret)}});
+    const stored=await db.user.findUniqueOrThrow({where:{id:user.id}});
+    if(!stored.totpSecret || stored.sessionVersion!==s.sv)return null;
+    secret=decrypt(stored.totpSecret);
   }
   return { enrolled: false as const, secret, uri: authenticator.keyuri(user.email, "APAC NREN Cyber Readiness", secret) };
 }
@@ -164,11 +168,12 @@ export async function logout() {
 export async function requestReset(_: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const user = await db.user.findUnique({ where: { email } });
-  if (user && user.status === "ACTIVE") {
-    const { token, hash } = newToken();
-    await db.user.update({ where: { id: user.id }, data: { resetTokenHash: hash, resetExpires: new Date(Date.now() + RESET_HOURS * 3600_000) } });
-    await sendMail(email, emails.passwordReset(token, RESET_HOURS));
-    await audit(user.id, "user.reset_requested", email);
+  const now=Date.now(), remaining=user?.resetExpires ? user.resetExpires.getTime()-now : 0;
+  const recent=remaining>RESET_HOURS*3600_000-60_000 && remaining<=RESET_HOURS*3600_000;
+  if(user && user.status==="ACTIVE" && !recent){
+    const {token,hash}=newToken();
+    const claimed=await db.user.updateMany({where:{id:user.id,resetTokenHash:user.resetTokenHash,resetExpires:user.resetExpires},data:{resetTokenHash:hash,resetExpires:new Date(now+RESET_HOURS*3600_000)}});
+    if(claimed.count===1){await sendMail(email,emails.passwordReset(token,RESET_HOURS));await audit(user.id,"user.reset_requested",user.email);}
   }
   // Same answer whether or not the account exists (no user enumeration).
   return { ok: "If an active account exists for that email, a reset link has been sent." };
@@ -181,8 +186,8 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
   if (form.get("password") !== form.get("confirm")) return { error: "Passwords do not match." };
   const user = token ? await db.user.findUnique({ where: { resetTokenHash: hashToken(token) } }) : null;
   if (!user || !user.resetExpires || user.resetExpires < new Date()) return { error: "This link is invalid or has expired. Request a new one." };
-  await db.user.update({
-    where: { id: user.id },
+  const reset = await db.user.updateMany({
+    where: { id: user.id, resetTokenHash: hashToken(token), resetExpires: { gt: new Date() } },
     data: {
       passwordHash: await bcrypt.hash(pw.data, BCRYPT_COST),
       resetTokenHash: null,
@@ -192,6 +197,7 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
       sessionVersion: { increment: 1 }, // sign out every existing session
     },
   });
+  if (reset.count !== 1) return { error: "This link is invalid or has expired. Request a new one." };
   await audit(user.id, "user.password_reset", user.email);
   redirect("/portal/login?reset=1");
 }

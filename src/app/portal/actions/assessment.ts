@@ -13,6 +13,7 @@ import type { FormState } from "./auth";
 export async function saveAssessment(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireNrenUser();
   const intent = String(form.get("intent") ?? "draft"); // draft | ready | submit
+  if (!["draft", "ready", "submit"].includes(intent)) return { error: "Invalid assessment action." };
   const round = await openRound();
   if (!round) return { error: "No assessment round is open." };
 
@@ -56,46 +57,36 @@ export async function saveAssessment(_: FormState, form: FormData): Promise<Form
     if (missingEvidence.length) return { error: `Add evidence for each improvement before submitting: ${missingEvidence.join(", ")}.` };
   }
 
-  const sub =
-    existing ??
-    (await db.submission.create({ data: { nrenId: user.nren.id, roundId: round.id, status: "DRAFT" } }));
-
   const changes: Record<string, [number | null, number]> = {};
+  const prepared: Array<(typeof rows)[number] & { stored: { stored: string; original: string } | null; had: NonNullable<typeof existing>["answers"][number] | undefined }> = [];
   for (const r of rows) {
-    const had = existing?.answers.find((a) => a.questionCode === r.code);
-    let stored: { stored: string; original: string } | null = null;
-    if (r.file) {
-      try {
-        stored = await saveEvidence(user.nren.id, r.file);
-      } catch (e) {
-        return { error: `${r.code}: ${(e as Error).message}` };
-      }
-    }
-    if (had?.level !== r.level) changes[r.code] = [had?.level ?? null, r.level];
-    await db.answer.upsert({
-      where: { submissionId_questionCode: { submissionId: sub.id, questionCode: r.code } },
-      create: {
-        submissionId: sub.id,
-        questionCode: r.code,
-        level: r.level,
-        evidenceNote: r.note,
-        evidenceLink: r.link,
-        evidenceFile: stored?.stored,
-        evidenceName: stored?.original,
-      },
-      update: {
-        level: r.level,
-        evidenceNote: r.note,
-        evidenceLink: r.link,
-        ...(stored ? { evidenceFile: stored.stored, evidenceName: stored.original } : {}),
-        // A changed answer must be re-verified by the admin.
-        ...(had && had.level !== r.level ? { verified: false } : {}),
-      },
-    });
+    const had = existing?.answers.find(a => a.questionCode === r.code);
+    let stored: {stored:string;original:string} | null = null;
+    if (r.file) { try { stored = await saveEvidence(user.nren.id,r.file); } catch(e) { return {error:`${r.code}: ${(e as Error).message}`}; } }
+    if (had?.level !== r.level) changes[r.code] = [had?.level ?? null,r.level];
+    prepared.push({...r,stored,had});
   }
+  let sub;
+  try {
+    sub = await db.$transaction(async tx => {
+      const data = {status:intent === "submit" ? "SUBMITTED" : "DRAFT", ...(intent === "submit" ? {submittedAt:new Date(),submittedBy:user.id} : {})};
+      let saved;
+      if (existing) {
+        const claimed = await tx.submission.updateMany({where:{id:existing.id,updatedAt:existing.updatedAt,status:{in:["DRAFT","RETURNED","NOT_STARTED"]}},data});
+        if(claimed.count !== 1) throw new Error("Assessment changed in another session");
+        saved=existing;
+      } else saved=await tx.submission.create({data:{nrenId:user.nren.id,roundId:round.id,...data}});
+      for(const r of prepared) await tx.answer.upsert({
+        where:{submissionId_questionCode:{submissionId:saved.id,questionCode:r.code}},
+        create:{submissionId:saved.id,questionCode:r.code,level:r.level,evidenceNote:r.note,evidenceLink:r.link,evidenceFile:r.stored?.stored,evidenceName:r.stored?.original},
+        update:{level:r.level,evidenceNote:r.note,evidenceLink:r.link,...(r.stored?{evidenceFile:r.stored.stored,evidenceName:r.stored.original}:{}),...(r.had && r.had.level!==r.level?{verified:false}:{})},
+      });
+      await tx.answer.deleteMany({where:{submissionId:saved.id,questionCode:{notIn:rows.map(r=>r.code)}}});
+      return saved;
+    });
+  } catch { return {error:"The assessment could not be saved, or changed in another session. Reload and try again."}; }
 
   if (intent === "submit") {
-    await db.submission.update({ where: { id: sub.id }, data: { status: "SUBMITTED", submittedAt: new Date(), submittedBy: user.id } });
     await audit(user.id, "assessment.submitted", `${user.nren.name} ${round.year}`, changes);
     const admins = await db.user.findMany({ where: { role: "ADMIN", status: "ACTIVE" }, select: { email: true } });
     await sendMailToAll(admins.map((a) => a.email), emails.submittedForAdmin(user.nren.name, round.year, sub.id));
@@ -105,7 +96,6 @@ export async function saveAssessment(_: FormState, form: FormData): Promise<Form
     return { ok: "Submitted. The project team will review your update and email you." };
   }
 
-  await db.submission.update({ where: { id: sub.id }, data: { status: "DRAFT" } });
   await audit(user.id, "assessment.saved", `${user.nren.name} ${round.year}`, changes);
 
   if (intent === "ready") {

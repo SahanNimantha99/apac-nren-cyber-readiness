@@ -44,6 +44,16 @@ export async function approveSignup(form: FormData) {
   const me = await admin();
   const user = await db.user.findUniqueOrThrow({ where: { id: str(form, "userId") } });
   if (user.status !== "PENDING") return;
+  const requestedRole = str(form, "role");
+  if (!["EDITOR", "APPROVER", "VIEWER"].includes(requestedRole)) throw new Error("Choose a valid requested role.");
+  if (requestedRole === "VIEWER") {
+    const approved = await db.user.updateMany({ where: { id: user.id, status: "PENDING" }, data: { status: "ACTIVE", role: "VIEWER", nrenId: null } });
+    if (approved.count !== 1) return;
+    await audit(me.id, "user.approved", user.email, { role: "VIEWER", organization: user.requestedNren });
+    await sendMail(user.email, emails.accountApproved(user.name, "the project (read-only Project Viewer access)"));
+    revalidatePath("/portal/admin/users");
+    return;
+  }
   let nrenId = str(form, "nrenId");
   if (nrenId === "NEW") {
     const name = str(form, "newName");
@@ -206,7 +216,10 @@ export async function roundAction(form: FormData) {
     await sendMailToAll(await nrenContactEmails(), emails.roundOpened(round.year, round.deadline));
   }
   if (op === "close") await db.round.update({ where: { id: round.id }, data: { status: "CLOSED" } });
-  if (op === "reopen") await db.round.update({ where: { id: round.id }, data: { status: "OPEN" } });
+  if (op === "reopen") await db.$transaction([
+    db.round.updateMany({where:{status:"OPEN",id:{not:round.id}},data:{status:"CLOSED"}}),
+    db.round.update({where:{id:round.id},data:{status:"OPEN"}}),
+  ]);
   if (op === "deadline") {
     const d = str(form, "deadline");
     await db.round.update({ where: { id: round.id }, data: { deadline: d ? new Date(d) : null } });
@@ -246,6 +259,7 @@ export async function setScorePublished(form: FormData) {
 async function scoreSubmission(submissionId: string, client: Prisma.TransactionClient = db) {
   const sub = await client.submission.findUniqueOrThrow({ where: { id: submissionId }, include: { answers: true, round: true } });
   await assertWorkbookBank(client, sub.round.year);
+  if (DOMAINS.flatMap(d=>d.questions).some(q=>!sub.answers.some(a=>a.questionCode===q.code && Number.isInteger(a.level) && a.level>=1 && a.level<=5))) throw new Error("All 19 workbook questions need valid answers before approval.");
   const { weights, aggregation } = await getScoringSettings();
   const s = computeAll(sub.answers, weights, aggregation);
   if (s.overall === null) throw new Error("Every domain needs an answer before a score can be approved.");

@@ -196,3 +196,7 @@ How the import works (`scripts/import-survey.ts`):
 3. **Approver**: submits to the project team. Admins are emailed.
 4. **Admin → Review queue**: compares the update with last year, then approves it, which recalculates the score. Or returns it with comments, and the NREN is emailed.
 5. **Publish the year**: scores go public and NREN users are emailed.
+
+## November maintenance update
+
+See [change log](docs/AUDIT_CHANGELOG.md), [test results and limits](docs/AUDIT_TEST_REPORT.md), and [existing-server update instructions](docs/AUDIT_DEPLOYMENT.md). Project Viewer access requests are now supported. Preserve existing environment files, private data and Docker volumes.

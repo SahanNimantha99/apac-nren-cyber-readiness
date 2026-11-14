@@ -29,7 +29,7 @@ export default async function Users() {
                   <dt className="text-muted">Email</dt><dd>{u.email}</dd>
                   <dt className="text-muted">Job title</dt><dd>{u.jobTitle}</dd>
                   {u.phone && (<><dt className="text-muted">Phone</dt><dd>{u.phone}</dd></>)}
-                  <dt className="text-muted">NREN</dt><dd>{u.nren ? `${u.nren.name} (${u.nren.country})` : <strong className="text-accent">New: {u.requestedNren}</strong>}</dd>
+                  <dt className="text-muted">{u.role === "VIEWER" ? "Organisation" : "NREN"}</dt><dd>{u.role === "VIEWER" ? u.requestedNren : u.nren ? `${u.nren.name} (${u.nren.country})` : <strong className="text-accent">New: {u.requestedNren}</strong>}</dd>
                   <dt className="text-muted">Requested</dt><dd className="capitalize">{u.role.toLowerCase()}</dd>
                   <dt className="text-muted">Signed up</dt><dd>{u.createdAt.toLocaleString("en-GB")}</dd>
                   {u.signupNote && (<><dt className="text-muted">Note</dt><dd>{u.signupNote}</dd></>)}
@@ -39,12 +39,13 @@ export default async function Users() {
                     <input type="hidden" name="userId" value={u.id} />
                     <div className="sm:col-span-2">
                       <label className="label" htmlFor={`nren-${u.id}`}>Link to NREN</label>
-                      <select id={`nren-${u.id}`} name="nrenId" defaultValue={u.nrenId ?? "NEW"} className="input">
+                      <select id={`nren-${u.id}`} name="nrenId" defaultValue={u.role === "VIEWER" ? "" : u.nrenId ?? "NEW"} className="input">
+                        <option value="">Not needed for Project Viewer</option>
                         {nrens.map((n) => <option key={n.id} value={n.id}>{n.name} ({n.country})</option>)}
                         <option value="NEW">+ Create new NREN</option>
                       </select>
                     </div>
-                    {!u.nren && (
+                    {!u.nren && u.role !== "VIEWER" && (
                       <>
                         <input name="newName" placeholder="New NREN short name" className="input" defaultValue={u.requestedNren?.replace(/\s*\(.*\)$/, "")} />
                         <input name="newCountry" placeholder="Country" className="input" defaultValue={u.requestedNren?.match(/\((.*)\)$/)?.[1]} />
@@ -54,6 +55,7 @@ export default async function Users() {
                     <select name="role" defaultValue={u.role} className="input" aria-label="Role">
                       <option value="EDITOR">Editor</option>
                       <option value="APPROVER">Approver</option>
+                      <option value="VIEWER">Project Viewer (read only)</option>
                     </select>
                     <button className="btn-primary">Approve</button>
                   </form>

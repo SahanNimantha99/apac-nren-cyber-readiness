@@ -59,7 +59,7 @@ export async function setMemberStatus(form: FormData) {
   const id = String(form.get("id"));
   const status = form.get("status") === "ACTIVE" ? "ACTIVE" : "DISABLED";
   const target = await db.user.findUnique({ where: { id } });
-  if (!target || target.nrenId !== me.nren.id || target.id === me.id || target.role === "ADMIN") return;
+  if (!target || target.nrenId !== me.nren.id || target.id === me.id || !["EDITOR", "APPROVER"].includes(target.role)) return;
   await db.user.update({ where: { id }, data: { status } });
   if (status === "DISABLED") await revokeSessions(id);
   await audit(me.id, status === "ACTIVE" ? "team.enabled" : "team.disabled", target.email);

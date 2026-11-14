@@ -170,16 +170,20 @@ def short_result(value):
     return value[:330]+('... See CSV.' if len(value)>330 else '')
 
 def report(folder,a,rows):
-    fields=['check','name','result','verdict','measurement_date','checked_utc','source','method','survey_answer']
+    fields=['check','name','result','verdict','measurement_date','checked_utc','source','method','survey_year','survey_source','survey_status','survey_answer']
     with (folder/'results.csv').open('w',newline='',encoding='utf-8-sig') as f:
         w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
         for r in rows:w.writerow({k:safe_csv(r.get(k,'')) for k in fields})
     (folder/'results.json').write_text(json.dumps(rows,indent=2),encoding='utf-8')
     esc=html.escape
+    year = next((r.get('survey_year') for r in rows if r.get('survey_year')), None)
+    source = next((r.get('survey_source') for r in rows if r.get('survey_year')), '')
+    comparison_source = f'Survey comparison: {year} (latest available {source}).' if year else 'No eligible survey comparison in this run.'
     cards=''.join(f'<tr><td>{r["check"]}. {esc(r["name"])}</td><td>{esc(short_result(r["result"]))}</td><td>{esc(r["verdict"])}</td></tr>' for r in rows)
     body=f'''<!doctype html><meta charset="utf-8"><title>NREN registry report</title><style>
 @page {{size:A4; margin:12mm}} body{{font:10pt Calibri,Arial,sans-serif;color:#22453B;max-width:185mm;margin:20px auto}} h1{{background:#3A6B5C;color:white;padding:16px;font-size:20pt}}table{{border-collapse:collapse;width:100%;font-size:9pt}}td,th{{padding:8px;border:1px solid #B7CDBE;vertical-align:top}}th{{background:#E3ECE6;text-align:left}}tr{{break-inside:avoid}}td:first-child{{width:23%}}td:last-child{{width:19%}}footer{{font-size:8pt;margin-top:12px}}@media print{{body{{margin:0}}}}</style>
 <h1>NREN Registry Checker</h1><p>{esc(a.name[:80])} | {esc(a.asn)} | {esc(a.domain[:80])} | {dt.datetime.now(dt.timezone.utc).date()} UTC | {VERSION}</p>
+<p>{esc(comparison_source)} Live checks use current public records.</p>
 <p>Public-record self-assessment. Unavailable or old evidence does not mean a security control is absent.</p>
 <table><tr><th>Check</th><th>Finding</th><th>Survey comparison</th></tr>{cards}</table>
 <footer>Sources: RIPE RIS/RPKI, APNIC Labs (re-use with attribution), DNSViz, FIRST, APCERT, Trusted Introducer and eduGAIN. Measurement dates, source links and evidence are in the accompanying CSV/JSON. Membership names require identity review. No official benchmark score is assigned.</footer>'''
