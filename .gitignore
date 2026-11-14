@@ -60,3 +60,4 @@ backups/
 deploy-images*.tar
 *.dump
 .deploy.lock
+*.tar
