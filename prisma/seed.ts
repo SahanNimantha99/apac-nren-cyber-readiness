@@ -53,7 +53,7 @@ async function main() {
       year: 2026,
       status: "CLOSED",
       isBaseline: true,
-      notes: "2026 baseline: survey (July–October 2026) with technical verification and interviews. Preliminary until the Phase 4 analysis is final.",
+      notes: "2026 baseline: survey (July–October 2026) with technical verification and interviews.",
     },
   });
   await db.round.upsert({ where: { year: 2027 }, update: {}, create: { year: 2027, status: "DRAFT" } });
@@ -171,7 +171,7 @@ async function main() {
     {
       key: "about",
       title: "About the project",
-      body: "The Cybersecurity Readiness Benchmark and Operational Resilience Framework for NRENs in lower-resourced APAC economies is an ISIF Asia Fellowship project supported by the APNIC Foundation.\n\nMany smaller National Research and Education Networks in the Asia-Pacific do not know how strong their cybersecurity really is, and have no clear plan to improve. There has been no standard way to measure or compare readiness across the region.\n\nThis project builds that measure: a benchmark of 7 operational security domains, a 1–5 maturity model, a Readiness Index for each NREN, and a free self-assessment toolkit with a phased improvement roadmap. It combines a survey, public technical checks, document review and interviews, and was validated with NREN leaders at APAN62 in Auckland. The framework is tested in depth on LEARN, Sri Lanka's NREN.\n\nAll outputs are published under a Creative Commons licence for the whole APAC community.",
+      body: "The Cybersecurity Readiness Benchmark and Operational Resilience Framework for NRENs in lower-resourced APAC economies is a project supported by the APNIC Foundation.\n\nMany smaller National Research and Education Networks in the Asia-Pacific do not know how strong their cybersecurity really is, and have no clear plan to improve. There has been no standard way to measure or compare readiness across the region.\n\nThis project builds that measure: a benchmark of 7 operational security domains, a 1–5 maturity model, a Readiness Index for each NREN, and a free self-assessment toolkit with a phased improvement roadmap. It combines a survey, public technical checks, document review and interviews, and was validated with NREN leaders at APAN62 in Auckland. The framework is tested in depth on LEARN, Sri Lanka's NREN.\n\nAll outputs are published under a Creative Commons licence for the whole APAC community.",
     },
     {
       key: "contact",

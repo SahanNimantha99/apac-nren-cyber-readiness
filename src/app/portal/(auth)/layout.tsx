@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/60">An ISIF Asia Fellowship project supported by the APNIC Foundation.</p>
+        <p className="relative text-sm text-white/60">Supported by the APNIC Foundation.</p>
       </aside>
       <div className="flex flex-col bg-sunken">
         <div className="flex items-center justify-between p-4 sm:p-6">

@@ -21,7 +21,7 @@ export function SignupAccessFields({ nrens }: { nrens: Nren[] }) {
     {viewer ? <div className="sm:col-span-2">
       <label htmlFor="organization" className="label">Organisation</label>
       <input id="organization" name="organization" required minLength={2} maxLength={200} autoComplete="organization" className="input" />
-      <p className="mt-1 text-xs text-muted">Project Viewer access is for approved project stakeholders and is not tied to one NREN.</p>
+      <p className="mt-1 text-xs text-muted">Project Viewer access is exclusively for authorized APNIC Foundation personnel, with read-only access to named NREN results.</p>
     </div> : <>
       <div className="sm:col-span-2">
         <label htmlFor="nrenId" className="label">NREN</label>

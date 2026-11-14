@@ -17,7 +17,11 @@
 //    Other duplicate responses use the lower level. Every divergence is recorded.
 //  - Built-in free-text coding uses question-specific hashes; source text stays private.
 import { codedSurveyAnswer, selectSurveyLevel } from "../src/lib/survey-import-policy";
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from "fs";
+import { dirname } from "path";
+import { createHash } from "node:crypto";
+import finalCoding from "./survey-coding-final-2026.json";
+import { normalizeSurveyAnswer } from "../src/lib/survey-import-policy";
 import ExcelJS from "exceljs";
 import { assertWorkbookBank } from "../src/lib/workbook-bank";
 import { PrismaClient, type Prisma } from "@prisma/client";
@@ -70,17 +74,25 @@ async function main() {
 
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(file);
-  const ws = wb.worksheets[0];
-  const header = Array.from(ws.getRow(1).values as ExcelJS.CellValue[], cellText);
+  const finalList = !!wb.getWorksheet("3 Survey responses");
+  const ws = wb.getWorksheet("3 Survey responses") ?? wb.worksheets[0];
+  const headerRow = finalList ? 3 : 1;
+  const header = Array.from(ws.getRow(headerRow).values as ExcelJS.CellValue[], cellText);
+  const interpretations: object[] = [];
+  const reportRows: object[] = [];
 
   const col = (re: RegExp) => header.findIndex((h) => re.test(h.trim()));
-  const nrenCol = col(/^0\.1\b/);
-  const staffCol = col(/^0\.4\b/);
-  const instCol = col(/^0\.5\b/);
+  const nrenCol = col(finalList ? /^Mapped NREN$/ : /^0\.1\b/);
+  const staffCol = col(finalList ? /^Staff/ : /^0\.4\b/);
+  const instCol = col(finalList ? /^Institutions served$/ : /^0\.5\b/);
   const qCols = new Map<string, number>();
   for (const code of QUESTION_CODES) {
     const i = col(new RegExp(`^${code.replace(".", "\\.")}\\.\\s`));
     if (i < 0) throw new Error(`Question ${code} not found in the header`);
+    if (finalList) {
+      const q = DOMAINS.flatMap(d => d.questions).find(q => q.code === code)!;
+      if (norm(header[i].replace(/^[1-7]\.\d\.\s*/, "")) !== norm(q.text)) throw new Error(`Question wording changed: ${code}`);
+    }
     qCols.set(code, i);
   }
   if (nrenCol < 0) throw new Error("Column 0.1 (NREN name) not found");
@@ -111,7 +123,7 @@ async function main() {
   const unmatchedRows: string[] = [];
 
   ws.eachRow((row, idx) => {
-    if (idx === 1) return;
+    if (idx <= headerRow) return;
     const v = row.values as ExcelJS.CellValue[];
     const answered = [...qCols.values()].filter((c) => cellText(v[c]).trim()).length;
     if (answered < 5) return; // notes rows or empty responses
@@ -125,9 +137,15 @@ async function main() {
       const q = questions.find((x) => x.code === code)!;
       const opt = q.options.find((o) => norm(o.label) === norm(ans));
       // Coding keys: "<code>|<answer>" (one question) takes precedence over "<answer>" (any question).
-      const coded = codedSurveyAnswer(code, ans);
+      const key = createHash("sha256").update(`${nren.slug}|${code}|${normalizeSurveyAnswer(ans)}`).digest("hex");
+      const decision = finalList ? (finalCoding as Record<string, {level:number; reason:string; uncertainty:string}>)[key] : undefined;
+      const coded = decision ?? codedSurveyAnswer(code, ans);
       const level = opt?.level ?? codingNorm.get(norm(`${code}|${ans}`)) ?? codingNorm.get(norm(ans)) ?? coded?.level;
-      if (!opt && level) reasons.set(code, coded && level === coded.level ? coded.reason : "Private coding-file assignment.");
+      if (!opt && level !== undefined) {
+        const reason = coded && level === coded.level ? coded.reason : "Private coding-file assignment.";
+        reasons.set(code, reason + (decision ? ` Uncertainty: ${decision.uncertainty}` : ""));
+        interpretations.push({nren:nren.name, row:idx, question:code, originalResponse:ans, assignedLevel:level || null, reason, uncertainty:decision?.uncertainty ?? "Original Release 3 coding retained."});
+      }
       if (level && Number.isInteger(level) && level >= 1 && level <= 5) levels.set(code, level);
       else if (level !== 0) unmapped.push(`${nren.name} ${code}: "${ans.slice(0, 400)}"`); // 0 = coded as blank on purpose
     }
@@ -177,12 +195,24 @@ async function main() {
     const doms = DOMAINS.map((d) => `${d.key} ${(result.domains[d.key]?.toFixed(1) ?? "n/a")}`).join("  ");
     console.log(`${nren.name.padEnd(9)} ${String(resps.length)} resp  index ${(result.overall?.toFixed(1) ?? "n/a").padStart(5)}  ${doms}${divergent.length ? `\n          divergent: ${divergent.join(", ")}` : ""}`);
     if (result.overall === null) { incomplete.push(nren.name); continue; }
+    const previous = existingRound ? await db.submission.findUnique({where:{nrenId_roundId:{nrenId,roundId:existingRound.id}},include:{answers:true}}) : null;
+    const previousScore = existingRound ? await db.scoreRecord.findUnique({where:{nrenId_roundId:{nrenId,roundId:existingRound.id}}}) : null;
+    // The final data list extends the baseline. Never replace existing results, reviews or consent.
+    if (finalList && (previous || previousScore)) {
+      if (!previous || previous.status !== "APPROVED" || !previousScore) {
+        throw new Error(`${nren.name}: an existing incomplete or pending record needs investigation; no records imported. This importer never overwrites portal records.`);
+      }
+      reportRows.push({nren:nren.name, action:"preserved", overall:previousScore.overall, domains:JSON.parse(previousScore.domainScores), workbookOverall:result.overall, answers:previous.answers.length});
+      console.log("          Existing approved result preserved.");
+      continue;
+    }
+    reportRows.push({nren:nren.name, action:"new baseline", overall:result.overall, domains:result.domains, answers:answers.length});
     if (dryRun) continue;
     const overall = result.overall;
     writes.push(async (tx) => {
       const old = await tx.submission.findUnique({where:{nrenId_roundId:{nrenId,roundId:existingRound?.id ?? ""}},include:{answers:true}});
       const oldScore = existingRound ? await tx.scoreRecord.findUnique({where:{nrenId_roundId:{nrenId,roundId:existingRound.id}}}) : null;
-      if (oldScore?.published || (old && (old.submittedBy || old.reviewedBy || old.status !== "APPROVED" || old.answers.some(a => !a.evidenceNote?.startsWith("2026 survey") || a.evidenceFile || a.evidenceLink))) || (oldScore && oldScore.source !== "BASELINE_2026")) {
+      if ((finalList && (old || oldScore)) || oldScore?.published || (old && (old.submittedBy || old.reviewedBy || old.status !== "APPROVED" || old.answers.some(a => !a.evidenceNote?.startsWith("2026 survey") || a.evidenceFile || a.evidenceLink))) || (oldScore && oldScore.source !== "BASELINE_2026")) {
         throw new Error(`Import refused for ${nren.name}: existing published or portal-reviewed data must not be overwritten.`);
       }
       const round = await tx.round.upsert({ where: { year: YEAR }, update: {}, create: { year: YEAR, status: "CLOSED", isBaseline: true } });
@@ -225,7 +255,11 @@ async function main() {
     }, { isolationLevel: "Serializable", timeout: 120000 });
   }
   if (dryRun && (!byNren.size || unmatchedRows.length || unmapped.length || incomplete.length)) process.exitCode = 1;
-  console.log(dryRun ? "\nDry run: nothing written." : `\nImported. Scores are ${existingRound?.status === "PUBLISHED" ? "public" : "not public yet: publish the 2026 round in Admin → Rounds"}.`);
+  const reportPath = "data/private/survey-import-report-2026.json";
+  mkdirSync(dirname(reportPath), {recursive:true});
+  writeFileSync(reportPath, JSON.stringify({dryRun, format:finalList ? "Final data list" : "Original Forms export", respondents:byNren.size, responses:[...byNren.values()].reduce((s,l)=>s+l.length,0), records:reportRows, interpretations, incomplete, unmapped, unmatchedRows}, null, 2), {mode:0o600});
+  console.log(`Private report: ${reportPath}`);
+  console.log(dryRun ? "\nDry run: database unchanged." : `\nImported. Scores are ${existingRound?.status === "PUBLISHED" ? "public" : "not public yet: publish the 2026 round in Admin → Rounds"}.`);
 }
 
 main()

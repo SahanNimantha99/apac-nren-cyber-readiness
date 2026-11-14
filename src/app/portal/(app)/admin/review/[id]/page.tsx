@@ -6,7 +6,8 @@ import { DOMAINS, PUBLIC_CHECKS } from "@/lib/framework-data";
 import { StatusPill } from "@/components/ui";
 import { previousApproved, questionsFor } from "@/lib/portal";
 import { computeAll, getScoringSettings } from "@/lib/scoring";
-import { reviewSubmission } from "../../../../actions/admin";
+import { ReviewForm } from "@/components/ReviewForm";
+import { reviewSubmissionForm } from "../../../../actions/admin";
 import { HelpTip } from "@/components/help";
 
 export const metadata = { title: "Review submission" };
@@ -60,7 +61,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
       </div>
 
       <HelpTip topic="admin-review" />
-      <form action={reviewSubmission} className="space-y-6">
+      <ReviewForm action={reviewSubmissionForm}>
         <input type="hidden" name="submissionId" value={sub.id} />
         <div className="card overflow-x-auto">
           <h2 className="h2">Answers side by side</h2>
@@ -123,7 +124,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
         ) : (
           sub.reviewNote && <p className="card text-sm"><strong>Review note:</strong> {sub.reviewNote}</p>
         )}
-      </form>
+      </ReviewForm>
     </div>
   );
 }

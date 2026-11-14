@@ -1,3 +1,4 @@
+import { currentPublicCopy } from "@/lib/public-copy";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Award, BookOpen, CheckCircle2, ClipboardList, Gauge, Radar } from "lucide-react";
@@ -50,7 +51,7 @@ export default async function Home() {
         <div className="photo-overlay absolute inset-0 -z-10" aria-hidden />
         <div className="container-page relative grid gap-12 py-16 md:py-24 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div>
-            <p className="eyebrow [--eyebrow-color:rgb(255_255_255/0.88)]">ISIF Asia Fellowship · APNIC Foundation</p>
+            <p className="eyebrow [--eyebrow-color:rgb(255_255_255/0.88)]">APNIC Foundation</p>
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]">
               How cyber-ready are Asia-Pacific{" "}
               <span className="bg-gradient-to-r from-sky-300 to-teal-300 bg-clip-text text-transparent">research and education networks?</span>
@@ -102,7 +103,7 @@ export default async function Home() {
                       </li>
                     ))}
                   </ul>
-                  {round?.notes && <p className="mt-4 text-xs text-muted">{round.notes}</p>}
+                  {round?.notes && <p className="mt-4 text-xs text-muted">{currentPublicCopy(round.notes)}</p>}
                 </>
               ) : (
                 <>

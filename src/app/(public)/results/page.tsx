@@ -1,3 +1,4 @@
+import { currentPublicCopy } from "@/lib/public-copy";
 import { PublicPageHeader } from "@/components/PublicPageHeader";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,7 +63,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
     </PublicPageHeader>
     <div className="container-page py-10">
 
-      {round?.notes && <p className="card bg-sunken text-sm">{round.notes}</p>}
+      {round?.notes && <p className="card bg-sunken text-sm">{currentPublicCopy(round.notes)}</p>}
       <div className="mt-4 flex flex-wrap gap-3 text-sm">
         <Link href="/results/trends" className="font-semibold text-brand hover:underline">Year-on-year trends →</Link>
         <span className="text-muted">Anonymised NRENs are shown as “NREN A”, “NREN B”… and have no country listed.</span>

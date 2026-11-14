@@ -19,7 +19,7 @@ function compose(subject: string, paragraphs: string[], action?: { label: string
 ${paragraphs.map((p) => `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}
 ${action ? `<p style="margin:24px 0"><a href="${esc(action.url)}" style="background:#0b5c7a;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;display:inline-block">${esc(action.label)}</a></p>` : ""}
 </td></tr></table>
-<p style="font-size:12px;color:#4b5b6e;margin-top:16px">An ISIF Asia Fellowship project supported by the APNIC Foundation.</p>
+<p style="font-size:12px;color:#4b5b6e;margin-top:16px">Supported by the APNIC Foundation.</p>
 </td></tr></table></body></html>`;
   return { subject, text, html };
 }

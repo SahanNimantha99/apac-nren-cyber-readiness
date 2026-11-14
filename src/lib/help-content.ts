@@ -33,7 +33,7 @@ export const NREN_GUIDE: Guide = {
       steps: [
         "Go to Request access and fill in your name, work email, job role and your NREN. If your NREN is not listed, choose “My NREN is not listed” and type its name and country.",
         "Choose Editor if you will fill in the assessment, or Approver if you are senior staff (CTO, director) who will submit on behalf of the NREN.",
-        "Project stakeholders who only need results and history can request Project Viewer access instead. Enter your organisation and reason; approval and two-factor authentication are still required.",
+        "Authorized APNIC Foundation personnel who only need named results and history can request Project Viewer access. Enter your organisation and reason; approval and two-factor authentication are still required.",
         "Wait for the approval email. The project team checks every request; until then you cannot sign in.",
         "Sign in with your email and password. The first time, the portal shows a QR code: scan it with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy or 1Password) and enter the 6-digit code.",
         "From then on, each sign-in asks for your password and the current code from the app.",
@@ -159,7 +159,7 @@ export const ADMIN_GUIDE: Guide = {
         "Sign-ups & users lists pending requests at the top; you also receive an email for each one.",
         "Check that the person really works for the NREN (email domain, job role, the note). If in doubt, contact the NREN’s known contact first.",
         "Choose the NREN to link the account to. For a new participant choose “+ Create new NREN” and fill in its name and country.",
-        "For a Project Viewer request, verify the organisation and reason. Choose Project Viewer; no NREN link or new NREN record is needed.",
+        "For a Project Viewer request, verify that the applicant is authorized APNIC Foundation personnel and check the reason. Choose Project Viewer; no NREN link or new NREN record is needed.",
         "Confirm the role (Editor, Approver or Project Viewer) and press Approve. The person is emailed and can sign in.",
         "To refuse, add a short reason and press Reject; the reason is emailed to them.",
       ],

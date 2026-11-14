@@ -16,6 +16,7 @@ export default async function Users() {
     <div className="space-y-8">
       <h1 className="h1">Sign-ups &amp; users</h1>
       <HelpTip topic="admin-users" />
+      <p className="text-sm text-muted">Project Viewer access is exclusively for authorized APNIC Foundation personnel. Viewers have read-only access to named NREN results.</p>
 
       <section>
         <h2 className="h2">Awaiting approval ({pending.length})</h2>

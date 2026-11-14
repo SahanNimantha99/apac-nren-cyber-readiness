@@ -271,6 +271,16 @@ async function scoreSubmission(submissionId: string, client: Prisma.TransactionC
   });
 }
 
+/** Keep expected review validation failures in the form; redirects/auth failures still propagate. */
+export async function reviewSubmissionForm(_state: FormState, form: FormData): Promise<FormState> {
+  try { await reviewSubmission(form); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (["Choose approve or return.", "Add a comment explaining what needs to change.", "This submission has already been reviewed.", "All 19 workbook questions need valid answers before approval.", "Every domain needs an answer before a score can be approved."].includes(message) || /^Invalid level for [1-7]\.\d\.$/.test(message)) return {error:message};
+    throw error;
+  }
+}
+
 export async function reviewSubmission(form: FormData) {
   const me = await admin();
   const sub = await db.submission.findUniqueOrThrow({ where: { id: str(form, "submissionId") }, include: { nren: true, round: true, answers: true } });

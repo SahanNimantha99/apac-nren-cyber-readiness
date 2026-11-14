@@ -31,3 +31,12 @@ test('all 27 identities and own-NREN role boundaries',()=>{
  assert.equal(mayCompare({id:'a',role:'VIEWER',nren:{slug:n.slug}},n.slug),false);
  }
 });
+
+test("2026 historical baseline may use partial question coverage without losing comparison",()=>{
+ const bank=DOMAINS.flatMap(d=>d.questions).map(q=>({code:q.code,text:q.text,options:JSON.stringify(q.options)}));
+ const answers=bank.filter(q=>!['4.2','2.1','5.3'].includes(q.code)).map(q=>({questionCode:q.code,level:3}));
+ const result=selectComparison([{status:'APPROVED',round:{year:2026,isBaseline:true},answers}],new Map([[2026,bank]]));
+ assert.equal(result.status,'available');
+ assert.equal(result.responses![0]['4.2'].status,'Survey answer not scored');
+ assert.equal(selectComparison([{status:'APPROVED',round:{year:2027},answers}],new Map([[2027,bank]])).status,'baseline');
+});

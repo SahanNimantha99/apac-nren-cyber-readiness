@@ -73,7 +73,7 @@ test("PostgreSQL upgrade: dry-run, conflict rollback, exact remapping, explicit 
       const file = join(temporary, "synthetic-survey.xlsx"); await wb.xlsx.writeFile(file);
       const before = { answers: await db.answer.count(), submissions: await db.submission.count(), scores: await db.scoreRecord.count(), audit: await db.auditLog.count() };
       const dry = spawnSync(process.execPath, ["--import", "tsx", "scripts/import-survey.ts", file, "--dry-run"], { encoding: "utf8", env: process.env });
-      assert.equal(dry.status, 0, dry.stderr); assert.ok(dry.stdout.includes("Dry run: nothing written"));
+      assert.equal(dry.status, 0, dry.stderr); assert.ok(dry.stdout.includes("Dry run: database unchanged"));
       assert.deepEqual({ answers: await db.answer.count(), submissions: await db.submission.count(), scores: await db.scoreRecord.count(), audit: await db.auditLog.count() }, before);
       const imported = spawnSync(process.execPath, ["--import", "tsx", "scripts/import-survey.ts", file], { encoding: "utf8", env: process.env });
       assert.equal(imported.status, 0, imported.stderr);
