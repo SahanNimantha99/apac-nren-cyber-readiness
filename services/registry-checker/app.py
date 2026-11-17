@@ -10,7 +10,7 @@ import registry_checker as core
 import survey
 
 FIELDS={5:['listed'],6:['listed','national_cert_member'],7:['status'],8:['federation_member','idp_listed','sirtfi','eccs_pass','rs_support']}
-ALLOWED={'stat.ripe.net','stats.labs.apnic.net','dnsviz.net','api.first.org','www.trusted-introducer.org','trusted-introducer.org','technical.edugain.org'}
+ALLOWED=core.SOURCE_HOSTS
 class RestrictedRedirect(HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         p=urlparse(newurl)
@@ -83,14 +83,14 @@ def create_app(result_root=None,runner=None):
         with lock:j['state']='running'
         try:
             a=j['args'];c=WebClient(j['folder'],15);c.opener=build_opener(RestrictedRedirect())
-            functions={1:core.rpki,2:lambda c,a:core.apnic(c,a,2),3:core.dns,4:lambda c,a:core.apnic(c,a,4),5:core.first,7:core.ti,8:core.edugain}
+            functions={1:core.rpki,2:lambda c,a:core.apnic(c,a,2),3:core.dns,4:lambda c,a:core.apnic(c,a,4),5:core.first,6:core.apcert,7:core.ti,8:core.edugain}
             for n,name in enumerate(core.NAMES,1):
                 with lock:j['progress']=f'{n}/8: {name}'
                 start=len(c.evidence)
                 try:
-                    result,facts,date,missing=functions[n](c,a) if n!=6 else ('Review APCERT membership using every supplied alias. National CERT membership is separate from NREN membership.',{},'',True)
+                    result,facts,date,missing=functions[n](c,a)
                 except (core.Unavailable,OSError,ValueError,KeyError,TypeError) as e:result,facts,date,missing=(str(e),{},'',True)
-                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='manual' if n==6 else 'automatic',survey_answer=survey.describe(j['survey'],n)['answer'],survey_status=survey.describe(j['survey'],n)['status'],survey_question=survey.CODES.get(n,''),survey_year=j['survey'].get('year'),survey_source=j['survey'].get('source',''),survey_response_count=len(j['survey'].get('responses',[])))
+                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='automatic',survey_answer=survey.describe(j['survey'],n)['answer'],survey_status=survey.describe(j['survey'],n)['status'],survey_question=survey.CODES.get(n,''),survey_year=j['survey'].get('year'),survey_source=j['survey'].get('source',''),survey_response_count=len(j['survey'].get('responses',[])))
                 row['verdict']=survey.comparison(j['survey'],n,facts,missing)
                 candidate_file=j['folder']/f'candidates-{n}.json'
                 row['candidates']=json.loads(candidate_file.read_text()) if candidate_file.exists() else []
@@ -145,7 +145,7 @@ def create_app(result_root=None,runner=None):
             r=j['rows'][number-1]
             r.setdefault('automatic_result',r['result']);r.setdefault('automatic_facts',dict(r['facts']))
             r['facts']={**r['automatic_facts'],**facts};r['result']=r['automatic_result']+' Reviewer note: '+note
-            r['reviewed_utc']=dt.datetime.now(dt.timezone.utc).isoformat();r['method']='automatic + manual' if number!=6 else 'manual'
+            r['reviewed_utc']=dt.datetime.now(dt.timezone.utc).isoformat();r['method']='automatic + manual'
             r['needs_review']=not bool(r['facts']);r['verdict']=survey.comparison(j['survey'],number,r['facts'],r['needs_review'])
             write_reports(j)
         return jsonify(ok=True)

@@ -3,6 +3,7 @@ import { ArrowRight, Clock, Download, ExternalLink, FileText, Gauge, Lock, Packa
 import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { db } from "@/lib/db";
 import { DOMAINS } from "@/lib/framework-data";
+import { isRegistryCheckerTool } from "@/lib/tool-kind";
 
 export const metadata = {
   title: "Tools and resources",
@@ -22,7 +23,7 @@ function ToolAction({ t, primary = false }: { t: Tool; primary?: boolean }) {
       </span>
     );
   }
-  const checker = t.url.startsWith("/registry-checker");
+  const checker = isRegistryCheckerTool(t);
   const internal = t.url.startsWith("/self-assessment") || checker;
   const external = t.url.startsWith("http");
   const Icon = internal ? ArrowRight : external ? ExternalLink : Download;
@@ -81,9 +82,9 @@ export default async function Tools() {
               <h2 id={`tool-${t.slug}`} className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{t.title}</h2>
               <p className="mt-3 max-w-2xl text-muted">{t.purpose}</p>
               <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <li className="inline-flex items-center gap-2"><Gauge className="h-4 w-4 text-brand" aria-hidden /> {t.url?.startsWith("/registry-checker") ? "8 public-record checks" : "19 questions, 7 domains"}</li>
-                <li className="inline-flex items-center gap-2"><Clock className="h-4 w-4 text-brand" aria-hidden /> {t.url?.startsWith("/registry-checker") ? "Usually a few minutes" : "About 15 minutes"}</li>
-                <li className="inline-flex items-center gap-2"><Lock className="h-4 w-4 text-brand" aria-hidden /> {t.url?.startsWith("/registry-checker") ? "Temporary reports for download" : "Nothing is stored"}</li>
+                <li className="inline-flex items-center gap-2"><Gauge className="h-4 w-4 text-brand" aria-hidden /> {isRegistryCheckerTool(t) ? "8 public-record checks" : "19 questions, 7 domains"}</li>
+                <li className="inline-flex items-center gap-2"><Clock className="h-4 w-4 text-brand" aria-hidden /> {isRegistryCheckerTool(t) ? "Usually a few minutes" : "About 15 minutes"}</li>
+                <li className="inline-flex items-center gap-2"><Lock className="h-4 w-4 text-brand" aria-hidden /> {isRegistryCheckerTool(t) ? "Temporary reports for download" : "Nothing is stored"}</li>
               </ul>
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <ToolAction t={t} primary />

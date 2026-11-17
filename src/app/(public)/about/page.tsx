@@ -64,7 +64,7 @@ export default async function About() {
             <Link href="/contact" className="card card-hover group flex items-center gap-4">
               <Image src="/images/roshan-ragel.jpg" alt="" width={600} height={750} sizes="56px" className="h-16 w-14 shrink-0 rounded-xl object-cover" />
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">Project lead</span>
+                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">Research Fellow</span>
                 <span className="block font-semibold">Prof. Roshan G. Ragel</span>
                 <span className="block text-sm text-muted">Consultant CEO, LEARN</span>
               </span>
