@@ -1,14 +1,8 @@
 // ---------------------------------------------------------------------------
 // APAC NREN Cybersecurity Readiness Benchmark: framework definition
 //
-// Source: Phase 1 Literature Review (7 domains, 5-level maturity tables) and
-// the 2026 benchmark survey (Google Form, questions 1.1 to 7.2).
-//
-// Option wording is copied from the survey wherever a 2026 respondent chose
-// that option. Options marked `inferred: true` were not chosen by anyone in
-// 2026, so their wording is reconstructed from the Literature Review maturity
-// table for that level. Check them against the Google Form and correct them in
-// Admin → Question bank (or here, before the first seed).
+// Source of truth: public/tool-downloads/cybersecurity-self-assessment-workbook.xlsx.
+// Questions and options follow workbook order exactly; levels are option positions 1–5.
 // ---------------------------------------------------------------------------
 
 export type Option = { level: number; label: string; inferred?: boolean };
@@ -146,8 +140,8 @@ export const DOMAINS: DomainSeed[] = [
         code: "2.3",
         text: "Which best describes your Network Operations Centre (NOC) integration?",
         options: o(
+          "We don't have a NOC function",
           "One person handles monitoring informally alongside other duties",
-          "Network engineers monitor 24/7 rather than a formal NOC",
           "We have a defined NOC model (dedicated, shared/collaborative, or outsourced)",
           "Our NOC runs 24/7 and is integrated with incident response",
           "Our NOC is integrated with an automated SOC/SIEM and reports metrics to governance",
@@ -157,7 +151,7 @@ export const DOMAINS: DomainSeed[] = [
   },
   {
     key: "IR",
-    name: "Incident Response & CSIRT",
+    name: "Incident Response & CSIRT Capability",
     short: "Incident Response",
     description: "How prepared the team is to detect, contain, and learn from a security incident.",
     standards: "FIRST CSIRT Services Framework, ENISA SIM3, Trusted Introducer, NIST SP 800-61",
@@ -179,8 +173,7 @@ export const DOMAINS: DomainSeed[] = [
           "We have an informal intake and basic triage process",
           "We have a documented response plan with root-cause analysis and a containment strategy",
           "We run a 24/7 CSIRT Watch Desk with forensic/sandbox capability and coordinate with the national CSIRT",
-          "Our CSIRT is externally audited (e.g. TI Certified) and provides crisis management support with peer CSIRTs",
-          [5],
+          "We're an externally audited/certified CSIRT (e.g. Trusted Introducer Certified) with crisis management support and peer coordination",
         ),
       },
       {
@@ -204,7 +197,6 @@ export const DOMAINS: DomainSeed[] = [
           "We hold Trusted Introducer 'Listed' status",
           "We hold Trusted Introducer 'Accredited' status",
           "We hold Trusted Introducer 'Certified' status (on-site audit passed)",
-          [4],
         ),
       },
     ],
@@ -234,8 +226,7 @@ export const DOMAINS: DomainSeed[] = [
           "We're aware of RPKI but haven't implemented it yet",
           "We've issued RPKI ROAs for all our IP prefixes",
           "We actively enforce Route Origin Validation (ROV), invalid routes get rejected",
-          "We also deploy ASPA and automated BGP route-filter generation",
-          [5],
+          "We've deployed ASPA (Autonomous System Provider Authorisation) as an advanced safeguard",
         ),
       },
       {
@@ -247,9 +238,8 @@ export const DOMAINS: DomainSeed[] = [
           "We haven't implemented DNSSEC signing",
           "We're aware of DNSSEC but haven't implemented it yet",
           "We have DNSSEC zone signing operational",
-          "We have a full DNSSEC chain of trust (DS in the parent zone) and our resolvers validate",
-          "We also run automated key management and have tested a KSK rollover",
-          [4, 5],
+          "We've achieved a full DNSSEC chain of trust, validated by resolvers",
+          "We've tested DNSSEC KSK rollover and manage trust anchors automatically",
         ),
       },
     ],
@@ -289,9 +279,8 @@ export const DOMAINS: DomainSeed[] = [
           "We have not participate in any identity federation",
           "We're aware of eduGAIN/our national federation but haven't connected yet",
           "We run a SAML 2.0 Identity Provider connected to our national federation and eduGAIN",
-          "Our Identity Provider also meets REFEDS Code of Conduct and Sirtfi, and passes the eduGAIN connectivity check",
-          "We also support the REFEDS Research & Scholarship category and higher identity assurance (RAF Espresso)",
-          [4, 5],
+          "We're REFEDS Code of Conduct v2 and Sirtfi compliant",
+          "We hold the REFEDS Research & Scholarship Entity Category",
         ),
       },
       {
@@ -302,15 +291,14 @@ export const DOMAINS: DomainSeed[] = [
           "We have an informal understanding, but nothing documented",
           "We have a documented attribute release policy enforcing minimum-necessary disclosure",
           "We have formal procedures for granting, reviewing, and revoking privileged access, including segregation of duties",
-          "We run regular access-rights review cycles, including identity assurance for third-party providers",
-          [5],
+          "We run a regular access-rights review cycle, including for third-party/supply-chain identity assurance",
         ),
       },
     ],
   },
   {
     key: "BCP",
-    name: "Continuity Planning",
+    name: "Continuity Planning & Operational Resilience",
     short: "Continuity",
     description: "Whether critical services keep running, or recover quickly, when something goes wrong.",
     standards: "GÉANT S7 BCM Framework, ISO 22301, GÉANT CLAW",
@@ -331,8 +319,7 @@ export const DOMAINS: DomainSeed[] = [
           "We have basic backups, but no formal RTO/RPO values defined",
           "We've completed a BIA with named RTO/RPO values for each critical service",
           "We've completed dependency mapping across our people, technology, processes, facilities, and suppliers",
-          "Our BIA and recovery targets are reviewed at board level and aligned with ISO 22301",
-          [5],
+          "We're fully aligned with ISO 22301 and continuously review our RTO/RPO against real incidents",
         ),
       },
       {
@@ -343,8 +330,7 @@ export const DOMAINS: DomainSeed[] = [
           "We have an informal or partial BCP that management hasn't approved",
           "We have a documented BCP approved by management, with a named crisis management team",
           "Our BCP includes vendor continuity assurance and succession-of-authority provisions",
-          "We run a full business continuity management cycle (S7 / ISO 22301) with management review and a 24/7 on-call disaster manager",
-          [5],
+          "Our BCP is reviewed at board level and fully aligned with GEANT S7 / ISO 22301",
         ),
       },
       {
@@ -355,8 +341,7 @@ export const DOMAINS: DomainSeed[] = [
           "We've discussed it informally but never exercised it",
           "We've tested it at least once, with a documented lessons-learned update",
           "We exercise it annually (tabletop or live) against documented scenarios",
-          "We also take part in multi-organisation crisis simulations (e.g. GÉANT CLAW)",
-          [5],
+          "We take part in externally facilitated crisis simulations (e.g. GEANT CLAW), with a 24/7 on-call disaster manager",
         ),
       },
     ],
@@ -381,12 +366,11 @@ export const DOMAINS: DomainSeed[] = [
         text: "Which best describes your participation in regional/international coordination networks?",
         checkKey: "FIRST",
         options: o(
-          "We've not participated in any coordination network; information sharing is informal only",
+          "We've not participate in any coordination network; information sharing is informal only",
           "We have an informal, bilateral relationship with our national CSIRT",
           "We're an APCERT Operational Member or FIRST Full Member, and listed with Trusted Introducer",
           "We actively participate in APCERT Working Groups, have a formal MoU with our national CSIRT, and share threat intelligence through something like MISP",
-          "We hold leadership roles in regional/international security communities (e.g. APCERT or FIRST SIGs)",
-          [5],
+          "We convene a Steering Committee or Working Group, run a coordinated vulnerability disclosure programme, and liaise with an ISAC-equivalent body",
         ),
       },
       {
@@ -395,10 +379,9 @@ export const DOMAINS: DomainSeed[] = [
         options: o(
           "We've not taken part in a regional cyber drill",
           "We're aware of the APCERT Cyber Drill/ACID but haven't taken part",
+          "We've taken part in at least one APCERT Cyber Drill or ACID exercise",
           "We take part in regional drills every year",
-          "We take part every year and contribute scenarios or help organise drills",
-          "We lead or host regional cyber drills",
-          [4, 5],
+          "We help organise or convene regional drills/exercises",
         ),
       },
     ],
@@ -409,10 +392,10 @@ export const QUESTION_CODES = DOMAINS.flatMap((d) => d.questions.map((q) => q.co
 
 /** Domain key for a survey code, e.g. "4.2" → "RDS". */
 export function domainOf(code: string): string | undefined {
-  return DOMAINS[parseInt(code, 10) - 1]?.key;
+  return DOMAINS.find((d) => d.questions.some((q) => q.code === code))?.key;
 }
 
-/** Equal weights until the APAN62 Budget Allocation Process weights are entered by the admin. */
+/** Final workbook method: seven equally weighted domains. */
 export const DEFAULT_WEIGHTS: Record<string, number> = Object.fromEntries(DOMAINS.map((d) => [d.key, 1]));
 
 /** Phased Resilience Roadmap (Phase 5). */

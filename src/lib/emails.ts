@@ -19,23 +19,23 @@ function compose(subject: string, paragraphs: string[], action?: { label: string
 ${paragraphs.map((p) => `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}
 ${action ? `<p style="margin:24px 0"><a href="${esc(action.url)}" style="background:#0b5c7a;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;display:inline-block">${esc(action.label)}</a></p>` : ""}
 </td></tr></table>
-<p style="font-size:12px;color:#4b5b6e;margin-top:16px">An ISIF Asia Fellowship project supported by the APNIC Foundation.</p>
+<p style="font-size:12px;color:#4b5b6e;margin-top:16px">Supported by the APNIC Foundation.</p>
 </td></tr></table></body></html>`;
   return { subject, text, html };
 }
 
 export const emails = {
-  signupReceived: (name: string) =>
+  signupReceived: (name: string, role?: string) =>
     compose("We received your portal access request", [
       `Dear ${name},`,
-      "Thank you for requesting access to the NREN portal. The project team will check your request and link your account to your NREN.",
+      role === "VIEWER" ? "Thank you for requesting Project Viewer access. The project team will review your request for read-only results, history and reports." : "Thank you for requesting access to the NREN portal. The project team will check your request and link your account to your NREN.",
       "You will receive another email when your account is approved. Until then you cannot sign in.",
     ]),
 
   newSignupForAdmin: (p: { name: string; email: string; jobTitle: string; nren: string; role: string }) =>
     compose(
       `New portal sign-up awaiting approval: ${p.nren}`,
-      [`${p.name} (${p.email}) has requested ${p.role.toLowerCase()} access.`, `NREN: ${p.nren}\nJob role: ${p.jobTitle}`, "Please approve or reject the request."],
+      [`${p.name} (${p.email}) has requested ${p.role.toLowerCase()} access.`, `${p.role === "VIEWER" ? "Organisation" : "NREN"}: ${p.nren}\nJob role: ${p.jobTitle}`, "Please approve or reject the request."],
       { label: "Review sign-ups", url: `${site()}/portal/admin/users` },
     ),
 

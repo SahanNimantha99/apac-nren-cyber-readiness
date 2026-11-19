@@ -10,7 +10,7 @@ import registry_checker as core
 import survey
 
 FIELDS={5:['listed'],6:['listed','national_cert_member'],7:['status'],8:['federation_member','idp_listed','sirtfi','eccs_pass','rs_support']}
-ALLOWED={'stat.ripe.net','stats.labs.apnic.net','dnsviz.net','api.first.org','www.trusted-introducer.org','trusted-introducer.org','technical.edugain.org'}
+ALLOWED=core.SOURCE_HOSTS
 class RestrictedRedirect(HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         p=urlparse(newurl)
@@ -48,7 +48,7 @@ def create_app(result_root=None,runner=None):
     if hosted and (not key or len(key)<32):raise RuntimeError('Hosted mode requires NREN_SECRET_KEY of at least 32 random characters')
     app.config.update(SECRET_KEY=key or secrets.token_hex(32),MAX_CONTENT_LENGTH=32*1024,SESSION_COOKIE_NAME='nren_checker_session',SESSION_COOKIE_PATH='/registry-checker',SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE='Lax',SESSION_COOKIE_SECURE=hosted)
     root=Path(result_root or os.environ.get('NREN_RESULTS_DIR','ui-results'));root.mkdir(parents=True,exist_ok=True)
-    jobs={};lock=threading.RLock();pool=ThreadPoolExecutor(max_workers=2)
+    jobs={};lock=threading.RLock();pool=ThreadPoolExecutor(max_workers=max(1, min(2, int(os.environ.get("NREN_JOB_WORKERS", "2")))))
     app.extensions['jobs']=jobs;app.extensions['job_lock']=lock
     def cleanup():
         # Expired run data is deleted only from this app-owned results directory.
@@ -83,14 +83,14 @@ def create_app(result_root=None,runner=None):
         with lock:j['state']='running'
         try:
             a=j['args'];c=WebClient(j['folder'],15);c.opener=build_opener(RestrictedRedirect())
-            functions={1:core.rpki,2:lambda c,a:core.apnic(c,a,2),3:core.dns,4:lambda c,a:core.apnic(c,a,4),5:core.first,7:core.ti,8:core.edugain}
+            functions={1:core.rpki,2:lambda c,a:core.apnic(c,a,2),3:core.dns,4:lambda c,a:core.apnic(c,a,4),5:core.first,6:core.apcert,7:core.ti,8:core.edugain}
             for n,name in enumerate(core.NAMES,1):
                 with lock:j['progress']=f'{n}/8: {name}'
                 start=len(c.evidence)
                 try:
-                    result,facts,date,missing=functions[n](c,a) if n!=6 else ('Review APCERT membership using every supplied alias. National CERT membership is separate from NREN membership.',{},'',True)
+                    result,facts,date,missing=functions[n](c,a)
                 except (core.Unavailable,OSError,ValueError,KeyError,TypeError) as e:result,facts,date,missing=(str(e),{},'',True)
-                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='manual' if n==6 else 'automatic',survey_answer=survey.describe(j['survey'],n)['answer'],survey_status=survey.describe(j['survey'],n)['status'],survey_question=survey.CODES.get(n,''),survey_response_count=len(j['survey'].get('responses',[])))
+                row=dict(check=n,name=name,result=result,facts=facts,measurement_date=date,needs_review=missing,checked_utc=dt.datetime.now(dt.timezone.utc).isoformat(),source=' | '.join(e['url'] for e in c.evidence[start:]) or core.PAGES[n],method='automatic',survey_answer=survey.describe(j['survey'],n)['answer'],survey_status=survey.describe(j['survey'],n)['status'],survey_question=survey.CODES.get(n,''),survey_year=j['survey'].get('year'),survey_source=j['survey'].get('source',''),survey_response_count=len(j['survey'].get('responses',[])))
                 row['verdict']=survey.comparison(j['survey'],n,facts,missing)
                 candidate_file=j['folder']/f'candidates-{n}.json'
                 row['candidates']=json.loads(candidate_file.read_text()) if candidate_file.exists() else []
@@ -106,7 +106,7 @@ def create_app(result_root=None,runner=None):
         details=[];esc=html.escape
         for r in j['rows']:
             links=''.join('<li><a href="'+esc(u,quote=True)+'">'+esc(u)+'</a></li>' for u in r['source'].split(' | ') if urlparse(u).scheme=='https')
-            details.append(f'<section><h2>{r["check"]}. {esc(r["name"])}</h2><p>{esc(r["result"])}</p><p>Comparison: {esc(r["verdict"])}. Method: {esc(r["method"])}.</p><p>Measurement date: {esc(r["measurement_date"] or "Not supplied")}. Retrieved: {esc(r["checked_utc"])}.</p><p>2026 survey answer: {esc(r["survey_answer"] or r.get("survey_status", "Not supplied"))}</p><pre>{esc(json.dumps(r["facts"],indent=2))}</pre><ul>{links}</ul></section>')
+            details.append(f'<section><h2>{r["check"]}. {esc(r["name"])}</h2><p>{esc(r["result"])}</p><p>Comparison: {esc(r["verdict"])}. Method: {esc(r["method"])}.</p><p>Measurement date: {esc(r["measurement_date"] or "Not supplied")}. Retrieved: {esc(r["checked_utc"])}.</p><p>Survey answer ({r.get("survey_year") or "no eligible year"}): {esc(r["survey_answer"] or r.get("survey_status", "Not supplied"))}</p><pre>{esc(json.dumps(r["facts"],indent=2))}</pre><ul>{links}</ul></section>')
         body='<!doctype html><meta charset="utf-8"><title>NREN detailed report</title><style>body{font:16px Calibri,Arial;max-width:900px;margin:40px auto;color:#22453B;padding:20px}h1{background:#3A6B5C;color:white;padding:20px}section{border-top:1px solid #B7CDBE;padding:16px 0}a,pre{overflow-wrap:anywhere;white-space:pre-wrap}@media print{section{break-inside:avoid}}</style><h1>'+esc(j['args'].name)+' | Detailed registry report</h1><p>'+esc(core.VERSION)+' | Self-assessment; manual findings are entered by the user.</p>'+''.join(details)
         (j['folder']/'detailed-report.html').write_text(body,encoding='utf-8')
     @app.post('/api/runs')
@@ -117,7 +117,7 @@ def create_app(result_root=None,runner=None):
             active=[j for j in jobs.values() if j['state'] in ['queued','running']]
             if len(active)>=8 or any(j['owner']==session['owner'] for j in active):return jsonify(error='A run is already active or the service is busy. Please wait.'),429
             jid=secrets.token_urlsafe(24);folder=root/jid;folder.mkdir()
-            j=dict(id=jid,owner=session['owner'],args=a,survey=survey.lookup(a,g.identity),principal=g.identity['uid'] if g.identity else None,folder=folder,rows=[],created=time.time(),state='queued',progress='Waiting to start')
+            j=dict(id=jid,owner=session['owner'],args=a,survey=survey.lookup(a,g.identity,(request.get_json() or {}).get('_survey')),principal=g.identity['uid'] if g.identity else None,folder=folder,rows=[],created=time.time(),state='queued',progress='Waiting to start')
             j['survey_slug']=survey.match_nren(a.name)['slug'] if j['survey']['status']=='available' else None
             jobs[jid]=j
             pool.submit(runner or execute,j)
@@ -125,7 +125,7 @@ def create_app(result_root=None,runner=None):
     @app.get('/api/runs/<jid>')
     def status(jid):
         j=owned(jid)
-        with lock:return jsonify(id=jid,state=j['state'],progress=j['progress'],rows=j['rows'],aliases=[j['args'].name,j['args'].csirt,*j['args'].aliases])
+        with lock:return jsonify(id=jid,state=j['state'],progress=j['progress'],rows=j['rows'],survey_year=j['survey'].get('year'),survey_status=j['survey']['status'],survey_source=j['survey'].get('source',''),aliases=[j['args'].name,j['args'].csirt,*j['args'].aliases])
     @app.post('/api/runs/<jid>/review/<int:number>')
     def review(jid,number):
         j=owned(jid)
@@ -145,7 +145,7 @@ def create_app(result_root=None,runner=None):
             r=j['rows'][number-1]
             r.setdefault('automatic_result',r['result']);r.setdefault('automatic_facts',dict(r['facts']))
             r['facts']={**r['automatic_facts'],**facts};r['result']=r['automatic_result']+' Reviewer note: '+note
-            r['reviewed_utc']=dt.datetime.now(dt.timezone.utc).isoformat();r['method']='automatic + manual' if number!=6 else 'manual'
+            r['reviewed_utc']=dt.datetime.now(dt.timezone.utc).isoformat();r['method']='automatic + manual'
             r['needs_review']=not bool(r['facts']);r['verdict']=survey.comparison(j['survey'],number,r['facts'],r['needs_review'])
             write_reports(j)
         return jsonify(ok=True)
@@ -173,4 +173,4 @@ if __name__=='__main__':
     from werkzeug.middleware.dispatcher import DispatcherMiddleware
     from werkzeug.wrappers import Response
     application=DispatcherMiddleware(Response('Not found',status=404),{'/registry-checker':create_app()})
-    serve(application,host=a.host,port=a.port,threads=8)
+    serve(application,host=a.host,port=a.port,threads=max(2, min(8, int(os.environ.get("NREN_HTTP_THREADS", "8")))))

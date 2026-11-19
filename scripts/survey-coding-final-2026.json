@@ -1,0 +1,74 @@
+{
+  "3a301b13f9843a3e3ed6916c6a514dc65f957b53346accb93cfd5983062653b0": {
+    "code": "2.1",
+    "level": 0,
+    "reason": "Extensive monitoring does not identify a flow collector or anomaly analysis. Its exact 2.2 and 2.3 answers establish monitoring domain coverage; exclude this ambiguous answer.",
+    "uncertainty": "Traffic monitoring maturity cannot be distinguished from this description."
+  },
+  "abc4e3957a4dfab794640893d657fc2644ebc5b97924c835f93090460826389d": {
+    "code": "4.1",
+    "level": 4,
+    "reason": "The respondent explicitly reports variation by network. Contemporaneous ROV evidence in the final workbook records 99.64% IPv4 invalid-route filtering and sustained approximately 99% IPv4 filtering. This supports the level-4 active ROV statement for the IPv4 deployment.",
+    "uncertainty": "Scoped inference: IPv6 filtering was inconsistent; this is not a claim of universal enforcement or complete ROA coverage."
+  },
+  "d7c93db7069019f53d79c4236bb164d0f1712e9c5908a90c80c74b80f98d578b": {
+    "code": "4.2",
+    "level": 0,
+    "reason": "Advanced DNS is not synonymous with DNSSEC. The sampled public domain was unsigned, but that does not establish the status of the other customer/internal zones mentioned. Exclude rather than infer organisation-wide absence or awareness.",
+    "uncertainty": "DNSSEC maturity across the described services remains unresolved. Routing domain uses its valid 4.1 answer."
+  },
+  "f52bacef93d202c82dfa9e48125bd1c8d9d1f7843e53e440ed392b96db207124": {
+    "code": "5.2",
+    "level": 3,
+    "reason": "Operating the national federation is not required for participation. The contemporaneous eduGAIN evidence identifies the respondent's own SAML IdP under AAF. This establishes level-3 participation.",
+    "uncertainty": "Sirtfi and an R&S marker are recorded, but the answer does not establish all level-4 requirements or the precise entity-category assertion needed to assign level 5."
+  },
+  "3e8a56bd872e42a105dbe344c62d806b6892a4ef5cdb503a654c0916c5892d81": {
+    "code": "5.3",
+    "level": 0,
+    "reason": "The reference to AAF does not describe attribute-release policy. Exclude this answer; MFA and federation participation provide valid domain coverage.",
+    "uncertainty": "Minimum-necessary release, consent and automation are not established."
+  },
+  "292228f7a9406265c5276e0e8b1e78db5c1168f9c538cfb11b25b6dd1693042e": {
+    "code": "7.1",
+    "level": 2,
+    "reason": "Close work with national bodies, together with the explicit national-CSIRT coordination in 3.1, supports a bilateral national-CSIRT relationship. No claim of APCERT/FIRST membership or a formal MoU is made.",
+    "uncertainty": "Relationship formality and wider membership are not specified."
+  },
+  "456c5e80c608b9cf65759c880f5258344696f46cbf51a899e2ace8b72f2ce7f1": {
+    "code": "7.2",
+    "level": 1,
+    "reason": "The respondent explicitly states that they do not believe they have participated in a regional drill, matching no reported participation.",
+    "uncertainty": "Respondent qualified the statement with uncertainty; retain that qualification."
+  },
+  "1b43542332b9bb0a1f5088da9fff93a8607754fcb4f122816abf846cb6272600": {
+    "code": "1.1",
+    "level": 2,
+    "reason": "Member institutions hold security responsibilities and a shared security task force meets regularly. This supports informal responsibility; no management-approved organisation-wide policy or named accountable officer is established.",
+    "uncertainty": "Distributed institutional policies do not demonstrate a centrally approved policy."
+  },
+  "aaba449f6d2236d4c66041cdeaccd13ae0b8119a77a3f97101e24f9dabe83c83": {
+    "code": "1.2",
+    "level": 2,
+    "reason": "The identified DDoS risk has prompted procurement of a specific mitigation service. This supports a case-specific risk response and allocation of resources, consistent with level 2.",
+    "uncertainty": "Interpretive mapping: a formal risk review, recurring security budget and approved risk strategy are not demonstrated."
+  },
+  "6a16f30a0a9d4327b4f7e4d3a314b71ef42ae799bffb88a8ef0299f946f17339": {
+    "code": "1.3",
+    "level": 0,
+    "reason": "Regular knowledge exchange does not establish governance metrics, KPI review or board reporting. Exclude rather than invent these capabilities.",
+    "uncertainty": "Governance reporting level cannot be established from the available description."
+  },
+  "9c1e567fccc2bb43db4dcd3fdebf36a50e8c043b7ff62b0971f057db3c94a865": {
+    "code": "2.2",
+    "level": 0,
+    "reason": "DDoS mitigation procurement does not establish alert review frequency, IDS/IPS coverage or automated detection. The exact flow-collector response and managed NOC description establish monitoring domain coverage.",
+    "uncertainty": "Detection and alerting maturity remains unspecified."
+  },
+  "c1bd46cf6f40ca9cbec943a3ae593034127926f215fc5de4bb2617e709efce1f": {
+    "code": "2.3",
+    "level": 3,
+    "reason": "An explicitly managed NOC is a defined outsourced/shared NOC model, matching level 3. The respondent explicitly excludes SOC/SIEM integration.",
+    "uncertainty": "24/7 operation and incident-response integration are not stated, so level 4 is not assigned."
+  }
+}

@@ -18,6 +18,8 @@ try {
     bundle: true, platform: 'node', format: 'esm', packages: 'external',
     plugins: [{ name: 'test-session', setup(builder) {
       builder.onResolve({ filter: /^@\/lib\/session$/ }, () => ({ path: 'session', namespace: 'test' }));
+      builder.onResolve({filter:/^@\/lib\/db$/},()=>({path:'db',namespace:'test-db'}));
+      builder.onLoad({filter:/.*/,namespace:'test-db'},()=>({contents:'export const db={nren:{findUnique:async()=>({id:"nren-1"})},submission:{findMany:async()=>[]},question:{findMany:async()=>[]}};'}));
       builder.onLoad({ filter: /.*/, namespace: 'test' }, () => ({
         contents: 'export async function getCurrentUser() { if(globalThis.registryTestFailure) throw Error("database unavailable"); return globalThis.registryTestUser; }',
       }));
@@ -60,7 +62,13 @@ try {
   assert.equal(payload.slug,'learn');
   assert.equal(payload.role,'EDITOR');
   assert.ok(payload.exp > Date.now()/1000 && payload.exp < Date.now()/1000+61);
-  assert.equal(captured.body,'{"name":"LEARN"}');
+  const forwarded=JSON.parse(captured.body);assert.equal(forwarded.name,'LEARN');
+  const [snapshot,signature2]=forwarded._survey.split('.');
+  assert.equal(signature2,createHmac('sha256',process.env.SESSION_SECRET).update('registry-comparison.'+snapshot).digest('hex'));
+  assert.equal(JSON.parse(Buffer.from(snapshot,'base64url').toString()).survey.status,'baseline');
+  globalThis.registryTestUser=null;
+  await POST(new NextRequest('http://localhost:3000/registry-checker/api/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'LEARN',_survey:forwarded._survey})}),context);
+  assert.equal(JSON.parse(captured.body)._survey,undefined);
   assert.equal(captured.url,'http://127.0.0.1:8765/registry-checker/api/runs');
 
   globalThis.registryTestFailure = true;

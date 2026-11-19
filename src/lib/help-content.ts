@@ -33,6 +33,7 @@ export const NREN_GUIDE: Guide = {
       steps: [
         "Go to Request access and fill in your name, work email, job role and your NREN. If your NREN is not listed, choose “My NREN is not listed” and type its name and country.",
         "Choose Editor if you will fill in the assessment, or Approver if you are senior staff (CTO, director) who will submit on behalf of the NREN.",
+        "Authorized APNIC Foundation personnel who only need named results and history can request Project Viewer access. Enter your organisation and reason; approval and two-factor authentication are still required.",
         "Wait for the approval email. The project team checks every request; until then you cannot sign in.",
         "Sign in with your email and password. The first time, the portal shows a QR code: scan it with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy or 1Password) and enter the 6-digit code.",
         "From then on, each sign-in asks for your password and the current code from the app.",
@@ -158,7 +159,8 @@ export const ADMIN_GUIDE: Guide = {
         "Sign-ups & users lists pending requests at the top; you also receive an email for each one.",
         "Check that the person really works for the NREN (email domain, job role, the note). If in doubt, contact the NREN’s known contact first.",
         "Choose the NREN to link the account to. For a new participant choose “+ Create new NREN” and fill in its name and country.",
-        "Confirm the role (Editor or Approver) and press Approve. The person is emailed and can sign in.",
+        "For a Project Viewer request, verify that the applicant is authorized APNIC Foundation personnel and check the reason. Choose Project Viewer; no NREN link or new NREN record is needed.",
+        "Confirm the role (Editor, Approver or Project Viewer) and press Approve. The person is emailed and can sign in.",
         "To refuse, add a short reason and press Reject; the reason is emailed to them.",
       ],
       tips: ["Each NREN should have at least one approver.", "You can also create accounts directly at the bottom of the page; the person receives an invitation link."],
@@ -220,8 +222,8 @@ export const ADMIN_GUIDE: Guide = {
       title: "7. Question bank",
       steps: [
         "Each year has its own copy of the 19 questions, so past answers keep their original wording.",
-        "Edit question text, help text and the five level statements before opening the round.",
-        "Keep question codes and the meaning of each level stable so scores stay comparable between years.",
+        "Review the workbook questions and add any necessary help text before opening the round.",
+        "Question wording and options are fixed to the workbook. Help text remains editable.",
       ],
       link: { href: "/portal/admin/questions", label: "Question bank" },
     },
@@ -229,10 +231,10 @@ export const ADMIN_GUIDE: Guide = {
       id: "scoring",
       title: "8. Scoring settings",
       steps: [
-        "Enter the domain weights (e.g. the APAN62 Budget Allocation points); they are normalised automatically.",
-        "Keep geometric aggregation (the official method); arithmetic is for sensitivity analysis only.",
-        "Tick “Recalculate” to re-score every approved year with the new settings so years stay comparable.",
-        "Update the public explanation; it is shown on the Framework page.",
+        "The final workbook uses equal weights for all seven domains.",
+        "Average the answered levels in each domain, multiply by 20, then average all seven domain scores.",
+        "Recalculate approved scores after upgrading historical answers to the final workbook question set.",
+        "The Framework page explains the fixed workbook method.",
       ],
       link: { href: "/portal/admin/settings", label: "Scoring settings" },
     },
@@ -303,7 +305,7 @@ export const HELP_TIPS: Record<string, { title: string; steps: string[]; guide: 
   "admin-users": {
     title: "Approving sign-ups",
     steps: [
-      "Check the person works for the NREN, link the account to the right NREN and confirm the role.",
+      "Verify the applicant and requested role. Link Editors/Approvers to their NREN; Project Viewers need no NREN link and receive read-only project access.",
       "Approve or reject: the person is emailed either way. Each NREN needs at least one approver.",
     ],
     guide: { id: "admin", section: "signups" },
@@ -338,7 +340,7 @@ export const HELP_TIPS: Record<string, { title: string; steps: string[]; guide: 
   },
   "admin-settings": {
     title: "Changing the scoring method",
-    steps: ["Enter weights, keep geometric aggregation, and tick Recalculate to re-score all years.", "Explain the change in the public note; it appears on the Framework page."],
+    steps: ["Use the final workbook method and recalculate approved scores after upgrading the question bank.", "The Framework page explains the final workbook formula."],
     guide: { id: "admin", section: "scoring" },
   },
   "admin-content": {

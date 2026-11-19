@@ -37,6 +37,11 @@ class SurveyTests(unittest.TestCase):
     def tearDown(self):
         self.env.stop()
 
+    def test_final_workbook_federation_level_four_does_not_require_eccs(self):
+        data = dict(status='available', responses=[response(4)])
+        self.assertEqual(survey.comparison(data, 8, {'sirtfi': True, 'eccs_pass': False}, False), 'Supports checked portion')
+        self.assertEqual(survey.comparison(data, 8, {'sirtfi': False, 'eccs_pass': True}, False), 'Differs on checked portion')
+
     def test_identity_signature_and_expiry(self):
         self.assertEqual(survey.principal(identity())['slug'], 'learn')
         for token in ('', 'invalid', identity()+'x', identity(exp=time.time()-60), identity(role='PENDING')):
@@ -54,6 +59,14 @@ class SurveyTests(unittest.TestCase):
         with patch.object(survey, 'load_responses') as reader:
             self.assertIn('Sign in', survey.lookup(args, None)['status'])
             self.assertIn('restricted', survey.lookup(args, dict(role='EDITOR', slug='aarnet'))['status'])
+            reader.assert_not_called()
+
+    def test_project_viewer_cannot_read_private_survey_even_with_nren_link(self):
+        args, _ = web.validate(DATA)
+        with patch.object(survey, 'load_responses') as reader:
+            principal = survey.principal(identity(role='VIEWER', slug='learn'))
+            self.assertIsNone(principal)
+            self.assertNotEqual(survey.lookup(args, principal)['status'], 'available')
             reader.assert_not_called()
 
     def test_target_identifiers_must_match(self):
@@ -199,6 +212,29 @@ class PrivateRunTests(unittest.TestCase):
         self.assertNotIn(b'data-claim',self.client.get('/').data)
 
 
+class AnnualComparisonTests(PrivateRunTests):
+    def signed(self, value, uid='test-user', slug='learn', expiry=None):
+        body=base64.urlsafe_b64encode(json.dumps(dict(uid=uid,slug=slug,exp=expiry or time.time()+60,survey=value)).encode()).decode().rstrip('=')
+        return body+'.'+hmac.new(KEY.encode(),('registry-comparison.'+body).encode(),hashlib.sha256).hexdigest()
+    def test_annual_report_year_and_private_downloads(self):
+        value=dict(status='available',year=2030,source='approved assessment',responses=[response(4)])
+        with patch.object(survey,'load_responses') as reader:
+            jid,headers,result=self.run_job(data={**DATA,'_survey':self.signed(value)},token=identity())
+            reader.assert_not_called()
+        self.assertEqual(result['survey_year'],2030)
+        for kind in ('report','summary','csv','json'):
+            route='/api/runs/'+jid+'/download/'+kind
+            self.assertIn(b'2030',self.client.get(route,headers=headers).data)
+            self.assertEqual(self.client.get(route).status_code,404)
+    def test_signature_binding_expiry_and_baseline(self):
+        args,_=web.validate(DATA);who=survey.principal(identity());value=dict(status='baseline')
+        for token in [self.signed(value)+'x',self.signed(value,uid='other'),self.signed(value,slug='other'),self.signed(value,expiry=time.time()-1)]:
+            with patch.object(survey,'load_responses') as reader:
+                self.assertEqual(survey.lookup(args,who,token)['status'],'Survey data unavailable');reader.assert_not_called()
+        with patch.object(survey,'load_responses',return_value={'learn':[response()]}):self.assertEqual(survey.lookup(args,who,self.signed(value))['year'],2026)
+        with patch.dict(os.environ,NREN_REQUIRE_COMPARISON='true'):self.assertEqual(survey.lookup(args,who)['status'],'Survey data unavailable')
+
+
 @unittest.skipUnless(os.environ.get('NREN_TEST_SURVEY'), 'Set NREN_TEST_SURVEY to test the original private workbook')
 class OriginalWorkbookTests(unittest.TestCase):
     def test_original_responses_and_known_dry_run_counts(self):
@@ -208,8 +244,8 @@ class OriginalWorkbookTests(unittest.TestCase):
         self.assertEqual(sum(map(len,parsed.values())),10)
         self.assertEqual(len(parsed['learn']),2)
         self.assertEqual(survey.describe({'status':'available','responses':parsed['learn']},1)['status'],'available')
-        self.assertEqual(survey.describe({'status':'available','responses':parsed['learn']},5)['status'],'Survey answer unmapped')
-        self.assertEqual(sum(a['level'] is None and bool(a['answer']) for rows in parsed.values() for row in rows for a in row.values()),6)
+        self.assertEqual(survey.describe({'status':'available','responses':parsed['learn']},5)['status'],'Survey responses differ')
+        self.assertEqual(sum(a['level'] is None and bool(a['answer']) for rows in parsed.values() for row in rows for a in row.values()),2)
 
 
 if __name__ == '__main__':

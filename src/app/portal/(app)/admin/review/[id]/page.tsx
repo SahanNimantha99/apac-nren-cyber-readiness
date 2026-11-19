@@ -6,7 +6,8 @@ import { DOMAINS, PUBLIC_CHECKS } from "@/lib/framework-data";
 import { StatusPill } from "@/components/ui";
 import { previousApproved, questionsFor } from "@/lib/portal";
 import { computeAll, getScoringSettings } from "@/lib/scoring";
-import { reviewSubmission } from "../../../../actions/admin";
+import { ReviewForm } from "@/components/ReviewForm";
+import { reviewSubmissionForm } from "../../../../actions/admin";
 import { HelpTip } from "@/components/help";
 
 export const metadata = { title: "Review submission" };
@@ -39,8 +40,8 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
       <div className="grid gap-4 md:grid-cols-[auto_1fr]">
         <div className="card">
           <p className="text-sm text-muted">Index if approved as submitted</p>
-          <p className="text-4xl font-bold tabular-nums text-brand">{est.overall.toFixed(1)}</p>
-          <p className="text-sm">Last approved: {prevScore?.overall.toFixed(1) ?? "—"} <Delta value={prevScore ? est.overall - prevScore.overall : null} /></p>
+          <p className="text-4xl font-bold tabular-nums text-brand">{est.overall?.toFixed(1) ?? "n/a"}</p>
+          <p className="text-sm">Last approved: {prevScore?.overall.toFixed(1) ?? "—"} <Delta value={prevScore && est.overall !== null ? est.overall - prevScore.overall : null} /></p>
         </div>
         <div className="card overflow-x-auto">
           <table className="table">
@@ -50,8 +51,8 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
                 <tr key={d.key}>
                   <td>{d.name}</td>
                   <td className="text-right tabular-nums">{prevDomains?.[d.key]?.toFixed(1) ?? "—"}</td>
-                  <td className="text-right font-semibold tabular-nums">{est.domains[d.key].toFixed(1)}</td>
-                  <td className="text-right"><Delta value={prevDomains ? est.domains[d.key] - prevDomains[d.key] : null} /></td>
+                  <td className="text-right font-semibold tabular-nums">{est.domains[d.key]?.toFixed(1) ?? "—"}</td>
+                  <td className="text-right"><Delta value={prevDomains && est.domains[d.key] !== undefined && prevDomains[d.key] !== undefined ? est.domains[d.key] - prevDomains[d.key] : null} /></td>
                 </tr>
               ))}
             </tbody>
@@ -60,7 +61,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
       </div>
 
       <HelpTip topic="admin-review" />
-      <form action={reviewSubmission} className="space-y-6">
+      <ReviewForm action={reviewSubmissionForm}>
         <input type="hidden" name="submissionId" value={sub.id} />
         <div className="card overflow-x-auto">
           <h2 className="h2">Answers side by side</h2>
@@ -123,7 +124,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
         ) : (
           sub.reviewNote && <p className="card text-sm"><strong>Review note:</strong> {sub.reviewNote}</p>
         )}
-      </form>
+      </ReviewForm>
     </div>
   );
 }

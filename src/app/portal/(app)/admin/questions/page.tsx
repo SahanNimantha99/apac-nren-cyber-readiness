@@ -17,8 +17,7 @@ export default async function Questions({ searchParams }: { searchParams: Promis
       <h1 className="h1">Question bank</h1>
       <HelpTip topic="admin-questions" />
       <p className="max-w-3xl text-sm text-muted">
-        Each year has its own copy of the questions, so past answers keep their original wording. Opening a new round
-        copies the latest year&apos;s questions. Keep question codes and the meaning of levels stable so scores stay comparable.
+        Each year has its own copy of the questions, so past answers keep their original wording. New rounds use the final workbook questions and options. Only help text can be edited here; use the workbook upgrade to convert an older question set.
       </p>
       <nav className="flex gap-2" aria-label="Year">
         {years.map((y) => (
@@ -40,13 +39,13 @@ export default async function Questions({ searchParams }: { searchParams: Promis
                 <div className="mt-4">
                   <ActionForm action={saveQuestion} submitLabel={`Save ${q.code} (${q.year})`} className="space-y-3">
                     <input type="hidden" name="id" value={q.id} />
-                    <div><label className="label">Question</label><textarea name="text" defaultValue={q.text} rows={2} className="input" /></div>
+                    <div><label className="label">Question</label><textarea name="text" readOnly defaultValue={q.text} rows={2} className="input" /></div>
                     <div><label className="label">Help text</label><input name="help" defaultValue={q.help ?? ""} className="input" /></div>
                     <div className="grid gap-2 sm:grid-cols-5">
                       {[1, 2, 3, 4, 5].map((l) => (
                         <div key={l}>
                           <label className="label">Level {l}</label>
-                          <textarea name={`opt_${l}`} rows={3} defaultValue={opts.find((o) => o.level === l)?.label} className="input text-xs" />
+                          <textarea name={`opt_${l}`} readOnly rows={3} defaultValue={opts.find((o) => o.level === l)?.label} className="input text-xs" />
                         </div>
                       ))}
                     </div>

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · APAC NREN Cyber Readiness",
   },
   description:
-    "Cybersecurity readiness benchmark for Asia-Pacific National Research and Education Networks. An ISIF Asia Fellowship project supported by the APNIC Foundation.",
+    "Cybersecurity readiness benchmark for Asia-Pacific National Research and Education Networks. Supported by the APNIC Foundation.",
 };
 
 export const viewport: Viewport = {

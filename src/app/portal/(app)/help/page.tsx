@@ -9,6 +9,7 @@ export const metadata = { title: "Help & guide" };
 
 export default async function Help({ searchParams }: { searchParams: Promise<{ guide?: string }> }) {
   const user = await requireUser();
+  if(user.role === "VIEWER") return <div className="space-y-5"><h1 className="h1">Project viewer guide</h1><p className="card">Your account has read-only access to named NREN results across the project. Choose a year or NREN to see approved scores, recommendations, history and technical check summaries. Download summary CSV files from the results page.</p><p className="card">Named internal results are confidential. Public anonymity settings still apply. This role cannot edit assessments, review submissions, publish results, change users or download raw answers and private evidence.</p><Link href="/portal/viewer" className="btn-primary">View NREN results</Link></div>;
   const isAdmin = user.role === "ADMIN";
   const sp = await searchParams;
   // NREN users see only their guide; admins can switch between both.

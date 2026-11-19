@@ -45,7 +45,7 @@ model User {
   jobTitle       String?
   phone          String?
   passwordHash   String
-  // EDITOR | APPROVER | ADMIN
+  // EDITOR | APPROVER | ADMIN | VIEWER
   role           String    @default("EDITOR")
   // PENDING (signed up, awaiting admin) | ACTIVE | REJECTED | DISABLED
   status         String    @default("PENDING")

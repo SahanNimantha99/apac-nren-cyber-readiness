@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SignupAccessFields } from "@/components/SignupAccessFields";
 import { ActionForm } from "@/components/ActionForm";
 import { db } from "@/lib/db";
 import { signup } from "../../actions/auth";
@@ -11,7 +12,7 @@ export default async function Signup() {
     <div className="card w-full max-w-2xl">
       <h1 className="h2">Request NREN portal access</h1>
       <p className="mt-1 text-sm text-muted">
-        For staff of National Research and Education Networks. The project team checks every request before the
+        For NREN staff and project stakeholders requesting read-only access. The project team checks every request before the
         account is activated, and you will receive an email when it is approved.{" "}
         <Link href="/guide" className="text-brand hover:underline">How the portal works</Link>
       </p>
@@ -37,46 +38,7 @@ export default async function Signup() {
             </div>
           </fieldset>
 
-          <fieldset className="grid gap-4 sm:grid-cols-2">
-            <legend className="mb-2 mt-2 text-sm font-semibold uppercase tracking-wide text-muted">Your NREN</legend>
-            <div className="sm:col-span-2">
-              <label htmlFor="nrenId" className="label">NREN</label>
-              <select id="nrenId" name="nrenId" required className="input" defaultValue="">
-                <option value="" disabled>Choose your NREN…</option>
-                {nrens.map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.name} – {n.fullName} ({n.country})
-                  </option>
-                ))}
-                <option value="NEW">My NREN is not listed (new participant)</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="newNrenName" className="label">If not listed: NREN name</label>
-              <input id="newNrenName" name="newNrenName" className="input" />
-            </div>
-            <div>
-              <label htmlFor="newNrenCountry" className="label">If not listed: country</label>
-              <input id="newNrenCountry" name="newNrenCountry" className="input" />
-            </div>
-            <div className="sm:col-span-2">
-              <span className="label">Access requested</span>
-              <div className="space-y-2 text-sm">
-                <label className="flex gap-2">
-                  <input type="radio" name="role" value="EDITOR" defaultChecked />
-                  <span><strong>Editor</strong>: fill in and update the annual assessment.</span>
-                </label>
-                <label className="flex gap-2">
-                  <input type="radio" name="role" value="APPROVER" />
-                  <span><strong>Approver</strong>: senior staff (CTO/director) who submits on behalf of the NREN and manages editors.</span>
-                </label>
-              </div>
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="note" className="label">Note to the project team (optional)</label>
-              <textarea id="note" name="note" rows={2} className="input" />
-            </div>
-          </fieldset>
+          <SignupAccessFields nrens={nrens.map(({ id, name, fullName, country }) => ({ id, name, fullName, country }))} />
 
           <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="mb-2 mt-2 text-sm font-semibold uppercase tracking-wide text-muted">Password</legend>
@@ -93,7 +55,7 @@ export default async function Signup() {
 
           <label className="flex gap-2 text-sm">
             <input type="checkbox" name="consent" required />
-            <span>I confirm I am authorised by my NREN to provide cybersecurity information for this benchmark.</span>
+            <span>I confirm these details are accurate and I am authorised by my organisation to request this access.</span>
           </label>
         </ActionForm>
       </div>

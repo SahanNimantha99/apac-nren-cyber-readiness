@@ -1,8 +1,7 @@
 import { Clock, Gauge, Lock } from "lucide-react";
 import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { SelfAssessment } from "@/components/SelfAssessment";
-import { db } from "@/lib/db";
-import { questionsFor } from "@/lib/portal";
+import { DOMAINS } from "@/lib/framework-data";
 import { publishedScores, publishedYears, regionalAverage } from "@/lib/public-data";
 import { getScoringSettings } from "@/lib/scoring";
 
@@ -18,8 +17,7 @@ const FACTS = [
 ];
 
 export default async function SelfAssessmentPage() {
-  const latestQ = await db.question.findFirst({ orderBy: { year: "desc" } });
-  const questions = latestQ ? await questionsFor(latestQ.year) : [];
+  const questions = DOMAINS.flatMap((d) => d.questions.map((q) => ({ code: q.code, domainKey: d.key, text: q.text, help: q.help ?? null, options: q.options })));
   const scoring = await getScoringSettings();
   const years = await publishedYears();
   const year = years[years.length - 1] ?? null;
@@ -43,7 +41,7 @@ export default async function SelfAssessmentPage() {
       </PublicPageHeader>
       <div className="container-page py-8 sm:py-10">
         <SelfAssessment
-          questions={questions.map((q) => ({ code: q.code, domainKey: q.domain.key, text: q.text, help: q.help, options: q.opts }))}
+          questions={questions}
           weights={scoring.weights}
           aggregation={scoring.aggregation}
           regional={regional}

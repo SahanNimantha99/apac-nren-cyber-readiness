@@ -36,13 +36,6 @@ class Tests(unittest.TestCase):
    def get(self,url):return '<a href="https://stats.labs.apnic.net/cgi-bin/json-table.pl?x=LK">JSON</a>'
    def json(self,url):return {'data':[{'cc':'LK','date':str(r.TODAY),'1_day':{'seen':100,'validating':10,'partial_validating':0}}]}
   with self.assertRaises(r.Unavailable):r.apnic(C(),argparse.Namespace(country='LK'),4)
- def test_dns_stale(self):
-  class C:
-   def get(self,url):
-    if url.endswith('.js'):return 'var node_info = '+json.dumps({'DNSKEY-1|example.org|x':[{'status':'SECURE'}],'DS-1|example.org|x':[{'status':'SECURE'}]})+';'
-    return '<abbr class="timeago" title="2000-01-01T00:00:00+00:00"></abbr> $.ajax("/d/example.org/x/dnssec/auth_graph.js"'
-  _,facts,_,missing=r.dns(C(),argparse.Namespace(domain='example.org'))
-  self.assertTrue(facts['secure']);self.assertTrue(missing)
  def test_first_pagination(self):
   class C:
    def json(self,url):

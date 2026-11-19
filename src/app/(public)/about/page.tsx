@@ -1,3 +1,4 @@
+import { currentPublicCopy } from "@/lib/public-copy";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, HandCoins, Users } from "lucide-react";
@@ -21,7 +22,7 @@ export default async function About() {
   const verified = await db.nren.count({ where: { active: true, checks: { some: {} } } });
   const named = nrens.map(publicIdentity).filter((n) => n.named);
   const anonCount = nrens.length - named.length;
-  const paragraphs = (page?.body ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const paragraphs = currentPublicCopy(page?.body ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const questions = DOMAINS.reduce((n, d) => n + d.questions.length, 0);
 
   const GLANCE = [
@@ -33,7 +34,7 @@ export default async function About() {
 
   return (
     <>
-      <PublicPageHeader image="banner-globe" eyebrow="ISIF Asia Fellowship · APNIC Foundation" title={page?.title ?? "About the project"} crumb="About" />
+      <PublicPageHeader image="banner-globe" eyebrow="APNIC Foundation" title={page?.title ?? "About the project"} crumb="About" />
 
       <div className="container-page py-12">
         <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr]">
@@ -63,7 +64,7 @@ export default async function About() {
             <Link href="/contact" className="card card-hover group flex items-center gap-4">
               <Image src="/images/roshan-ragel.jpg" alt="" width={600} height={750} sizes="56px" className="h-16 w-14 shrink-0 rounded-xl object-cover" />
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">Project lead</span>
+                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted">Research Fellow</span>
                 <span className="block font-semibold">Prof. Roshan G. Ragel</span>
                 <span className="block text-sm text-muted">Consultant CEO, LEARN</span>
               </span>
@@ -74,7 +75,7 @@ export default async function About() {
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><HandCoins className="h-5 w-5" aria-hidden /></span>
               <div>
                 <h2 className="font-semibold">Funding</h2>
-                <p className="mt-1 text-sm text-muted">Supported by the APNIC Foundation through the ISIF Asia Fellowship programme.</p>
+                <p className="mt-1 text-sm text-muted">Supported by the APNIC Foundation.</p>
               </div>
             </div>
 

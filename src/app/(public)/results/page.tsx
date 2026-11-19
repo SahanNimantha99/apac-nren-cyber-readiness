@@ -1,9 +1,11 @@
+import { currentPublicCopy } from "@/lib/public-copy";
 import { PublicPageHeader } from "@/components/PublicPageHeader";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { LevelCell } from "@/components/scores";
 import { DOMAINS } from "@/lib/framework-data";
-import { publishedScores, publishedYears, regionalAverage } from "@/lib/public-data";
+import { publishedScores, publishedYears, regionalAverage, publicParticipation } from "@/lib/public-data";
 import { overallLevel } from "@/lib/scoring";
 
 export const metadata = { title: "Benchmark results" };
@@ -19,9 +21,13 @@ export default async function Results({ searchParams }: { searchParams: Promise<
     );
   }
 
+  if (!years.includes(year)) notFound();
   const all = await publishedScores(year);
   const prevAll = years.includes(year - 1) ? await publishedScores(year - 1) : [];
-  const countries = [...new Set(all.map((s) => s.country).filter(Boolean))].sort() as string[];
+  const participation = await publicParticipation(year);
+  const unscored = participation.filter(n => !all.some(s => s.nrenId === n.nrenId));
+  const visibleUnscored = sp.country ? unscored.filter(n => n.country === sp.country) : unscored;
+  const countries = [...new Set(participation.map((s) => s.country).filter(Boolean))].sort() as string[];
   const scores = sp.country ? all.filter((s) => s.country === sp.country) : all;
   const avg = regionalAverage(all);
   const round = await db.round.findUnique({ where: { year } });
@@ -32,7 +38,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         image="banner-padlock-net"
       eyebrow="Readiness Benchmark"
       title={`${year} Benchmark results`}
-      intro={<>{all.length} NRENs · Regional average Readiness Index <strong className="text-ink">{avg?.overall.toFixed(0)}</strong>/100</>}
+      intro={<>{all.length} NRENs with published results{avg && <> · Regional average Readiness Index <strong className="text-ink">{avg.overall.toFixed(0)}</strong>/100</>}</>}
     >
         <form className="flex flex-wrap items-end gap-2" method="get">
           <div>
@@ -57,7 +63,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
     </PublicPageHeader>
     <div className="container-page py-10">
 
-      {round?.notes && <p className="card bg-sunken text-sm">{round.notes}</p>}
+      {round?.notes && <p className="card bg-sunken text-sm">{currentPublicCopy(round.notes)}</p>}
       <div className="mt-4 flex flex-wrap gap-3 text-sm">
         <Link href="/results/trends" className="font-semibold text-brand hover:underline">Year-on-year trends →</Link>
         <span className="text-muted">Anonymised NRENs are shown as “NREN A”, “NREN B”… and have no country listed.</span>
@@ -108,6 +114,15 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                 </tr>
               );
             })}
+            {visibleUnscored.map(n => (
+              <tr key={n.nrenId}>
+                <th scope="row" className="bg-paper font-medium">
+                  <Link href={`/results/${n.publicSlug}?year=${year}`} className="text-brand hover:underline">{n.displayName}</Link>
+                  {n.country && <span className="block text-xs font-normal text-muted">{n.country}</span>}
+                </th>
+                <td colSpan={2 + DOMAINS.length} className="text-sm text-muted">{n.message}</td>
+              </tr>
+            ))}
             {avg && !sp.country && (
               <tr className="border-t-2 border-line-strong">
                 <th scope="row" className="bg-sunken">Regional average</th>

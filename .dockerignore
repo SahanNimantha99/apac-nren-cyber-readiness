@@ -8,3 +8,17 @@ storage
 data/private
 prisma/*.db
 *.log
+ui-results
+test-results
+backups
+.backup.env
+deploy-images*.tar
+*.sql
+*.dump
+
+# Regression fixtures are not deployment data.
+tests
+services/registry-checker/test*.py
+scripts/test-registry-proxy.mjs
+**/__pycache__
+*.tsbuildinfo

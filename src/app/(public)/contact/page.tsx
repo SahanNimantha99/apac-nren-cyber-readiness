@@ -27,7 +27,7 @@ export default async function Contact() {
       <PublicPageHeader image="banner-datacenter" eyebrow="Get in touch" title={page?.title ?? "Contact"} />
       <div className="container-page grid gap-8 py-10 lg:grid-cols-[1.15fr_1fr]">
         <section aria-labelledby="lead-heading" className="card p-6 sm:p-8">
-          <p id="lead-heading" className="eyebrow">Project lead</p>
+          <p id="lead-heading" className="eyebrow">Research Fellow</p>
           <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end">
             <Image
               src={LEAD.photo}
@@ -73,6 +73,37 @@ export default async function Contact() {
           </div>
         </div>
       </div>
+      <section aria-labelledby="team-heading" className="container-page pb-10">
+        <h2 id="team-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">Project Team</h2>
+        <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+          <li className="card flex flex-col items-center gap-4 p-6 text-center sm:p-8">
+            <div className="h-[175px] w-[140px] shrink-0 sm:h-[200px] sm:w-[160px]">
+              <Image
+                src="/images/sahan-nimantha.jpg"
+                alt=""
+                width={1200}
+                height={1600}
+                unoptimized
+                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }}
+              />
+            </div>
+            <h3 className="text-lg font-semibold">Sahan Nimantha</h3>
+          </li>
+          <li className="card flex flex-col items-center gap-4 p-6 text-center sm:p-8">
+            <div className="h-[175px] w-[140px] shrink-0 sm:h-[200px] sm:w-[160px]">
+              <Image
+                src="/images/hasindu-sirimanne.jpg"
+                alt=""
+                width={1080}
+                height={1620}
+                unoptimized
+                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center bottom" }}
+              />
+            </div>
+            <h3 className="text-lg font-semibold">Hasindu Sirimanne</h3>
+          </li>
+        </ul>
+      </section>
     </>
   );
 }

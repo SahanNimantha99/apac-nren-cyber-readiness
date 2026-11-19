@@ -73,7 +73,6 @@ export function SiteFooter() {
           <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-footer-muted">Supported by</p>
           <ul className="mt-2 flex flex-wrap gap-2 text-xs">
             <li className="rounded-md border border-footer-line px-2.5 py-1">APNIC Foundation</li>
-            <li className="rounded-md border border-footer-line px-2.5 py-1">ISIF Asia Fellowship</li>
           </ul>
         </div>
         {COLUMNS.map((c) => (

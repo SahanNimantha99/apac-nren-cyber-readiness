@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import path from "path";
 import { db } from "./db";
 import { MAX_UPLOAD_BYTES, putFile } from "./storage";
+import { assertWorkbookBank } from "./workbook-bank";
 import type { Option } from "./framework-data";
 
 export async function openRound() {
@@ -11,6 +12,7 @@ export async function openRound() {
 
 /** Questions for a year; falls back to the most recent earlier year's set. */
 export async function questionsFor(year: number) {
+  await assertWorkbookBank(db, year);
   let qs = await db.question.findMany({ where: { year }, include: { domain: true }, orderBy: [{ domain: { order: "asc" } }, { order: "asc" }] });
   if (!qs.length) {
     const latest = await db.question.findFirst({ where: { year: { lt: year } }, orderBy: { year: "desc" } });

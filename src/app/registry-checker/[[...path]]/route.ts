@@ -1,5 +1,7 @@
 import { createHmac } from "node:crypto";
 import { NextRequest } from "next/server";
+import { db } from "@/lib/db";
+import { comparisonSlug, registryComparison } from "@/lib/registry-comparison";
 import { getCurrentUser } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -16,6 +18,21 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path?: s
   const cookie = request.cookies.get("nren_checker_session");
   if (cookie) headers.set("cookie", `nren_checker_session=${cookie.value}`);
 
+  let postBody: string | undefined;
+  let input: Record<string, unknown> | undefined;
+  const creatingRun = request.method === "POST" && path.join("/") === "api/runs";
+  if (request.method === "POST") {
+    postBody = await request.text();
+    if (Buffer.byteLength(postBody) > 32768) return Response.json({ error: "Request too large" }, { status: 413 });
+    if (creatingRun) {
+      try {
+        const parsed: unknown = JSON.parse(postBody);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+        input = parsed as Record<string, unknown>; delete input._survey;
+        postBody = JSON.stringify(input);
+      } catch { return Response.json({ error: "Invalid form data" }, { status: 400 }); }
+    }
+  }
   try {
     const user = await getCurrentUser();
     const secret = process.env.SESSION_SECRET;
@@ -24,7 +41,17 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path?: s
         uid: user.id, role: user.role, slug: user.nren?.slug ?? null,
         exp: Math.floor(Date.now() / 1000) + 60,
       })).toString("base64url");
-      headers.set("x-nren-identity", `${body}.${createHmac("sha256", secret).update(body).digest("hex")}`);
+      if (creatingRun && input && ["ADMIN", "EDITOR", "APPROVER"].includes(user.role)) {
+        const slug = comparisonSlug(input.name);
+        if (slug) {
+          let survey;
+          try { survey = await registryComparison(db, user, slug); } catch { survey = {status:"Survey data unavailable"}; }
+          const payload = Buffer.from(JSON.stringify({uid:user.id,slug,exp:Math.floor(Date.now()/1000)+60,survey})).toString("base64url");
+          input._survey = `${payload}.${createHmac("sha256",process.env.NREN_SURVEY_SECRET || secret).update(`registry-comparison.${payload}`).digest("hex")}`;
+          postBody = JSON.stringify(input);
+        }
+      }
+      headers.set("x-nren-identity", `${body}.${createHmac("sha256", process.env.NREN_SURVEY_SECRET || secret).update(body).digest("hex")}`);
     }
   } catch {
     // Public checks still work during a portal/database outage. Private runs fail closed.
@@ -35,7 +62,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path?: s
   try {
     const upstream = await fetch(url, {
       method: request.method, headers,
-      body: request.method === "POST" ? await request.text() : undefined,
+      body: postBody,
       redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(30000),
     });
     const responseHeaders = new Headers(upstream.headers);

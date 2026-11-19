@@ -1,6 +1,8 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import type { Prisma } from "@prisma/client";
+import { assertWorkbookBank } from "@/lib/workbook-bank";
 import { randomBytes } from "crypto";
 import path from "path";
 import { revalidatePath } from "next/cache";
@@ -12,7 +14,7 @@ import { emails } from "@/lib/emails";
 import { DOMAINS } from "@/lib/framework-data";
 import { sendMail, sendMailToAll } from "@/lib/mail";
 import { BCRYPT_COST } from "@/lib/passwords";
-import { computeAll, getScoringSettings } from "@/lib/scoring";
+import { computeAll, getScoringSettings, DEFAULT_SCORING } from "@/lib/scoring";
 import { requireUser, revokeSessions } from "@/lib/session";
 import { MAX_UPLOAD_BYTES, putFile } from "@/lib/storage";
 import type { FormState } from "./auth";
@@ -21,7 +23,7 @@ import type { FormState } from "./auth";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
-const ROLES = ["EDITOR", "APPROVER", "ADMIN"];
+const ROLES = ["EDITOR", "APPROVER", "ADMIN", "VIEWER"];
 
 async function admin() {
   return requireUser(["ADMIN"]);
@@ -42,6 +44,16 @@ export async function approveSignup(form: FormData) {
   const me = await admin();
   const user = await db.user.findUniqueOrThrow({ where: { id: str(form, "userId") } });
   if (user.status !== "PENDING") return;
+  const requestedRole = str(form, "role");
+  if (!["EDITOR", "APPROVER", "VIEWER"].includes(requestedRole)) throw new Error("Choose a valid requested role.");
+  if (requestedRole === "VIEWER") {
+    const approved = await db.user.updateMany({ where: { id: user.id, status: "PENDING" }, data: { status: "ACTIVE", role: "VIEWER", nrenId: null } });
+    if (approved.count !== 1) return;
+    await audit(me.id, "user.approved", user.email, { role: "VIEWER", organization: user.requestedNren });
+    await sendMail(user.email, emails.accountApproved(user.name, "the project (read-only Project Viewer access)"));
+    revalidatePath("/portal/admin/users");
+    return;
+  }
   let nrenId = str(form, "nrenId");
   if (nrenId === "NEW") {
     const name = str(form, "newName");
@@ -107,8 +119,8 @@ export async function createUser(_: FormState, form: FormData): Promise<FormStat
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email." };
   if (await db.user.findUnique({ where: { email } })) return { error: "That email already has an account." };
   const role = ROLES.includes(str(form, "role")) ? str(form, "role") : "EDITOR";
-  const nrenId = role === "ADMIN" ? null : str(form, "nrenId") || null;
-  if (role !== "ADMIN" && !nrenId) return { error: "Choose the user's NREN." };
+  const nrenId = ["ADMIN", "VIEWER"].includes(role) ? null : str(form, "nrenId") || null;
+  if (!["ADMIN", "VIEWER"].includes(role) && !nrenId) return { error: "Choose the user's NREN." };
   const nren = nrenId ? await db.nren.findUnique({ where: { id: nrenId } }) : null;
   const { token, hash } = newToken();
   const name = str(form, "name") || email;
@@ -173,16 +185,13 @@ export async function createRound(_: FormState, form: FormData): Promise<FormSta
   return { ok: `${year} round created as a draft. Review its questions, then open it.` };
 }
 
-/** Copies the latest question set to a new year so each year keeps its own version. */
+/** New rounds use the final workbook definition. Existing years are upgraded separately. */
 async function ensureQuestions(year: number) {
-  if (await db.question.count({ where: { year } })) return;
-  const latest = await db.question.findFirst({ where: { year: { lt: year } }, orderBy: { year: "desc" } });
-  if (!latest) return;
-  const qs = await db.question.findMany({ where: { year: latest.year } });
-  for (const q of qs) {
-    await db.question.create({
-      data: { code: q.code, year, domainId: q.domainId, text: q.text, help: q.help, checkKey: q.checkKey, order: q.order, options: q.options },
-    });
+  for (const [i, d] of DOMAINS.entries()) {
+    const domain = await db.domain.upsert({ where: { key: d.key }, create: { key: d.key, name: d.name, description: d.description, order: i }, update: { name: d.name, order: i } });
+    for (const [order, q] of d.questions.entries()) {
+      await db.question.upsert({ where: { code_year: { code: q.code, year } }, update: {}, create: { code: q.code, year, domainId: domain.id, text: q.text, options: JSON.stringify(q.options), help: q.help, checkKey: q.checkKey, order } });
+    }
   }
 }
 
@@ -207,7 +216,10 @@ export async function roundAction(form: FormData) {
     await sendMailToAll(await nrenContactEmails(), emails.roundOpened(round.year, round.deadline));
   }
   if (op === "close") await db.round.update({ where: { id: round.id }, data: { status: "CLOSED" } });
-  if (op === "reopen") await db.round.update({ where: { id: round.id }, data: { status: "OPEN" } });
+  if (op === "reopen") await db.$transaction([
+    db.round.updateMany({where:{status:"OPEN",id:{not:round.id}},data:{status:"CLOSED"}}),
+    db.round.update({where:{id:round.id},data:{status:"OPEN"}}),
+  ]);
   if (op === "deadline") {
     const d = str(form, "deadline");
     await db.round.update({ where: { id: round.id }, data: { deadline: d ? new Date(d) : null } });
@@ -244,16 +256,29 @@ export async function setScorePublished(form: FormData) {
 // ---------------- Review ----------------
 
 /** Recalculates the score for an approved submission and stores it. */
-async function scoreSubmission(submissionId: string) {
-  const sub = await db.submission.findUniqueOrThrow({ where: { id: submissionId }, include: { answers: true, round: true } });
+async function scoreSubmission(submissionId: string, client: Prisma.TransactionClient = db) {
+  const sub = await client.submission.findUniqueOrThrow({ where: { id: submissionId }, include: { answers: true, round: true } });
+  await assertWorkbookBank(client, sub.round.year);
+  if (DOMAINS.flatMap(d=>d.questions).some(q=>!sub.answers.some(a=>a.questionCode===q.code && Number.isInteger(a.level) && a.level>=1 && a.level<=5))) throw new Error("All 19 workbook questions need valid answers before approval.");
   const { weights, aggregation } = await getScoringSettings();
   const s = computeAll(sub.answers, weights, aggregation);
+  if (s.overall === null) throw new Error("Every domain needs an answer before a score can be approved.");
   const data = { overall: s.overall, domainScores: JSON.stringify(s.domains), recommendations: JSON.stringify(s.recommendations) };
-  return db.scoreRecord.upsert({
+  return client.scoreRecord.upsert({
     where: { nrenId_roundId: { nrenId: sub.nrenId, roundId: sub.roundId } },
     create: { ...data, nrenId: sub.nrenId, roundId: sub.roundId, published: sub.round.status === "PUBLISHED", source: sub.round.isBaseline ? "BASELINE_2026" : "PORTAL" },
     update: data,
   });
+}
+
+/** Keep expected review validation failures in the form; redirects/auth failures still propagate. */
+export async function reviewSubmissionForm(_state: FormState, form: FormData): Promise<FormState> {
+  try { await reviewSubmission(form); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (["Choose approve or return.", "Add a comment explaining what needs to change.", "This submission has already been reviewed.", "All 19 workbook questions need valid answers before approval.", "Every domain needs an answer before a score can be approved."].includes(message) || /^Invalid level for [1-7]\.\d\.$/.test(message)) return {error:message};
+    throw error;
+  }
 }
 
 export async function reviewSubmission(form: FormData) {
@@ -263,30 +288,28 @@ export async function reviewSubmission(form: FormData) {
   const note = str(form, "note");
   if (sub.status !== "SUBMITTED") redirect("/portal/admin/review"); // only submissions awaiting review can change
 
-  // Admin may correct a level (e.g. evidence does not support the claimed improvement).
-  for (const a of sub.answers) {
-    const adj = Number(form.get(`adjust_${a.questionCode}`));
-    const verified = form.get(`verified_${a.questionCode}`) === "on";
-    const data: { verified: boolean; level?: number } = { verified };
-    if (adj >= 1 && adj <= 5 && adj !== a.level) data.level = adj;
-    if (data.level !== undefined || verified !== a.verified) {
-      await db.answer.update({ where: { id: a.id }, data });
-      if (data.level !== undefined) await audit(me.id, "answer.adjusted", `${sub.nren.name} ${sub.round.year} ${a.questionCode}`, { from: a.level, to: data.level });
+  if (op !== "approve" && op !== "return") throw new Error("Choose approve or return.");
+  if (op === "return" && !note) throw new Error("Add a comment explaining what needs to change.");
+  const score = await db.$transaction(async (tx) => {
+    await assertWorkbookBank(tx, sub.round.year);
+    const claimed = await tx.submission.updateMany({ where: { id: sub.id, status: "SUBMITTED" }, data: { status: op === "approve" ? "APPROVED" : "RETURNED", reviewedAt: new Date(), reviewedBy: me.id, reviewNote: note || null } });
+    if (claimed.count !== 1) throw new Error("This submission has already been reviewed.");
+    for (const a of sub.answers) {
+      const raw = form.get(`adjust_${a.questionCode}`);
+      const adjusted = raw ? Number(raw) : a.level;
+      if (!Number.isInteger(adjusted) || adjusted < 1 || adjusted > 5) throw new Error(`Invalid level for ${a.questionCode}.`);
+      const verified = form.get(`verified_${a.questionCode}`) === "on";
+      await tx.answer.update({ where: { id: a.id }, data: { level: adjusted, verified } });
+      if (adjusted !== a.level) await tx.auditLog.create({ data: { userId: me.id, action: "answer.adjusted", target: `${sub.nren.name} ${sub.round.year} ${a.questionCode}`, detail: JSON.stringify({ from: a.level, to: adjusted }) } });
     }
-  }
-
+    const result = op === "approve" ? await scoreSubmission(sub.id, tx) : null;
+    await tx.auditLog.create({ data: { userId: me.id, action: op === "approve" ? "assessment.approved" : "assessment.returned", target: `${sub.nren.name} ${sub.round.year}`, detail: JSON.stringify(result ? { overall: result.overall, domains: result.domainScores } : { note }) } });
+    return result;
+  });
   const contacts = await nrenContactEmails([sub.nrenId]);
-  if (op === "approve") {
-    await db.submission.update({ where: { id: sub.id }, data: { status: "APPROVED", reviewedAt: new Date(), reviewedBy: me.id, reviewNote: note || null } });
-    const score = await scoreSubmission(sub.id);
-    await audit(me.id, "assessment.approved", `${sub.nren.name} ${sub.round.year}`, { overall: score.overall, domains: score.domainScores });
-    await sendMailToAll(contacts, emails.submissionApproved(sub.round.year, score.overall, score.published, note));
-  } else if (op === "return") {
-    if (!note) throw new Error("Add a comment explaining what needs to change.");
-    await db.submission.update({ where: { id: sub.id }, data: { status: "RETURNED", reviewedAt: new Date(), reviewedBy: me.id, reviewNote: note } });
-    await audit(me.id, "assessment.returned", `${sub.nren.name} ${sub.round.year}`, note);
-    await sendMailToAll(contacts, emails.submissionReturned(sub.round.year, note));
-  }
+  if (score) await sendMailToAll(contacts, emails.submissionApproved(sub.round.year, score.overall, score.published, note));
+  else await sendMailToAll(contacts, emails.submissionReturned(sub.round.year, note));
+  revalidatePath("/", "layout");
   revalidatePath("/portal/admin/review");
   redirect("/portal/admin/review");
 }
@@ -329,8 +352,13 @@ export async function saveQuestion(_: FormState, form: FormData): Promise<FormSt
   if (round && round.status !== "DRAFT" && form.get("force") !== "on") {
     return { error: `The ${q.year} round is ${round.status.toLowerCase()}. Tick “edit anyway” to change a question already in use.` };
   }
-  const options = [1, 2, 3, 4, 5].map((level) => ({ level, label: str(form, `opt_${level}`) || `Level ${level}` }));
-  await db.question.update({ where: { id: q.id }, data: { text: str(form, "text"), help: str(form, "help") || null, options: JSON.stringify(options) } });
+  const canonical = DOMAINS.flatMap((d) => d.questions).find((item) => item.code === q.code);
+  if (!canonical) return { error: "This question is not in the final workbook." };
+  if (q.text !== canonical.text || JSON.stringify(JSON.parse(q.options).map((o: {level: number; label: string}) => ({level: o.level, label: o.label}))) !== JSON.stringify(canonical.options.map((o) => ({level: o.level, label: o.label})))) {
+    return { error: "Run the workbook upgrade before editing this question. Existing answers must be checked against the final options." };
+  }
+  const options = canonical.options;
+  await db.question.update({ where: { id: q.id }, data: { help: str(form, "help") || null } });
   await audit(me.id, "question.updated", `${q.code} (${q.year})`, { text: str(form, "text"), options });
   revalidatePath("/portal/admin/questions");
   return { ok: `${q.code} (${q.year}) saved.` };
@@ -413,22 +441,18 @@ export async function saveTool(_: FormState, form: FormData): Promise<FormState>
 
 export async function saveScoring(_: FormState, form: FormData): Promise<FormState> {
   const me = await admin();
-  const weights: Record<string, number> = {};
-  for (const d of DOMAINS) {
-    const w = Number(form.get(`w_${d.key}`));
-    if (!(w > 0) || w > 100) return { error: `Weight for ${d.name} must be more than 0 and at most 100.` };
-    weights[d.key] = w;
-  }
-  const aggregation = str(form, "aggregation") === "arithmetic" ? "arithmetic" : "geometric";
-  const value = { weights, aggregation, version: str(form, "version") || "custom", note: str(form, "note") };
+  const value = DEFAULT_SCORING;
   await db.setting.upsert({ where: { key: "scoring" }, create: { key: "scoring", value: JSON.stringify(value) }, update: { value: JSON.stringify(value) } });
   await audit(me.id, "scoring.updated", value.version, value);
 
   if (form.get("recalc") === "on") {
     const subs = await db.submission.findMany({ where: { status: "APPROVED" } });
-    for (const s of subs) await scoreSubmission(s.id);
+    await db.$transaction(async (tx) => {
+      for (const s of subs) await scoreSubmission(s.id, tx);
+    }, { timeout: 120000 });
+    revalidatePath("/", "layout");
     await audit(me.id, "scoring.recalculated", `${subs.length} submissions`);
-    return { ok: `Saved and recalculated ${subs.length} approved submissions. Explain the change on the Framework page.` };
+    return { ok: `Recalculated ${subs.length} approved submissions using the final workbook method.` };
   }
   return { ok: "Saved. Existing scores are unchanged until you recalculate." };
 }

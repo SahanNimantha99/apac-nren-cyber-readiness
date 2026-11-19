@@ -6,7 +6,8 @@
     "country": "Australia",
     "asns": "AS7575, AS7570, AS4738",
     "mainDomain": "aarnet.edu.au",
-    "countryCode": "AU"
+    "countryCode": "AU",
+    "aliases": []
   },
   {
     "slug": "apankr",
@@ -15,7 +16,8 @@
     "country": "South Korea",
     "asns": "AS1237, AS17579, AS9695",
     "mainDomain": "kisti.re.kr",
-    "countryCode": "KR"
+    "countryCode": "KR",
+    "aliases": []
   },
   {
     "slug": "asgc",
@@ -24,7 +26,8 @@
     "country": "Taiwan",
     "asns": "AS9264, AS7539 (TWAREN), AS1659 (TANet)",
     "mainDomain": "twgrid.org",
-    "countryCode": "TW"
+    "countryCode": "TW",
+    "aliases": []
   },
   {
     "slug": "asti",
@@ -33,7 +36,11 @@
     "country": "Philippines",
     "asns": "AS9821",
     "mainDomain": "asti.dost.gov.ph",
-    "countryCode": "PH"
+    "countryCode": "PH",
+    "aliases": [
+      "Advanced Science and Technology Institute (Philippines)",
+      "PREGINET"
+    ]
   },
   {
     "slug": "bdren",
@@ -42,7 +49,10 @@
     "country": "Bangladesh",
     "asns": "AS63961",
     "mainDomain": "bdren.net.bd",
-    "countryCode": "BD"
+    "countryCode": "BD",
+    "aliases": [
+      "Bangladesh Research and Education Network"
+    ]
   },
   {
     "slug": "camren",
@@ -51,7 +61,8 @@
     "country": "Cambodia",
     "asns": "AS139588",
     "mainDomain": "camren.itc.edu.kh",
-    "countryCode": "KH"
+    "countryCode": "KH",
+    "aliases": []
   },
   {
     "slug": "cernet",
@@ -60,7 +71,8 @@
     "country": "China",
     "asns": "AS4538, AS23910 (CERNET2)",
     "mainDomain": "cernet.edu.cn",
-    "countryCode": "CN"
+    "countryCode": "CN",
+    "aliases": []
   },
   {
     "slug": "cstnet",
@@ -69,7 +81,8 @@
     "country": "China",
     "asns": "AS7497, AS37944, AS37951",
     "mainDomain": "cstnet.cn",
-    "countryCode": "CN"
+    "countryCode": "CN",
+    "aliases": []
   },
   {
     "slug": "drukren",
@@ -78,7 +91,8 @@
     "country": "Bhutan",
     "asns": "AS134715, AS59219",
     "mainDomain": "drukren.bt",
-    "countryCode": "BT"
+    "countryCode": "BT",
+    "aliases": []
   },
   {
     "slug": "erdemnet",
@@ -87,7 +101,8 @@
     "country": "Mongolia",
     "asns": "AS10076",
     "mainDomain": "erdemnet.mn",
-    "countryCode": "MN"
+    "countryCode": "MN",
+    "aliases": []
   },
   {
     "slug": "ernetindia",
@@ -96,7 +111,8 @@
     "country": "India",
     "asns": "AS2697",
     "mainDomain": "ernet.in",
-    "countryCode": "IN"
+    "countryCode": "IN",
+    "aliases": []
   },
   {
     "slug": "harnet",
@@ -105,7 +121,8 @@
     "country": "Hong Kong",
     "asns": "AS3662, AS137207 (JUCC)",
     "mainDomain": "jucc.edu.hk",
-    "countryCode": "HK"
+    "countryCode": "HK",
+    "aliases": []
   },
   {
     "slug": "idren",
@@ -114,7 +131,8 @@
     "country": "Indonesia",
     "asns": "AS64302",
     "mainDomain": "idren.id",
-    "countryCode": "ID"
+    "countryCode": "ID",
+    "aliases": []
   },
   {
     "slug": "learn",
@@ -123,7 +141,11 @@
     "country": "Sri Lanka",
     "asns": "AS38229",
     "mainDomain": "learn.ac.lk",
-    "countryCode": "LK"
+    "countryCode": "LK",
+    "aliases": [
+      "Lanka Education And Research Network (LEARN) - Sri Lanka",
+      "Lanka Education And Research Network (LEARN), Sri Lanka"
+    ]
   },
   {
     "slug": "lernet",
@@ -132,7 +154,8 @@
     "country": "Laos",
     "asns": "AS45906",
     "mainDomain": "nuol.edu.la",
-    "countryCode": "LA"
+    "countryCode": "LA",
+    "aliases": []
   },
   {
     "slug": "maffin",
@@ -141,7 +164,10 @@
     "country": "Japan",
     "asns": "AS18125",
     "mainDomain": "affrc.go.jp",
-    "countryCode": "JP"
+    "countryCode": "JP",
+    "aliases": [
+      "MAFFIN(MAFF) / Japan"
+    ]
   },
   {
     "slug": "mmren",
@@ -150,7 +176,8 @@
     "country": "Myanmar",
     "asns": null,
     "mainDomain": "ucsy.edu.mm",
-    "countryCode": "MM"
+    "countryCode": "MM",
+    "aliases": []
   },
   {
     "slug": "myren",
@@ -159,7 +186,8 @@
     "country": "Malaysia",
     "asns": "AS24514",
     "mainDomain": "myren.net.my",
-    "countryCode": "MY"
+    "countryCode": "MY",
+    "aliases": []
   },
   {
     "slug": "nastis",
@@ -168,7 +196,8 @@
     "country": "Vietnam",
     "asns": "AS24175",
     "mainDomain": "vinaren.vn",
-    "countryCode": "VN"
+    "countryCode": "VN",
+    "aliases": []
   },
   {
     "slug": "nia",
@@ -177,7 +206,8 @@
     "country": "South Korea",
     "asns": "AS9270",
     "mainDomain": "koren.kr",
-    "countryCode": "KR"
+    "countryCode": "KR",
+    "aliases": []
   },
   {
     "slug": "nii",
@@ -186,7 +216,11 @@
     "country": "Japan",
     "asns": "AS2907",
     "mainDomain": "nii.ac.jp",
-    "countryCode": "JP"
+    "countryCode": "JP",
+    "aliases": [
+      "National Institute of Informatics, a member of CINJI, Japan",
+      "SINET"
+    ]
   },
   {
     "slug": "nkn",
@@ -195,7 +229,8 @@
     "country": "India",
     "asns": "AS55824",
     "mainDomain": "nkn.in",
-    "countryCode": "IN"
+    "countryCode": "IN",
+    "aliases": []
   },
   {
     "slug": "nren",
@@ -204,7 +239,10 @@
     "country": "Nepal",
     "asns": "AS45170",
     "mainDomain": "nren.net.np",
-    "countryCode": "NP"
+    "countryCode": "NP",
+    "aliases": [
+      "Nepal Research and Education Network, Nepal"
+    ]
   },
   {
     "slug": "pern",
@@ -213,7 +251,10 @@
     "country": "Pakistan",
     "asns": "AS45773",
     "mainDomain": "hec.gov.pk",
-    "countryCode": "PK"
+    "countryCode": "PK",
+    "aliases": [
+      "PERN Pakistan"
+    ]
   },
   {
     "slug": "reannz",
@@ -222,7 +263,10 @@
     "country": "New Zealand",
     "asns": "AS38022",
     "mainDomain": "reannz.co.nz",
-    "countryCode": "NZ"
+    "countryCode": "NZ",
+    "aliases": [
+      "REANNZ New Zealand"
+    ]
   },
   {
     "slug": "singaren",
@@ -231,7 +275,8 @@
     "country": "Singapore",
     "asns": "AS23855",
     "mainDomain": "singaren.net.sg",
-    "countryCode": "SG"
+    "countryCode": "SG",
+    "aliases": []
   },
   {
     "slug": "thairen",
@@ -240,6 +285,9 @@
     "country": "Thailand",
     "asns": "AS24475, AS3836 (ThaiSARN / NECTEC), AS4621 (UniNet)",
     "mainDomain": "nectec.or.th",
-    "countryCode": "TH"
+    "countryCode": "TH",
+    "aliases": [
+      "ThaiREN, Thailand"
+    ]
   }
 ]

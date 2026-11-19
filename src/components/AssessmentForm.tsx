@@ -132,10 +132,10 @@ export function AssessmentForm(props: {
           <div>
             <p className="text-sm font-semibold text-muted">Live preview</p>
             <p className="text-4xl font-bold tabular-nums text-brand">
-              {estimate.overall.toFixed(0)}<span className="text-lg text-muted">/100</span>
+              {estimate.overall?.toFixed(0) ?? "n/a"}<span className="text-lg text-muted">/100</span>
             </p>
-            <p className="text-sm">Level {overallLevel(estimate.overall).level}: {overallLevel(estimate.overall).name}</p>
-            {lastOverall !== null && (
+            <p className="text-sm">{estimate.overall === null ? "Answer at least one question in every domain." : `Level ${overallLevel(estimate.overall).level}: ${overallLevel(estimate.overall).name}`}</p>
+            {lastOverall !== null && estimate.overall !== null && (
               <p className="text-sm text-muted">
                 {lastYear}: {lastOverall.toFixed(0)} ({estimate.overall - lastOverall >= 0 ? "+" : ""}{(estimate.overall - lastOverall).toFixed(1)})
               </p>
@@ -147,8 +147,8 @@ export function AssessmentForm(props: {
               <li key={d.key} className="flex justify-between gap-2">
                 <span className="truncate">{d.name}</span>
                 <span className="tabular-nums">
-                  {estimate.domains[d.key].toFixed(1)}
-                  {lastDomains && lastDomains[d.key] !== undefined && estimate.domains[d.key] !== lastDomains[d.key] && (
+                  {estimate.domains[d.key]?.toFixed(1) ?? "—"}
+                  {estimate.domains[d.key] !== undefined && lastDomains && lastDomains[d.key] !== undefined && estimate.domains[d.key] !== lastDomains[d.key] && (
                     <span className={estimate.domains[d.key] > lastDomains[d.key] ? "text-ok" : "text-bad"}>
                       {" "}{estimate.domains[d.key] > lastDomains[d.key] ? "▲" : "▼"}
                     </span>

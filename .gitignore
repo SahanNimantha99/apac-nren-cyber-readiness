@@ -50,3 +50,14 @@ data/private/
 
 # alternate build folders (tests)
 /.next-*/
+
+# Generated browser regression screenshots and print output
+/test-results/
+
+# Private production backups and image archives
+.backup.env
+backups/
+deploy-images*.tar
+*.dump
+.deploy.lock
+*.tar

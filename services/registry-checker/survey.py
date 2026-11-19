@@ -15,18 +15,7 @@ HERE = Path(__file__).resolve().parent
 CATALOG = json.loads((HERE / 'survey-catalog.json').read_text(encoding='utf-8'))
 OPTIONS = json.loads((HERE / 'survey-options.json').read_text(encoding='utf-8'))
 CODES = {1: '4.1', 2: '4.1', 3: '4.2', 5: '7.1', 6: '7.1', 7: '3.3', 8: '5.2'}
-ALIASES = {
-    'reannz': ['REANNZ New Zealand'],
-    'maffin': ['MAFFIN(MAFF) / Japan'],
-    'asti': ['Advanced Science and Technology Institute (Philippines)', 'PREGINET'],
-    'learn': ['Lanka Education And Research Network (LEARN) - Sri Lanka',
-              'Lanka Education And Research Network (LEARN), Sri Lanka'],
-    'pern': ['PERN Pakistan'],
-    'nii': ['National Institute of Informatics, a member of CINJI, Japan', 'SINET'],
-    'thairen': ['ThaiREN, Thailand'],
-    'bdren': ['Bangladesh Research and Education Network'],
-    'nren': ['Nepal Research and Education Network, Nepal'],
-}
+
 
 
 def norm(value):
@@ -76,7 +65,7 @@ def principal(token):
 
 def match_nren(name):
     matches = [n for n in CATALOG if norm(name) in
-               {norm(v) for v in [n['slug'], n['name'], n['fullName'], *ALIASES.get(n['slug'], [])]}]
+               {norm(v) for v in [n['slug'], n['name'], n['fullName'], *n.get('aliases', [])]}]
     return matches[0] if len(matches) == 1 else None
 
 
@@ -125,7 +114,27 @@ def load_responses(path=None):
         wb.close()
 
 
-def lookup(args, identity):
+def signed_comparison(token, identity, slug):
+    key = setting('NREN_SURVEY_SECRET') or setting('SESSION_SECRET')
+    try:
+        if not isinstance(token, str) or len(token) > 24000 or not key or len(key) < 32: return None
+        body, signature = token.split('.')
+        expected = hmac.new(key.encode(), ('registry-comparison.' + body).encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(signature, expected): return None
+        data = json.loads(base64.urlsafe_b64decode(body + '=' * (-len(body) % 4)))
+        if data.get('uid') != identity.get('uid') or data.get('slug') != slug or not time.time() < data['exp'] <= time.time() + 90: return None
+        value = data['survey']
+        if not isinstance(value, dict) or not isinstance(value.get('status'), str): return None
+        if value['status'] == 'available':
+            if not isinstance(value.get('year'), int) or not isinstance(value.get('responses'), list) or len(value['responses']) != 1: return None
+            for code in set(CODES.values()):
+                answer = value['responses'][0][code]
+                if not isinstance(answer.get('answer'), str) or answer.get('level') not in (None, 1, 2, 3, 4, 5): return None
+        return value
+    except (ValueError, TypeError, KeyError): return None
+
+
+def lookup(args, identity, comparison_token=None):
     if not identity:
         return {'status': 'Sign in to compare survey answers'}
     nren = match_nren(args.name)
@@ -136,6 +145,12 @@ def lookup(args, identity):
     asns = re.findall(r'AS\d+', nren['asns'] or '')
     if args.domain != nren['mainDomain'] or args.country != nren['countryCode'] or (asns and args.asn not in asns):
         return {'status': 'Network details do not match the survey NREN'}
+    if comparison_token is not None:
+        selected = signed_comparison(comparison_token, identity, nren['slug'])
+        if not selected: return {'status': 'Survey data unavailable'}
+        if selected['status'] != 'baseline': return selected
+    elif setting('NREN_REQUIRE_COMPARISON') == 'true':
+        return {'status': 'Survey data unavailable'}
     try:
         responses = load_responses().get(nren['slug'], [])
     except Exception:
@@ -143,7 +158,7 @@ def lookup(args, identity):
         return {'status': 'Survey data unavailable'}
     if not responses:
         return {'status': 'Survey not submitted'}
-    return {'status': 'available', 'responses': responses, 'year': 2026}
+    return {'status': 'available', 'responses': responses, 'year': 2026, 'source': 'original survey'}
 
 
 def describe(survey, number):
@@ -152,6 +167,8 @@ def describe(survey, number):
     if survey['status'] != 'available':
         return {'status': survey['status'], 'answer': '', 'level': None}
     answers = [r[CODES[number]] for r in survey['responses']]
+    if any(a.get('status') for a in answers):
+        return {'status': next(a['status'] for a in answers if a.get('status')), 'answer': '', 'level': None}
     texts = list(dict.fromkeys(a['answer'] for a in answers if a['answer']))
     text = ' | '.join(texts)
     levels = {a['level'] for a in answers}
@@ -195,7 +212,7 @@ def comparison(survey, number, facts, missing):
     elif number == 8:
         if level in (1, 2): expected = {'idp_listed': False}
         if level == 3: expected, partial = {'idp_listed': True}, True
-        if level == 4: expected, partial = {'idp_listed': True, 'sirtfi': True, 'eccs_pass': True}, True
+        if level == 4: expected, partial = {'sirtfi': True}, True
     if expected is None:
         return 'Requires manual comparison'
     if missing or any(k not in facts for k in expected):

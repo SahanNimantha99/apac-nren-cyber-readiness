@@ -25,6 +25,7 @@ export type Mail = { subject: string; text: string; html: string };
 export async function sendMail(to: string, mail: Mail) {
   const t = getTransporter();
   if (!t) {
+    if (process.env.NODE_ENV === "production") { console.error("Email not sent: SMTP_HOST is not configured."); return false; }
     console.log(`\n=== EMAIL to ${to} ===\nSubject: ${mail.subject}\n\n${mail.text}\n=====================\n`);
     return true;
   }

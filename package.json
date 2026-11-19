@@ -14,15 +14,18 @@
     "import:survey": "tsx scripts/import-survey.ts",
     "start:local": "next build && next start",
     "demo": "node scripts/demo.mjs",
-    "checker:register": "tsx scripts/register-checker.ts"
+    "checker:register": "tsx scripts/register-checker.ts",
+    "test:workbook": "node --import tsx --test tests/workbook.test.ts",
+    "test:workbook-db": "node --import tsx --test tests/workbook-db.test.ts",
+    "workbook:upgrade": "node --import tsx scripts/upgrade-workbook.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
     "bcryptjs": "^3.0.2",
     "jose": "^6.1.0",
     "lucide-react": "^1.60.0",
-    "next": "15.5.4",
-    "nodemailer": "^6.9.16",
+    "next": "15.5.29",
+    "nodemailer": "10.3.1",
     "otplib": "^12.0.1",
     "qrcode": "^1.5.4",
     "react": "19.1.0",
@@ -34,12 +37,11 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/nodemailer": "^6.4.17",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.4",
+    "eslint-config-next": "15.5.29",
     "exceljs": "^4.4.0",
     "prisma": "^6.16.2",
     "tailwindcss": "^4",
@@ -48,5 +50,14 @@
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
+  },
+  "overrides": {
+    "postcss": "8.5.32",
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.0"
+    },
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
   }
 }

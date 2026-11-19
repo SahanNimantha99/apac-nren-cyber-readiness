@@ -44,7 +44,7 @@ export function SiteHeader() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Logo />
 
-        <nav aria-label="Main" className="hidden h-full lg:block">
+        <nav aria-label="Main" className="hidden h-full xl:block">
           <ul className="flex h-full items-center gap-0.5 text-sm">
             {NAV.map((n) => {
               const on = active(n.href);
@@ -74,7 +74,7 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-paper text-ink lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-paper text-ink xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -86,7 +86,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-paper lg:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-paper xl:hidden">
           <ul className="container-page grid gap-1 py-3">
             {NAV.map((n) => (
               <li key={n.href}>

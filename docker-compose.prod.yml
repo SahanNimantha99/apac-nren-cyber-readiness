@@ -1,82 +1,121 @@
-# Production on one DigitalOcean droplet: app + PostgreSQL + Caddy (automatic HTTPS).
-# Full steps: docs/DEPLOY.md
-#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Only Caddy publishes a port. Use deploy/compose.sh; never merge the dev Compose file.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+  SESSION_SECRET: ${SESSION_SECRET:?Keep the existing SESSION_SECRET}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Keep the existing ENCRYPTION_KEY}
+  SITE_URL: https://${DOMAIN:?Set DOMAIN}
+  REGISTRY_CHECKER_URL: http://registry-checker:8765
+  MAX_UPLOAD_MB: "10"
+  SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT:-465}
+  SMTP_SECURE: ${SMTP_SECURE:-true}
+  SMTP_USER: ${SMTP_USER:?Set SMTP_USER}
+  SMTP_PASS: ${SMTP_PASS:?Set SMTP_PASS}
+  MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
 services:
-  registry-checker:
-    build: ./services/registry-checker
+  db:
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nren}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-nren_readiness}
+    command: [postgres, -c, shared_buffers=48MB, -c, effective_cache_size=192MB, -c, work_mem=2MB, -c, maintenance_work_mem=32MB, -c, max_connections=20, -c, max_parallel_workers_per_gather=0]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    shm_size: 64m
+    mem_limit: 192m
+    memswap_limit: 384m
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+  registry-checker:
+    image: ${CHECKER_IMAGE:?Set CHECKER_IMAGE}
+    restart: unless-stopped
+    init: true
+    environment:
       NREN_MODE: hosted
-      NREN_SECRET_KEY: ${REGISTRY_CHECKER_SECRET:?Set REGISTRY_CHECKER_SECRET in .env.production}
+      NREN_SECRET_KEY: ${REGISTRY_CHECKER_SECRET:?Keep the checker secret}
+      NREN_SURVEY_SECRET: ${SESSION_SECRET:?Keep SESSION_SECRET}
       NREN_RESULTS_DIR: /data
-      NREN_SURVEY_SECRET: ${SESSION_SECRET:-}
       NREN_SURVEY_FILE: /survey/APAC NREN Cybersecurity Readiness Benchmark 2026.xlsx
+      NREN_REQUIRE_COMPARISON: "true"
+      NREN_JOB_WORKERS: "1"
+      NREN_HTTP_THREADS: "4"
     volumes:
       - checker_data:/data
       - ./data/private:/survey:ro
-    mem_limit: 512m
-
-  app:
-    build: .
-    restart: unless-stopped
-    env_file: .env.production
-    environment:
-      REGISTRY_CHECKER_URL: http://registry-checker:8765
-    volumes:
-      - storage:/app/storage # evidence uploads and tool files (back this up)
-    depends_on:
-      db:
-        condition: service_healthy
-        required: false # not started when you use a managed database
-    mem_limit: 640m
-
-  # One-off admin tasks (seed, survey import). Run with:
-  #   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm tools npx prisma db seed
-  tools:
-    build:
-      context: .
-      target: build
-    profiles: ["tools"]
-    env_file: .env.production
-    volumes:
-      - ./data/private:/app/data/private:ro # survey file and coding, never baked into the image
-
-  # PostgreSQL on the droplet. Enabled by COMPOSE_PROFILES=localdb in .env.production;
-  # remove that line when you move to a managed database.
-  db:
-    image: postgres:16.4-alpine
-    profiles: ["localdb"]
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
+    mem_limit: 192m
+    memswap_limit: 384m
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      retries: 10
-    mem_limit: 256m
-    # No published port: only the app container can reach the database.
-
-  caddy:
-    image: caddy:2.8.4-alpine
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/registry-checker/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging: *logging
+  app:
+    image: ${APP_IMAGE:?Set APP_IMAGE}
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+    init: true
     environment:
-      DOMAIN: ${DOMAIN}
+      <<: *app-env
+      NODE_OPTIONS: --max-old-space-size=256
+      MALLOC_ARENA_MAX: "2"
+    volumes: [storage:/app/storage]
+    depends_on:
+      db: {condition: service_healthy}
+      registry-checker: {condition: service_healthy}
+    mem_limit: 384m
+    memswap_limit: 640m
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 5
+    logging: *logging
+  ops:
+    image: ${OPS_IMAGE:?Set OPS_IMAGE}
+    profiles: [tools]
+    environment:
+      <<: *app-env
+      NODE_OPTIONS: --max-old-space-size=256
+    volumes:
+      - ./data/private:/app/data/private
+      - storage:/app/storage
+    mem_limit: 384m
+    memswap_limit: 768m
+    logging: *logging
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+      GOMEMLIMIT: 48MiB
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
+      - caddy_config:/config
     depends_on:
-      - app
-
+      app: {condition: service_healthy}
+    mem_limit: 64m
+    memswap_limit: 128m
+    logging: *logging
 volumes:
-  checker_data:
   pgdata:
   storage:
+  checker_data:
   caddy_data:
+  caddy_config:

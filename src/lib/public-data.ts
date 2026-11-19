@@ -1,3 +1,4 @@
+import { participationMessage } from "./survey-import-policy";
 import { db } from "./db";
 import { DOMAINS } from "./framework-data";
 
@@ -70,4 +71,14 @@ export function regionalAverage(scores: PublicScore[]) {
     domains[d.key] = scores.reduce((s, x) => s + (x.domains[d.key] ?? 0), 0) / scores.length;
   }
   return { overall: Math.round(overall * 10) / 10, domains };
+}
+
+/** Include unscored NRENs without pretending that an unpublished result means no response. */
+export async function publicParticipation(year: number) {
+  const rows = await db.nren.findMany({
+    where: { active: true, consent: { not: "HIDDEN" } },
+    include: { submissions: { where: { round: { year } }, select: { status: true, submittedAt: true } } },
+    orderBy: { name: "asc" },
+  });
+  return rows.map(n => ({ ...publicIdentity(n), nrenId: n.id, message: participationMessage(n.submissions[0]) })).sort((a, b) => a.displayName.localeCompare(b.displayName));
 }

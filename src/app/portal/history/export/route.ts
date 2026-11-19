@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/session";
 
 export async function GET() {
   const user = await getCurrentUser();
+  if (user?.role === "VIEWER") return new Response("Forbidden", {status:403});
   if (!user?.nrenId) return new Response("Unauthorised", { status: 401 });
   const subs = await db.submission.findMany({
     where: { nrenId: user.nrenId },
