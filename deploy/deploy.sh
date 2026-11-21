@@ -105,7 +105,7 @@ fi
 "${compose[@]}" stop app registry-checker caddy
 migrating=true
 "${compose[@]}" run --rm --no-deps ops npx --no-install prisma migrate deploy
-"${compose[@]}" run --rm --no-deps --user root --entrypoint sh app -c 'chown -R 10001:10001 /app/storage'
+"${compose[@]}" run --rm --no-deps --user root --entrypoint sh ops -c 'chown -R 10001:10001 /app/storage'
 "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 240 registry-checker app caddy
 bash deploy/verify.sh
 if $release; then echo "$sha" > .deployed-revision.next; mv .deployed-revision.next .deployed-revision; rm -f .deploy-review-required; fi
