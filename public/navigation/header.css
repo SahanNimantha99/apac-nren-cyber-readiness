@@ -34,8 +34,56 @@
 @media(min-width:640px){.nh-row{padding-inline:24px}}
 @media(min-width:1024px){.nh-row{padding-inline:32px}}
 @media(min-width:1280px){.nh-desktop{display:flex}.nh-mobile{display:none}}
-@media(max-width:500px){.nh-row{gap:6px}.nh-actions{gap:4px}.nh-account>summary{max-width:clamp(62px,calc(100vw - 275px),142px);padding-inline:6px}}
-@media(max-width:359px){.nh-logo small{display:none}}
+@media (max-width: 500px) {
+  .nh-row {
+    gap: 6px;
+  }
+
+  .nh-logo {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .nh-logo > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nh-logo small {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nh-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .nh-account > summary {
+    max-width: clamp(62px, calc(100vw - 275px), 142px);
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 359px) {
+  .nh-logo {
+    gap: 6px;
+    font-size: 15px;
+  }
+
+  .nh-logo svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nh-logo small {
+    display: none;
+  }
+}
+
 @media print {.nren-header{display:none}}
 
 .nren-header[data-revalidating] :is(.nh-account,.nh-login) {visibility:hidden}
