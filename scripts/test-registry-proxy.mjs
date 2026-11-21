@@ -28,6 +28,7 @@ try {
   const { GET, POST } = await import(pathToFileURL(outfile));
   process.env.SESSION_SECRET = 'test-only-proxy-secret-at-least-32-characters';
   process.env.REGISTRY_CHECKER_URL = 'http://127.0.0.1:8765';
+  const signingSecret = process.env.NREN_SURVEY_SECRET || process.env.SESSION_SECRET;
   let captured;
   globalThis.fetch = async (url, options) => {
     captured = { url: String(url), ...options };
@@ -56,7 +57,7 @@ try {
   globalThis.registryTestUser = { id:'user-1', role:'EDITOR', nren:{slug:'learn'} };
   await POST(request('POST'),context);
   const [body, signature] = captured.headers.get('x-nren-identity').split('.');
-  assert.equal(signature,createHmac('sha256',process.env.SESSION_SECRET).update(body).digest('hex'));
+  assert.equal(signature,createHmac('sha256',signingSecret).update(body).digest('hex'));
   const payload = JSON.parse(Buffer.from(body,'base64url').toString());
   assert.equal(payload.uid,'user-1');
   assert.equal(payload.slug,'learn');
@@ -64,7 +65,7 @@ try {
   assert.ok(payload.exp > Date.now()/1000 && payload.exp < Date.now()/1000+61);
   const forwarded=JSON.parse(captured.body);assert.equal(forwarded.name,'LEARN');
   const [snapshot,signature2]=forwarded._survey.split('.');
-  assert.equal(signature2,createHmac('sha256',process.env.SESSION_SECRET).update('registry-comparison.'+snapshot).digest('hex'));
+  assert.equal(signature2,createHmac('sha256',signingSecret).update('registry-comparison.'+snapshot).digest('hex'));
   assert.equal(JSON.parse(Buffer.from(snapshot,'base64url').toString()).survey.status,'baseline');
   globalThis.registryTestUser=null;
   await POST(new NextRequest('http://localhost:3000/registry-checker/api/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'LEARN',_survey:forwarded._survey})}),context);
