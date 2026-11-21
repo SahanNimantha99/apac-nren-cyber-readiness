@@ -71,7 +71,13 @@ def create_app(result_root=None,runner=None):
         resp.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         return resp
     @app.get('/')
-    def index():return render_template('index.html',csrf=session['csrf'],hosted=hosted,signed_in=bool(g.identity),fields=FIELDS,names=core.NAMES)
+    def index():
+        return render_template(
+            'index.html', csrf=session['csrf'], hosted=hosted, fields=FIELDS, names=core.NAMES,
+            site_shell=request.headers.get('X-Nren-Site-Shell') == '1',
+            viewer_page=request.headers.get('X-Nren-Viewer-Page') == '1',
+            signed_in=bool(g.identity),
+        )
     def owned(jid):
         with lock:
             j=jobs.get(jid)

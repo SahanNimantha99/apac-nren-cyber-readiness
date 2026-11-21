@@ -15,7 +15,11 @@ const nextConfig: NextConfig = {
   // One assessment save can carry several evidence files (each up to MAX_UPLOAD_MB, default 10 MB).
   experimental: { serverActions: { bodySizeLimit: "50mb" } },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The checker links to external registries and posts sign-out to this origin.
+      { source: "/registry-checker", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
+    ];
   },
 };
 

@@ -102,3 +102,5 @@
 @media(max-width:1279px){.site-header .desktop-nav{display:none}.site-header .mobile-only{display:grid}.site-header .wrap{padding-left:24px;padding-right:24px}}
 @media(max-width:639px){.site-header .wrap{padding-left:16px;padding-right:16px}.site-header .nav-actions>.portal-link{display:none}}
 @media(min-width:1280px){#mobile-nav{display:none!important}}
+.site-header .sign-in-link {display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--brand)}
+@media(max-width:639px){.site-header .sign-in-link{display:none}.mobile-account{grid-template-columns:1fr}}

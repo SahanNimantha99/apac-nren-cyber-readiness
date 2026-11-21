@@ -1,0 +1,41 @@
+/* Shared by the public layout and the mounted Flask checker. Keep these selectors
+   scoped because the checker has its own button, link and typography defaults. */
+@font-face {font-family: NrenHeader; src: url("./inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap}
+.nren-header {position:sticky;top:0;z-index:40;border-bottom:1px solid transparent;background:color-mix(in srgb,var(--paper) 70%,transparent);backdrop-filter:blur(8px);color:var(--ink);font:500 14px/20px NrenHeader,system-ui,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
+.nren-header *, .nren-header {box-sizing:border-box}
+.nren-header[data-scrolled], .nren-header:has(details[open]) {background:color-mix(in srgb,var(--paper) 93%,transparent);border-color:var(--line);box-shadow:var(--shadow)}
+.nh-row {height:64px;width:100%;max-width:1152px;padding:0 16px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nren-header a,.nren-header summary,.nren-header button {font:inherit;letter-spacing:normal;color:inherit;text-decoration:none;margin:0;cursor:pointer}
+.nren-header a:hover {text-decoration:none}
+.nren-header svg {display:block;flex:none}
+.nren-header .nh-logo {display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:16px;font-weight:700;line-height:20px}
+.nh-logo svg {width:36px;height:36px}
+.nh-logo small {display:block;color:var(--muted);margin:0;font-weight:500;font-size:12px;line-height:16px}
+.nh-desktop {display:none;height:100%;align-items:center;gap:2px}
+.nren-header .nh-desktop a {position:relative;padding:8px 10px;border-radius:8px;color:var(--muted);white-space:nowrap}
+.nren-header .nh-desktop a[aria-current] {color:var(--brand)}
+.nh-desktop a[aria-current]::after {content:"";position:absolute;bottom:-15px;left:10px;right:10px;height:2px;border-radius:2px;background:linear-gradient(to right,var(--brand),var(--brand-2))}
+.nh-actions {display:flex;align-items:center;gap:8px;min-width:0}
+.nh-actions details {position:relative;margin:0;min-width:0}
+.nren-header summary {list-style:none}
+.nren-header summary::-webkit-details-marker {display:none}
+.nren-header .nh-icon,.nh-account>summary,.nren-header .nh-login {display:inline-flex;align-items:center;justify-content:center;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:0 10px}
+.nren-header .nh-icon {width:36px;padding:0;color:var(--muted);flex:none}
+.nh-account>summary {gap:6px;max-width:150px;font-weight:600}
+.nh-account>summary span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nren-header .nh-login {white-space:nowrap;color:var(--brand-ink);background:var(--brand);border-color:transparent;font-weight:600}
+.nren-header .nh-popover {position:absolute;z-index:2;top:calc(100% + 8px);right:0;width:max-content;min-width:192px;max-width:min(270px,85vw);padding:6px;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-lg);background:var(--paper)}
+.nh-fullname {display:block;padding:6px 10px 9px;margin-bottom:4px;border-bottom:1px solid var(--line);font-weight:600;overflow-wrap:anywhere}
+.nren-header .nh-popover a,.nren-header .nh-popover button {display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:7px 10px;border:none;border-radius:6px;background:transparent;text-align:left;color:var(--ink)}
+.nren-header .nh-popover .nh-portal {font-weight:600;color:var(--brand)}
+.nren-header .nh-popover form {margin:0}
+.nren-header :is(.nh-popover,.nh-desktop) :is(a,button):hover,.nren-header summary:hover,.nren-header .nh-icon:hover {background:var(--sunken);color:var(--ink);filter:none}
+.nren-header :focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+@media(min-width:640px){.nh-row{padding-inline:24px}}
+@media(min-width:1024px){.nh-row{padding-inline:32px}}
+@media(min-width:1280px){.nh-desktop{display:flex}.nh-mobile{display:none}}
+@media(max-width:500px){.nh-row{gap:6px}.nh-actions{gap:4px}.nh-account>summary{max-width:clamp(62px,calc(100vw - 275px),142px);padding-inline:6px}}
+@media(max-width:359px){.nh-logo small{display:none}}
+@media print {.nren-header{display:none}}
+
+.nren-header[data-revalidating] :is(.nh-account,.nh-login) {visibility:hidden}

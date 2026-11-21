@@ -61,3 +61,9 @@ deploy-images*.tar
 *.dump
 .deploy.lock
 *.tar
+
+# Host-only release snapshots include the previous production settings.
+.releases/
+.deployed-revision*
+*.release-next
+.deploy-review-required

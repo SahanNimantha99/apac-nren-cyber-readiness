@@ -1,3 +1,4 @@
+import { SessionChangeNotice } from "@/components/SessionChangeNotice";
 import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
@@ -77,6 +78,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
   return (
     <div className="flex flex-1 flex-col">
+      <SessionChangeNotice />
       <header className="sticky top-0 z-40 h-16 border-b border-line bg-paper/85 backdrop-blur print:hidden">
         <div className="flex h-full items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">

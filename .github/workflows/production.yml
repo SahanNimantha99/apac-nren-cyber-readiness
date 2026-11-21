@@ -1,0 +1,118 @@
+name: Toolkit CI and production release
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: toolkit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nren
+          POSTGRES_PASSWORD: disposable-ci
+          POSTGRES_DB: nren_workbook_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U nren" --health-interval 5s
+          --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://nren:disposable-ci@127.0.0.1:5432/nren_workbook_test
+      SITE_URL: http://127.0.0.1:3000
+      SESSION_SECRET: synthetic-session-secret-only-for-ci-runs
+      ENCRYPTION_KEY: synthetic-encryption-key-only-for-ci-runs
+      NREN_SURVEY_SECRET: synthetic-session-secret-only-for-ci-runs
+      REGISTRY_CHECKER_URL: http://127.0.0.1:8778
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '22', cache: npm}
+      - run: npm ci
+      - name: Install checker test environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/checker-venv"
+          "$RUNNER_TEMP/checker-venv/bin/pip" install -r services/registry-checker/requirements.txt
+          echo "$RUNNER_TEMP/checker-venv/bin" >> "$GITHUB_PATH"
+      - name: Install browser test runtime outside the app
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" playwright@1.56.1
+          "$RUNNER_TEMP/ui/node_modules/.bin/playwright" install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/ui/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - run: bash scripts/ci-test.sh
+
+  images:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions: {contents: read, packages: write}
+    outputs:
+      app: ${{ steps.publish.outputs.app }}
+      ops: ${{ steps.publish.outputs.ops }}
+      checker: ${{ steps.publish.outputs.checker }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: bash scripts/ci-images.sh
+      - name: Publish tested images and capture their digests
+        id: publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          for kind in app ops checker; do
+            image="ghcr.io/${GITHUB_REPOSITORY,,}-$kind"
+            ref="$image:sha-$GITHUB_SHA"
+            docker push "$ref"
+            digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$ref")
+            [[ $digest == "$image@"* && ${digest#*@} =~ ^sha256:[0-9a-f]{64}$ ]]
+            echo "$kind=${digest#*@}" >> "$GITHUB_OUTPUT"
+          done
+
+  deploy:
+    needs: images
+    if: vars.ENABLE_LIGHTSAIL_DEPLOY == 'true'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Apply release to Lightsail
+        env:
+          HOST: ${{ secrets.LIGHTSAIL_HOST }}
+          SSH_KEY: ${{ secrets.LIGHTSAIL_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.LIGHTSAIL_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ needs.images.outputs.app }}
+          OPS: ${{ needs.images.outputs.ops }}
+          CHECKER: ${{ needs.images.outputs.checker }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ $head != "$GITHUB_SHA" ]]; then
+            echo 'Superseded by a newer main revision.'; exit 0
+          fi
+          [[ $HOST =~ ^[[:alnum:]][a-zA-Z0-9.-]*$ ]]
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf -- "$keys"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$keys/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$keys/known_hosts"
+          ssh -T -i "$keys/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
+            -o ConnectTimeout=20 -o ServerAliveInterval=20 -o ServerAliveCountMax=6 \
+            "nren-release@$HOST" "release $GITHUB_SHA $APP $OPS $CHECKER"

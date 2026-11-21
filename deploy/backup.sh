@@ -10,7 +10,8 @@ set -a; source .backup.env; set +a
 restic snapshots --json >/dev/null
 compose=(bash deploy/compose.sh)
 mkdir -p backups
-exec 9>backups/backup.lock
+# A release holds this same lock across backup, migration and verification.
+if ! [[ /proc/$$/fd/9 -ef backups/backup.lock ]]; then exec 9>backups/backup.lock; fi
 flock -n 9 || { echo 'A backup is already running.'; exit 1; }
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 stage="$PWD/backups/$stamp"
@@ -27,10 +28,11 @@ tar czf "$stage/private.tar.gz" -C data/private .
 cp .env.production docker-compose.prod.yml Caddyfile "$stage/"
 "${compose[@]}" images > "$stage/images.txt"
 (cd "$stage" && sha256sum database.dump storage.tar.gz checker.tar.gz private.tar.gz .env.production > SHA256SUMS)
-resume; running=''
+if [[ ${1:-} != --quiesce ]]; then resume; running=''; fi
 # Fixed parent path means restic retention can group successive snapshots.
 restic backup "$stage" --tag nren --host nren-production
 restic check
 # Local plaintext copy no longer needed after successful encrypted upload/check.
 rm -rf -- "$stage"
+running='' # Successful quiesced backup transfers responsibility to the deployer.
 echo 'Encrypted off-server backup completed.'

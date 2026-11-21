@@ -1,5 +1,7 @@
 # apac-nren-cyber-readiness
 
+For local testing and automatic GitHub-to-Lightsail releases, see [Automatic deployment](docs/AUTOMATIC-DEPLOYMENT.md).
+
 Website and portal for the APAC NREN Cybersecurity Readiness Benchmark (ISIF Asia Fellowship, supported by APNIC Foundation).
 
 - **Public site** (no login): Home, About, Framework and method, Benchmark results (yearly, starting with the 2026 Benchmark), NREN scorecards with an embeddable benchmark badge, a free self-assessment, Tools and resources, News, Contact. Light and dark themes.

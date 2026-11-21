@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
+import { accountFor, headerContent, type PublicAccount } from "@/lib/public-navigation";
 import { comparisonSlug, registryComparison } from "@/lib/registry-comparison";
 import { getCurrentUser } from "@/lib/session";
 
@@ -15,6 +16,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path?: s
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  const documentRequest = request.method === "GET" && path.length === 0;
+  let account: PublicAccount = null;
+  if (documentRequest) headers.set("x-nren-site-shell", "1");
   const cookie = request.cookies.get("nren_checker_session");
   if (cookie) headers.set("cookie", `nren_checker_session=${cookie.value}`);
 
@@ -35,6 +39,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path?: s
   }
   try {
     const user = await getCurrentUser();
+    if (documentRequest) {
+      account = accountFor(user);
+      if (user?.role === "VIEWER") headers.set("x-nren-viewer-page", "1");
+    }
     const secret = process.env.SESSION_SECRET;
     if (user && secret && secret.length >= 32) {
       const body = Buffer.from(JSON.stringify({
@@ -70,6 +78,13 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path?: s
     for (const name of ["content-encoding", "content-length", "transfer-encoding", "connection"])
       responseHeaders.delete(name);
     responseHeaders.set("Cache-Control", "no-store");
+    if (documentRequest && upstream.ok && upstream.headers.get("content-type")?.includes("text/html")) {
+      const html = await upstream.text();
+      const slot = "<!--nren-public-header-->";
+      if (!html.includes(slot)) throw new Error("Incompatible checker template");
+      const header = `<header class="nren-header">${headerContent("/registry-checker", account)}</header>`;
+      return new Response(html.replace(slot, () => header), { headers: responseHeaders });
+    }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch {
     return Response.json({ error: "The registry checker is unavailable. Please retry shortly." },

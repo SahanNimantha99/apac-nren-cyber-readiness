@@ -1,3 +1,4 @@
+import { getPublicAccount } from "@/lib/public-session";
 import { currentPublicCopy } from "@/lib/public-copy";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,6 +27,7 @@ const NREN_BENEFITS = [
 ];
 
 export default async function Home() {
+  const account = await getPublicAccount();
   const years = await publishedYears();
   const latest = years[years.length - 1];
   const scores = latest ? await publishedScores(latest) : [];
@@ -303,7 +305,7 @@ export default async function Home() {
           <p className="eyebrow">For NRENs</p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight">Track your readiness every year</h2>
           <p className="mt-4 text-muted">
-            Sign in to the NREN portal to update your answers each year and see your score improve after review.
+            {account ? "Use the portal" : "Sign in to the NREN portal"} to update your answers each year and see your score improve after review.
           </p>
           <ul className="mt-6 space-y-3">
             {NREN_BENEFITS.map((b) => (
@@ -315,7 +317,7 @@ export default async function Home() {
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/portal/signup" className="btn-primary">Request access</Link>
-            <Link href="/portal/login" className="btn-secondary">Sign in</Link>
+            <Link href={account?.href ?? "/portal/login"} className="btn-secondary">{account?.label ?? "Sign in"}</Link>
             <Link href="/guide" className="btn-ghost"><BookOpen className="h-4 w-4" aria-hidden /> How it works</Link>
           </div>
         </div>

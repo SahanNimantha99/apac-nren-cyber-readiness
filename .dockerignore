@@ -22,3 +22,7 @@ services/registry-checker/test*.py
 scripts/test-registry-proxy.mjs
 **/__pycache__
 *.tsbuildinfo
+!prisma/migrations/**/migration.sql
+.releases
+.deployed-revision*
+.deploy-review-required

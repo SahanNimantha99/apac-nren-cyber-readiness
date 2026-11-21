@@ -1,3 +1,4 @@
+import type { PublicAccount } from "@/lib/public-navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUp } from "lucide-react";
@@ -32,7 +33,7 @@ const COLUMNS = [
   },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ account }: { account: PublicAccount }) {
   return (
     <footer className="mt-20 bg-footer text-footer-ink">
       {/* Call to action */}
@@ -81,7 +82,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-footer-muted transition hover:text-footer-ink">{l.label}</Link>
+                  <Link href={l.href === "/portal/login" && account ? account.href : l.href} className="text-footer-muted transition hover:text-footer-ink">{l.href === "/portal/login" && account ? account.label : l.label}</Link>
                 </li>
               ))}
             </ul>
