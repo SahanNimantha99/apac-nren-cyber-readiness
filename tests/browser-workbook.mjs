@@ -55,8 +55,37 @@ try {
  await page.pdf({path:'test-results/self-assessment-print.pdf',format:'A4',printBackground:true});
  await page.emulateMedia({media:'screen'});
  await page.getByRole('button',{name:'Start again',exact:true}).click();
- await page.setViewportSize({width:390,height:844});
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
+await page.setViewportSize({ width: 390, height: 844 });
+
+await page.evaluate(async () => {
+  await document.fonts.ready;
+  await new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  );
+});
+
+const mobile = await page.evaluate(() => ({
+  viewport: window.innerWidth,
+  htmlWidth: document.documentElement.scrollWidth,
+  bodyWidth: document.body.scrollWidth,
+  overflowingElements: [...document.querySelectorAll("body *")]
+    .filter(el => el.getBoundingClientRect().right > innerWidth + 2)
+    .slice(0, 15)
+    .map(el => ({
+      tag: el.tagName,
+      className: String(el.className).slice(0, 100),
+      right: Math.round(el.getBoundingClientRect().right)
+    }))
+}));
+
+console.log("MOBILE LAYOUT:", JSON.stringify(mobile, null, 2));
+
+assert.equal(
+  mobile.htmlWidth > mobile.viewport,
+  false,
+  "Mobile page must not overflow horizontally"
+);
+
  await page.screenshot({path:'test-results/self-assessment-mobile.png',fullPage:true});
  // Seven answers, one in each domain: provisional overall is valid.
  for(let i=0;i<7;i++){await page.locator('fieldset').first().locator('label').nth(2).click();await page.getByRole('button',{name:i===6?'See my results':/^Next:/}).click();}
