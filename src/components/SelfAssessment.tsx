@@ -104,7 +104,7 @@ function Stepper({
   step, go, domainDone, answered, total,
 }: { step: number; go: (i: number) => void; domainDone: (k: string) => boolean; answered: number; total: number }) {
   return (
-    <nav aria-label="Assessment progress" className="card p-4 print:hidden sm:p-5">
+    <nav aria-label="Assessment progress" className="card min-w-0 max-w-full overflow-hidden p-4 print:hidden sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <p className="font-semibold">
           {step < RESULTS ? <>Domain {step + 1} of {DOMAINS.length}: {DOMAINS[step].name}</> : "Your results"}
@@ -114,7 +114,7 @@ function Stepper({
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered} aria-label="Questions answered">
         <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2 transition-all" style={{ width: `${(answered / total) * 100}%` }} />
       </div>
-      <ol className="mt-4 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+      <ol className="mt-4 flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
         {DOMAINS.map((d, i) => {
           const done = domainDone(d.key);
           const current = i === step;
