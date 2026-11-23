@@ -205,6 +205,7 @@ model Tool {
 }
 
 model NewsPost {
+  candidate   NewsCandidate?
   id          String   @id @default(cuid())
   slug        String   @unique
   title       String
@@ -233,4 +234,109 @@ model AuditLog {
   target    String?
   detail    String?
   createdAt DateTime @default(now())
+}
+
+enum NewsReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+model NewsSource {
+  id String @id @default(cuid())
+  name String
+  url String @unique
+  category String
+  priority Int @default(5)
+  enabled Boolean @default(true)
+  removed Boolean @default(false)
+  failureSince DateTime?
+  lastError String?
+  candidates NewsCandidate[]
+}
+
+model NewsSettings {
+  id Int @id @default(1)
+  enabled Boolean @default(true)
+  intervalHours Int @default(24)
+  dailyLimit Int @default(10)
+  freshnessDays Int @default(7)
+  requestedAt DateTime?
+  nextRun DateTime @default(now())
+}
+
+model NewsRun {
+  id String @id @default(cuid())
+  startedAt DateTime @default(now())
+  finishedAt DateTime?
+  status String @default("RUNNING")
+  trigger String
+  added Int @default(0)
+  errors Json @default("[]")
+  candidates NewsCandidate[]
+  @@index([startedAt])
+}
+
+model NewsTombstone {
+  sourceId String
+  urlKey String @id
+  titleKey String @unique
+  guidKey String? @unique
+  collectedAt DateTime
+  @@index([collectedAt])
+}
+
+model NewsCandidate {
+  pendingSince DateTime?
+  guidKey String? @unique
+  tags String[] @default([])
+  relatedIds String[] @default([])
+  id String @id @default(cuid())
+  status NewsReviewStatus @default(PENDING)
+  sourceId String
+  source NewsSource @relation(fields:[sourceId], references:[id])
+  runId String
+  run NewsRun @relation(fields:[runId], references:[id])
+  publisher String
+  originalUrl String
+  urlKey String @unique
+  titleKey String @unique
+  originalTitle String
+  originalSummary String
+  title String
+  summary String
+  category String
+  image String
+  publishedAt DateTime
+  collectedAt DateTime @default(now())
+  digestedAt DateTime?
+  revised Int @default(0)
+  similarIds String[] @default([])
+  postId String? @unique
+  post NewsPost? @relation(fields:[postId], references:[id], onDelete:SetNull)
+  @@index([status,collectedAt])
+}
+
+model NewsDelivery {
+  id String @id @default(cuid())
+  event String
+  userId String
+  subject String
+  body String
+  state String @default("QUEUED")
+  attempts Int @default(0)
+  firstAttempt DateTime?
+  address String?
+  sender String?
+  retryAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  sentAt DateTime?
+  @@unique([event,userId])
+  @@index([state,retryAt])
+}
+
+model MailUsage {
+  day String @id
+  attempts Int @default(0)
 }

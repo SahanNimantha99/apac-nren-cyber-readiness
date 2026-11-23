@@ -17,11 +17,16 @@
     "checker:register": "tsx scripts/register-checker.ts",
     "test:workbook": "node --import tsx --test tests/workbook.test.ts",
     "test:workbook-db": "node --import tsx --test tests/workbook-db.test.ts",
-    "workbook:upgrade": "node --import tsx scripts/upgrade-workbook.ts"
+    "workbook:upgrade": "node --import tsx scripts/upgrade-workbook.ts",
+    "test": "node --import tsx --test tests/workbook.test.ts tests/registry-comparison.test.ts tests/download-url.test.ts tests/survey-import.test.ts tests/tool-kind.test.ts tests/public-navigation.test.ts tests/news-feed.test.ts tests/news-render.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
     "bcryptjs": "^3.0.2",
+    "entities": "4.5.0",
+    "html-to-text": "10.0.1",
+    "htmlparser2": "10.1.0",
+    "ipaddr.js": "2.5.0",
     "jose": "^6.1.0",
     "lucide-react": "^1.60.0",
     "next": "15.5.29",
@@ -30,12 +35,14 @@
     "qrcode": "^1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "rss-parser": "3.13.0",
     "server-only": "^0.0.1",
     "zod": "^4.1.11"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@types/html-to-text": "9.0.4",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19",

@@ -1,4 +1,5 @@
 import "server-only";
+import { reserveMail } from "./security-news/mail-budget";
 import nodemailer, { type Transporter } from "nodemailer";
 
 // Outgoing email over SMTP. Production uses Resend (smtp.resend.com, see
@@ -30,10 +31,11 @@ export async function sendMail(to: string, mail: Mail) {
     return true;
   }
   try {
+    if (process.env.SMTP_HOST?.toLowerCase() === "smtp.resend.com" && !(await reserveMail(false))) return false;
     await t.sendMail({ from: process.env.MAIL_FROM ?? "no-reply@localhost", to, subject: mail.subject, text: mail.text, html: mail.html });
     return true;
-  } catch (e) {
-    console.error(`Email to ${to} failed:`, (e as Error).message);
+  } catch {
+    console.error("Email delivery failed.");
     return false;
   }
 }

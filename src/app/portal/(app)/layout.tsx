@@ -14,9 +14,10 @@ async function navFor(role: string): Promise<NavGroup[]> {
   const help: NavGroup = { title: "Support", items: [{ href: "/portal/help", label: "Help & guide", icon: "help" }] };
   if (role === "VIEWER") return [{ title: "Project viewer", items: [{href:"/portal/viewer",label:"NREN results & history",icon:"reports"}] }, help];
   if (role === "ADMIN") {
-    const [pending, queue] = await Promise.all([
+    const [pending, queue, news] = await Promise.all([
       db.user.count({ where: { status: "PENDING" } }),
       db.submission.count({ where: { status: "SUBMITTED" } }),
+      db.newsCandidate.count({ where: { status: "PENDING" } }),
     ]);
     return [
       {
@@ -40,6 +41,7 @@ async function navFor(role: string): Promise<NavGroup[]> {
       {
         title: "Site",
         items: [
+          { href: "/portal/admin/news", label: "Cybersecurity news", icon: "content", badge: news },
           { href: "/portal/admin/content", label: "Content & tools", icon: "content" },
           { href: "/portal/admin/reports", label: "Reports", icon: "reports" },
           { href: "/portal/admin/audit", label: "Audit log", icon: "audit" },

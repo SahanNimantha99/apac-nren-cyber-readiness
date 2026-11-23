@@ -378,6 +378,7 @@ export async function savePage(_: FormState, form: FormData): Promise<FormState>
 export async function saveNews(_: FormState, form: FormData): Promise<FormState> {
   const me = await admin();
   const id = str(form, "id");
+  if (id && await db.newsCandidate.count({ where: { postId: id } })) return { error: "Manage this article in Cybersecurity News." };
   if (form.get("delete") === "on" && id) {
     await db.newsPost.delete({ where: { id } });
     await audit(me.id, "news.deleted", id);
