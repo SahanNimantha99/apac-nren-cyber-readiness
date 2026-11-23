@@ -33,9 +33,20 @@ try {
   await context.addCookies([{ name: "nren_session", value: jwt, url: site.origin }]);
   const page = await context.newPage();
   const url = site.origin + "/portal/admin/news?q=" + marker + "&category=Research";
-  await page.goto(url);
+  const response = await page.goto(url);
+  assert.equal(response?.status(), 200, `News queue returned ${response?.status()} at ${page.url()}`);
+  assert.equal(new URL(page.url()).pathname, "/portal/admin/news", `Admin session redirected to ${page.url()}`);
   const selectAll = page.getByRole("checkbox", { name: "Select all on this page" });
-  assert.equal(await page.getByRole("checkbox", { name: new RegExp("^Select " + marker) }).count(), 2);
+  const researchRows = page.getByRole("checkbox", { name: new RegExp("^Select " + marker) });
+  // Server-rendered queue content may arrive after the initial page load in slow CI browsers.
+  // Waiting for the second row also distinguishes slow rendering from an empty queue.
+  try {
+    await researchRows.nth(1).waitFor({ state: "attached", timeout: 20_000 });
+  } catch (error) {
+    const body = (await page.locator("body").innerText()).slice(0, 1200);
+    throw new Error(`Expected two filtered news rows; found ${await researchRows.count()} at ${page.url()}. Page text: ${body}`, { cause: error });
+  }
+  assert.equal(await researchRows.count(), 2);
   await selectAll.check();
   await page.getByText("2 selected", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Delete selected", exact: true }).click();
