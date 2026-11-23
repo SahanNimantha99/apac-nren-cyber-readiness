@@ -61,7 +61,7 @@ export default async function Content() {
   const [pages, tools, news] = await Promise.all([
     db.page.findMany({ orderBy: { key: "asc" } }),
     db.tool.findMany({ orderBy: [{ category: "asc" }, { sortOrder: "asc" }] }),
-    db.newsPost.findMany({ orderBy: { publishedAt: "desc" } }),
+    db.newsPost.findMany({ where: { candidate: null }, orderBy: { publishedAt: "desc" } }),
   ]);
 
   return (
@@ -93,7 +93,7 @@ export default async function Content() {
       </section>
 
       <section>
-        <h2 className="h2">News</h2>
+        <h2 className="h2">Project updates</h2>
         <ul className="mt-4 space-y-3">
           <li>
             <details className="card border-dashed">

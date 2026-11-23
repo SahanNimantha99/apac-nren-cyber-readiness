@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Award, BookOpen, CheckCircle2, ClipboardList, Gauge, Radar } from "lucide-react";
 import { BenchmarkBadge } from "@/components/BenchmarkBadge";
 import { domainIcon } from "@/components/domain-icons";
+import { cybersecurityNews, projectUpdates } from "./news/queries";
 import { NewsCard } from "@/components/news";
 import { CYBER_STATS, FACTS_CHECKED, INCIDENTS } from "@/lib/cyber-facts";
 import { db } from "@/lib/db";
@@ -32,7 +33,7 @@ export default async function Home() {
   const latest = years[years.length - 1];
   const scores = latest ? await publishedScores(latest) : [];
   const avg = regionalAverage(scores);
-  const news = await db.newsPost.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" }, take: 3 });
+  const [news, cyberNews] = await Promise.all([projectUpdates(3), cybersecurityNews(3)]);
   const verified = await db.nren.count({ where: { active: true, checks: { some: {} } } });
   const round = latest ? await db.round.findUnique({ where: { year: latest } }) : null;
   const lvl = avg ? overallLevel(avg.overall) : null;
@@ -348,6 +349,21 @@ export default async function Home() {
               {news.map((n) => (
                 <li key={n.id}><NewsCard post={n} /></li>
               ))}
+            </ul>
+          </div>
+        </section>
+      )}
+      {cyberNews.length > 0 && (
+        <section aria-labelledby="cyber-news-heading" className="border-t border-line">
+          <div className="container-page pt-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="cyber-news-heading" className="text-3xl font-bold tracking-tight">Cybersecurity News</h2>
+              <Link href="/news?tab=cybersecurity" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                All cybersecurity news <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-5 md:grid-cols-3">
+              {cyberNews.map((post) => <li key={post.id}><NewsCard post={post} /></li>)}
             </ul>
           </div>
         </section>

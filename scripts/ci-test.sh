@@ -8,9 +8,9 @@ npx --no-install prisma generate
 npx --no-install prisma migrate deploy
 python -m unittest discover -s services/registry-checker
 python -m unittest discover -s tests -p 'test_*.py'
-node --import tsx --test tests/{workbook,registry-comparison,download-url,survey-import,tool-kind,public-navigation}.test.ts
+npm test
 node scripts/test-registry-proxy.mjs
-node --import tsx --test --test-concurrency=1 tests/{release4-baseline-db,survey-import-db,workbook-db}.test.ts
+node --import tsx --test --test-concurrency=1 tests/{news-db,release4-baseline-db,survey-import-db,workbook-db}.test.ts
 npm run build
 npx --no-install tsc --noEmit
 python tests/serve-checker-fixture.py &
@@ -21,6 +21,8 @@ trap 'kill "$app_pid" "$checker" 2>/dev/null || true' EXIT
 curl -fsS --retry 30 --retry-delay 2 --retry-connrefused "$SITE_URL/api/health" >/dev/null
 curl -fsSL --retry 10 --retry-connrefused "$SITE_URL/registry-checker/" >/dev/null
 node tests/http-public-account.mjs
+node tests/http-news.mjs
+node tests/browser-news-management.mjs
 node --import tsx tests/browser-workbook.mjs
 node tests/browser-viewer.mjs
 node tests/browser-auth.mjs
