@@ -18,7 +18,7 @@
     "test:workbook": "node --import tsx --test tests/workbook.test.ts",
     "test:workbook-db": "node --import tsx --test tests/workbook-db.test.ts",
     "workbook:upgrade": "node --import tsx scripts/upgrade-workbook.ts",
-    "test": "node --import tsx --test tests/workbook.test.ts tests/registry-comparison.test.ts tests/download-url.test.ts tests/survey-import.test.ts tests/tool-kind.test.ts tests/public-navigation.test.ts tests/news-feed.test.ts tests/news-render.test.ts"
+    "test": "node --import tsx --test tests/workbook.test.ts tests/registry-comparison.test.ts tests/download-url.test.ts tests/survey-import.test.ts tests/tool-kind.test.ts tests/public-navigation.test.ts tests/news-feed.test.ts tests/news-render.test.ts tests/download-analytics.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",

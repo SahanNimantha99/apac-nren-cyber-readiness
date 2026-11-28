@@ -43,6 +43,7 @@ async function navFor(role: string): Promise<NavGroup[]> {
         items: [
           { href: "/portal/admin/news", label: "Cybersecurity news", icon: "content", badge: news },
           { href: "/portal/admin/content", label: "Content & tools", icon: "content" },
+          { href: "/portal/admin/download-analytics", label: "Tool download analytics", icon: "reports" },
           { href: "/portal/admin/reports", label: "Reports", icon: "reports" },
           { href: "/portal/admin/audit", label: "Audit log", icon: "audit" },
         ],

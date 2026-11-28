@@ -7,14 +7,17 @@ import { activeAdmin, moderate, ReviewError } from "@/lib/security-news/review";
 import { feedURL, isCategory } from "@/lib/security-news/feed";
 
 const path = "/portal/admin/news";
-function finish(message: string): never {
+function invalidateNews() {
   revalidatePath(path);
   revalidatePath("/portal/admin");
   revalidatePath("/news", "layout");
   revalidatePath("/");
+}
+function finish(message: string): never {
+  invalidateNews();
   redirect(path + "?msg=" + encodeURIComponent(message));
 }
-export async function reviewAction(form: FormData) {
+async function applyReview(form: FormData): Promise<string> {
   const user = await requireUser(["ADMIN"]);
   let message;
   try {
@@ -25,7 +28,16 @@ export async function reviewAction(form: FormData) {
         ? error.message
         : "Unable to save review. Refresh and try again.";
   }
-  finish(message);
+  return message;
+}
+export async function reviewAction(form: FormData) {
+  finish(await applyReview(form));
+}
+// Dialog submissions use an explicit result instead of an App Router redirect.
+export async function reviewDialogAction(form: FormData): Promise<string> {
+  const message = await applyReview(form);
+  invalidateNews();
+  return message;
 }
 export async function configAction(form: FormData) {
   const user = await requireUser(["ADMIN"]);

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { ToolRequestLink } from "@/components/ToolRequestLink";
 import Link from "next/link";
 import { ArrowRight, Clock, Download, ExternalLink, FileText, Gauge, Lock, Package, ShieldCheck } from "lucide-react";
 import { PublicPageHeader } from "@/components/PublicPageHeader";
@@ -28,9 +30,9 @@ function ToolAction({ t, primary = false }: { t: Tool; primary?: boolean }) {
   const external = t.url.startsWith("http");
   const Icon = internal ? ArrowRight : external ? ExternalLink : Download;
   return (
-    <a href={`/tools/${t.slug}/download`} className={primary ? "btn-primary" : "btn-secondary"} rel="noopener">
+    <ToolRequestLink href={`/tools/${t.slug}/download?request=${randomUUID()}`} className={primary ? "btn-primary" : "btn-secondary"}>
       {checker ? "Open checker" : internal ? "Start now" : external ? "Open" : "Download"} <Icon className="h-4 w-4" aria-hidden />
-    </a>
+    </ToolRequestLink>
   );
 }
 

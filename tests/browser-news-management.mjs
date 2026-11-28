@@ -65,8 +65,38 @@ try {
   await selectAll.check();
   await page.getByText("1 selected", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Delete selected", exact: true }).click();
-  await dialog.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByText(/1 article\(s\) deleted\./).first().waitFor();
+  // Verify the exact selection before submitting the destructive action.
+  await dialog.waitFor({ state: "visible" });
+  assert.ok((await dialog.innerText()).includes(marker + "-1"));
+  assert.equal(await dialog.locator('input[name="id"]').count(), 1);
+  assert.equal(await dialog.locator('input[name="id"]').inputValue(), ids[1]);
+  const actionEvents = [];
+  const record = (event) => { if (actionEvents.length < 30) actionEvents.push(event); };
+  const safePath = (url) => new URL(url).pathname;
+  page.on("request", req => {
+    if (req.method() === "POST") record({ type: "POST", path: safePath(req.url()) });
+  });
+  page.on("response", res => {
+    if (res.request().method() === "POST") record({ type: "response", path: safePath(res.url()), status: res.status() });
+  });
+  page.on("requestfailed", req => {
+    if (req.method() === "POST") record({ type: "failed", path: safePath(req.url()), error: req.failure()?.errorText });
+  });
+  page.on("pageerror", error => record({ type: "pageerror", message: error.message.slice(0, 300) }));
+  try {
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await page.getByText(/1 article\(s\) deleted\./).first().waitFor();
+  } catch (error) {
+    const state = await db.newsCandidate.findMany({ where: { id: { in: ids } }, select: { id: true, status: true, revised: true } });
+    const tombstones = await db.newsTombstone.count({ where: { titleKey: marker + "-1" } });
+    const notice = await page.getByRole("status").allTextContents().catch(() => []);
+    const body = await page.locator("body").innerText({ timeout: 3000 }).catch(() => "Unavailable");
+    console.error("News deletion diagnostics:", JSON.stringify({
+      url: page.url(), targetId: ids[1], targetStillExists: state.some(row => row.id === ids[1]),
+      remainingFixtures: state, tombstones, notice, actionEvents, pageText: body.slice(0, 2000),
+    }, null, 2));
+    throw error;
+  }
   assert.equal(await db.newsCandidate.count({ where: { id: { in: ids } } }), 2);
   assert.equal(await db.newsCandidate.findUnique({ where: { id: ids[1] } }), null);
   assert.equal(await db.newsTombstone.count({ where: { titleKey: marker + "-1" } }), 1);

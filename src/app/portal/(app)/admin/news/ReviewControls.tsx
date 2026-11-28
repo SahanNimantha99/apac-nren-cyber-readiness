@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
-import { reviewAction } from "@/app/portal/actions/security-news";
+import { reviewDialogAction } from "@/app/portal/actions/security-news";
 
 type Story = { id: string; revised: number; title: string; status: string };
 type Operation = "delete" | "reject" | "restore" | "unpublish";
@@ -97,7 +97,12 @@ export function ReviewControls({ rows, children }: { rows: Story[]; children: Re
           <h2 id={heading} className="h2">{management[decision.op][0]} {decision.rows.length === 1 ? "this story" : `these ${decision.rows.length} stories`}?</h2>
           <p className="mt-3 text-sm text-muted">{management[decision.op][1]}</p>
           <ul className="my-3 max-h-36 list-inside list-disc overflow-y-auto text-sm">{decision.rows.map(row => <li key={row.id}>{row.title}</li>)}</ul>
-          <form action={reviewAction} className="flex flex-wrap gap-2">
+          <form action={async (form) => {
+            const message = await reviewDialogAction(form);
+            // Use a real document navigation so the server-rendered notice cannot
+            // be lost in a competing App Router refresh or redirect transition.
+            window.location.assign("/portal/admin/news?msg=" + encodeURIComponent(message));
+          }} className="flex flex-wrap gap-2">
             <input type="hidden" name="op" value={decision.op} /><input type="hidden" name="confirm" value="yes" />
             {decision.rows.map(row => <span key={row.id} hidden><input type="hidden" name="id" value={row.id} /><input type="hidden" name="revised" value={row.revised} /></span>)}
             <button type="button" autoFocus className="btn-secondary" onClick={() => dialog.current?.close()}>Cancel</button>
