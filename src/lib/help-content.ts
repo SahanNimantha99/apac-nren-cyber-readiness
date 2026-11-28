@@ -121,6 +121,7 @@ export const NREN_GUIDE: Guide = {
     {
       id: "privacy",
       title: "8. Privacy and security",
+      link: { href: "/privacy", label: "Tool access privacy notice" },
       tips: [
         "Use your own account; never share passwords or authenticator codes.",
         "Upload only what is needed as evidence, and remove personal data from documents where possible.",

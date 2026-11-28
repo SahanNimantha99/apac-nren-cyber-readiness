@@ -39,6 +39,7 @@ model Nren {
 }
 
 model User {
+  toolAccess ToolAccess[]
   id             String    @id @default(cuid())
   email          String    @unique
   name           String
@@ -187,6 +188,7 @@ model VerificationCheck {
 // ---------- Public content ----------
 
 model Tool {
+  toolAccess ToolAccess[]
   id          String   @id @default(cuid())
   slug        String   @unique
   title       String
@@ -339,4 +341,43 @@ model NewsDelivery {
 model MailUsage {
   day String @id
   attempts Int @default(0)
+}
+
+// Snapshot fields preserve attribution while optional relations follow account and tool deletion.
+model ToolAccess {
+  id String @id @default(cuid())
+  requestKey String? @unique
+  at DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  ipExpiresAt DateTime? @db.Timestamptz(3)
+  toolId String?
+  tool Tool? @relation(fields: [toolId], references: [id], onDelete: SetNull)
+  toolKey String
+  toolName String
+  kind String
+  authenticated Boolean
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  accountKey String?
+  name String?
+  email String?
+  nren String?
+  role String?
+  ip String?
+  countryCode String?
+  country String?
+  region String?
+  city String?
+  browser String?
+  browserVersion String?
+  os String?
+  osVersion String?
+  device String
+  @@index([at, id])
+  @@index([accountKey, at])
+  @@index([toolKey, at])
+  @@index([country, at])
+  @@index([ip])
+  @@index([ipExpiresAt])
+  @@index([expiresAt])
 }

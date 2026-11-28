@@ -94,6 +94,7 @@ export function SiteFooter({ account }: { account: PublicAccount }) {
       <div className="border-t border-footer-line">
         <div className="container-page flex flex-col gap-3 py-5 text-xs text-footer-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} APAC NREN Cybersecurity Readiness Benchmark. Content licensed CC BY 4.0; website source code is open source.</p>
+          <Link href="/privacy" className="hover:underline">Tool access privacy</Link>
           <a href="#main" className="inline-flex items-center gap-1.5 font-medium hover:text-footer-ink">
             Back to top <ArrowUp className="h-3.5 w-3.5" aria-hidden />
           </a>
