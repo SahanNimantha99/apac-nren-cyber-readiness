@@ -1,0 +1,1 @@
+All 27 catalog NRENs can run all eight checks, regardless of survey participation: RPKI coverage, route origin validation, domain DNSSEC, country DNSSEC context, FIRST, APCERT, Trusted Introducer and eduGAIN. Public registry findings support the assessment; they do not change workbook scores. Reports retain evidence and uncertainty.

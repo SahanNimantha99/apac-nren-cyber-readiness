@@ -39,6 +39,9 @@ model Nren {
 }
 
 model User {
+  aiConversations AiConversation[]
+  aiUses AiUsage[]
+  aiBlocked Boolean @default(false)
   toolAccess ToolAccess[]
   id             String    @id @default(cuid())
   email          String    @unique
@@ -380,4 +383,81 @@ model ToolAccess {
   @@index([ip])
   @@index([ipExpiresAt])
   @@index([expiresAt])
+}
+
+model AiSettings {
+  id Int @id
+  enabled Boolean @default(false)
+  mode String @default("FREE")
+  profiles Json
+  freeKey String?
+  paidKey String?
+  budgetCents Int @default(0)
+  approvedBy String?
+  approvedAt DateTime?
+  revision Int @default(0)
+  retentionDays Int @default(90)
+  retryAfter DateTime?
+}
+
+model AiConversation {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields:[ownerId], references:[id], onDelete:Cascade)
+  title String
+  updatedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  messages AiMessage[]
+  @@index([ownerId,updatedAt])
+}
+
+model AiMessage {
+  id String @id @default(cuid())
+  conversationId String
+  conversation AiConversation @relation(fields:[conversationId],references:[id],onDelete:Cascade)
+  question String
+  answer String @default("")
+  sources Json
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  @@index([conversationId,createdAt])
+}
+
+model AiUsage {
+  id String @id
+  userId String?
+  user User? @relation(fields:[userId],references:[id],onDelete:SetNull)
+  mode String
+  model String
+  status String
+  tokens Int
+  input Int?
+  output Int?
+  reasoning Int?
+  costMicros BigInt
+  createdAt DateTime @default(now())
+  finishedAt DateTime?
+  expiresAt DateTime
+  @@index([createdAt])
+  @@index([userId,createdAt])
+  @@index([status,expiresAt])
+  @@index([mode,createdAt])
+}
+
+model AiDocument {
+  id String @id
+  title String
+  url String
+  hash String
+  indexedAt DateTime @default(now())
+  sections AiSection[]
+}
+
+model AiSection {
+  id String @id
+  documentId String
+  document AiDocument @relation(fields:[documentId],references:[id],onDelete:Cascade)
+  label String
+  body String
+  @@index([documentId])
 }

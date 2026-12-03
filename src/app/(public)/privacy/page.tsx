@@ -31,6 +31,8 @@ export default function Privacy() {
         </a>{" "}
         to ask about a record or request deletion.
       </p>
+      <h2 className="h2">Portal AI assistant</h2>
+      <p>When enabled, the assistant sends your question, a limited recent conversation window and public toolkit excerpts to Groq. Keep secrets and confidential organizational information out of chat. Chats are private to their owner in the portal and expire after the configured inactivity period, initially 90 days. You can delete them in conversation history. Administrators can review usage metadata for 180 days. Backups expire on the existing backup schedule.</p>
     </article>
   );
 }
