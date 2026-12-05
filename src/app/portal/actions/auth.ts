@@ -28,18 +28,16 @@ const signupSchema = z
     nrenId: z.string().optional(),
     newNrenName: z.string().trim().max(120).optional(),
     newNrenCountry: z.string().trim().max(80).optional(),
-    role: z.enum(["EDITOR", "APPROVER", "VIEWER"]),
-    organization: z.string().trim().max(200).optional(),
+    role: z.enum(["EDITOR", "APPROVER"], { error: "Choose Editor or Approver." }),
     note: z.string().trim().max(1000).optional(),
     password: passwordSchema,
     confirm: z.string(),
     consent: z.literal("on", { message: "Please confirm you are authorised to request this access." }),
   })
   .refine((d) => d.password === d.confirm, { message: "Passwords do not match.", path: ["confirm"] })
-  .refine((d) => d.role === "VIEWER" || (d.nrenId && d.nrenId !== "NEW") || (d.newNrenName && d.newNrenCountry), {
+  .refine((d) => (d.nrenId && d.nrenId !== "NEW") || (d.newNrenName && d.newNrenCountry), {
     message: "Choose your NREN, or enter its name and country.",
-  })
-  .refine(d => d.role !== "VIEWER" || ((d.organization?.length ?? 0) >= 2 && !!d.note?.trim()), { message: "Enter your organisation and reason for requesting Project Viewer access." });
+  });
 
 async function registerFailure(user: { id: string; email: string; failedLogins: number }) {
   const updated = await db.user.update({where:{id:user.id},data:{failedLogins:{increment:1}}});
@@ -59,10 +57,9 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (await db.user.findUnique({ where: { email: d.email } })) {
     return { error: "An account with this email already exists. Try signing in or resetting your password." };
   }
-  const viewer = d.role === "VIEWER";
   const isNew = !d.nrenId || d.nrenId === "NEW";
-  const nren = viewer || isNew ? null : await db.nren.findUnique({ where: { id: d.nrenId } });
-  if (!viewer && !isNew && !nren) return { error: "Choose your NREN from the list." };
+  const nren = isNew ? null : await db.nren.findUnique({ where: { id: d.nrenId } });
+  if (!isNew && !nren) return { error: "Choose your NREN from the list." };
 
   const user = await db.user.create({
     data: {
@@ -73,17 +70,17 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
       role: d.role,
       status: "PENDING", // cannot sign in until an admin approves
       nrenId: nren?.id ?? null,
-      requestedNren: viewer ? d.organization! : isNew ? `${d.newNrenName} (${d.newNrenCountry})` : null,
+      requestedNren: isNew ? `${d.newNrenName} (${d.newNrenCountry})` : null,
       signupNote: d.note || null,
       passwordHash: await bcrypt.hash(d.password, BCRYPT_COST),
     },
   });
-  await audit(user.id, "user.signup", user.email, { role: d.role, nren: viewer ? d.organization : nren?.name ?? d.newNrenName });
+  await audit(user.id, "user.signup", user.email, { role: d.role, nren: nren?.name ?? d.newNrenName });
 
   const admins = await db.user.findMany({ where: { role: "ADMIN", status: "ACTIVE" }, select: { email: true } });
   await sendMailToAll(
     admins.map((a) => a.email),
-    emails.newSignupForAdmin({ name: d.name, email: d.email, jobTitle: d.jobTitle, nren: viewer ? d.organization! : nren?.name ?? `${d.newNrenName} (${d.newNrenCountry}, new)`, role: d.role }),
+    emails.newSignupForAdmin({ name: d.name, email: d.email, jobTitle: d.jobTitle, nren: nren?.name ?? `${d.newNrenName} (${d.newNrenCountry}, new)`, role: d.role }),
   );
   await sendMail(d.email, emails.signupReceived(d.name, d.role));
   redirect("/portal/signup/done");

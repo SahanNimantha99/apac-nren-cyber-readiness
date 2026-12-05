@@ -12,7 +12,7 @@ export default async function Signup() {
     <div className="card w-full max-w-2xl">
       <h1 className="h2">Request NREN portal access</h1>
       <p className="mt-1 text-sm text-muted">
-        For NREN staff and project stakeholders requesting read-only access. The project team checks every request before the
+        For authorised NREN staff requesting portal access. The project team checks every request before the
         account is activated, and you will receive an email when it is approved.{" "}
         <Link href="/guide" className="text-brand hover:underline">How the portal works</Link>
       </p>

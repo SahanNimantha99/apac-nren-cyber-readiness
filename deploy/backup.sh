@@ -22,7 +22,7 @@ trap resume EXIT
 # Brief maintenance window makes DB and evidence files a consistent backup.
 "${compose[@]}" stop app registry-checker
 "${compose[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner --no-acl' > "$stage/database.dump"
-"${compose[@]}" run --rm --no-deps --user root --entrypoint tar app czf - -C /app/storage . > "$stage/storage.tar.gz"
+"${compose[@]}" run --rm --no-deps --user root --entrypoint tar ops czf - -C /app/storage . > "$stage/storage.tar.gz"
 "${compose[@]}" run --rm --no-deps --user root --entrypoint tar registry-checker czf - -C /data . > "$stage/checker.tar.gz"
 tar czf "$stage/private.tar.gz" -C data/private .
 cp .env.production docker-compose.prod.yml Caddyfile "$stage/"
