@@ -8,7 +8,7 @@ export const fields = {
   rpd: ["Requests per rolling 24 hours", 800, 10000000],
   tpm: ["Tokens per rolling minute", 6000, 1000000000],
   tpd: ["Tokens per rolling 24 hours", 160000, 2000000000],
-  userDaily: ["Questions per user per 24 hours", 5, 1000000],
+  userDaily: ["Questions per account per personal quota window", 5, 1000000],
   concurrency: ["Simultaneous generations", 1, 64],
   chars: ["Characters per question", 2000, 16000],
   input: ["Maximum input tokens", 2500, 65000],
@@ -55,6 +55,10 @@ export class AssistantError extends Error {
   }
 }
 export function safeQuestion(text: string) {
+  const unrelated = /\b(?:dating|relationship advice|girlfriend|boyfriend|horoscope|astrology|celebrity|gossip|football|cricket|basketball|sports scores?|recipe|cooking|bake a|movie|film recommendations?|pop songs?|weight loss|meal plan)\b/i;
+  const technical = /\b(?:cybersecurity|security|network(?:ing)?|dns(?:sec)?|privacy|phishing|malware|scam|fraud|toolkit|nren|server|linux|infrastructure|vulnerability|forensics|firewall|automation|database|protocol|configuration)\b/i;
+  if (unrelated.test(text) && !technical.test(text))
+    throw new AssistantError("I can help with cybersecurity, networking and the APAC NREN toolkit. What technical question can I help with?");
   if (!text.trim() || text.includes(String.fromCharCode(0)))
     throw new AssistantError("Enter a question.");
   if (

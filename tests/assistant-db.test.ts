@@ -204,6 +204,7 @@ test("atomic admissions and account upgrade on the existing Groq key", async () 
       where: { id: 1 },
       data: {
         ...original,
+        audience: original.audience as Prisma.InputJsonValue,
         profiles: original.profiles as Prisma.InputJsonValue,
       },
     });

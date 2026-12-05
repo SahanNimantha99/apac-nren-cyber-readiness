@@ -31,7 +31,8 @@ export default function Privacy() {
         </a>{" "}
         to ask about a record or request deletion.
       </p>
-      <h2 className="h2">Portal AI assistant</h2>
+      <h2 className="h2">AI assistant</h2>
+      <p>Starting a public chat sets a signed, HTTP-only cookie that grants access to that browser’s guest conversations. The default guest session lasts seven days. Clearing the cookie ends access. To limit abuse, the service stores keyed hashes of the guest identifier and an approximate network prefix. Shared networks may share a quota. The assistant does not record raw IP addresses. Guest transcripts expire after the configured inactivity period. Guest usage identifiers are cleared during maintenance after the longer of seven days or the guest retention period.</p>
       <p>When enabled, the assistant sends your question, a limited recent conversation window and public toolkit excerpts to Groq. Keep secrets and confidential organizational information out of chat. Chats are private to their owner in the portal and expire after the configured inactivity period, initially 90 days. You can delete them in conversation history. Administrators can review usage metadata for 180 days. Backups expire on the existing backup schedule.</p>
     </article>
   );

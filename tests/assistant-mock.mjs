@@ -52,7 +52,7 @@ globalThis.fetch = async function (input, init) {
             choices: [
               {
                 delta: { content: " Review the evidence." },
-                finish_reason: "stop",
+                finish_reason: question.includes("sample shortened explanation") ? "length" : "stop",
               },
             ],
             x_groq: {

@@ -23,7 +23,7 @@ export function install() {
       response: ServerResponse;
     };
     delete request.headers[peerHeader];
-    if (!request.url?.startsWith("/tools/") || peers.size >= 4096) return;
+    if ((!request.url?.startsWith("/tools/") && request.url?.split("?")[0] !== "/api/assistant") || peers.size >= 4096) return;
     const handle = randomUUID(),
       forwarded = request.headers["x-forwarded-for"];
     peers.set(handle, {

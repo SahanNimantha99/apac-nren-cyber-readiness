@@ -1,3 +1,4 @@
+import { StoryDates } from "./StoryDates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { repairDraft, previewTicket } from "@/lib/security-news/review";
@@ -9,7 +10,7 @@ export async function Maintenance({ requestedPage, userId }: { requestedPage: nu
   const total = await db.newsCandidate.count({ where });
   const last = Math.max(1, Math.ceil(total / 20));
   const page = Math.min(requestedPage, last);
-  const rows = await db.newsCandidate.findMany({ where, orderBy: [{ collectedAt: "desc" }, { id: "asc" }], take: 20, skip: (page - 1) * 20 });
+  const rows = await db.newsCandidate.findMany({ where, orderBy: [{ publishedAt: "desc" }, { id: "asc" }], take: 20, skip: (page - 1) * 20 });
   const proposals = rows.flatMap(row => {
     const change = repairDraft(row);
     return change ? [{ row, change }] : [];
@@ -19,7 +20,7 @@ export async function Maintenance({ requestedPage, userId }: { requestedPage: nu
     <p className="max-w-3xl text-sm text-muted">Preview corrections for unedited, pending stories using their stored source text. Published stories and previously edited stories are excluded. Older imports may lack paragraph breaks, registration links or complete sentences. Open the original article to check missing details before editing a story.</p>
     <p className="font-medium">{proposals.length} proposed {proposals.length === 1 ? "change" : "changes"} among {rows.length} eligible stories on this page</p>
     {proposals.map(({ row, change }) => <article key={row.id} className="card">
-      <h3 className="font-semibold">{row.title}</h3><p className="mt-1 text-sm text-muted">{row.publisher}</p>
+      <h3 className="font-semibold">{row.title}</h3><p className="mt-1 text-sm text-muted">{row.publisher}</p><StoryDates {...row} />
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div><h4 className="text-sm font-semibold">Current</h4><p className="mt-1 max-h-52 overflow-auto whitespace-pre-line text-sm">{row.summary || "No summary"}</p>
           <p className="mt-2 text-xs text-muted">{row.category} · {row.tags.join(", ") || "No relevance tags"}</p></div>

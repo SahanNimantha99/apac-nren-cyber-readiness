@@ -321,6 +321,7 @@ model NewsCandidate {
   postId String? @unique
   post NewsPost? @relation(fields:[postId], references:[id], onDelete:SetNull)
   @@index([status,collectedAt])
+  @@index([status, publishedAt(sort: Desc), id])
 }
 
 model NewsDelivery {
@@ -386,6 +387,10 @@ model ToolAccess {
 }
 
 model AiSettings {
+  publicEnabled Boolean @default(false)
+  widgetEnabled Boolean @default(true)
+  audience Json @default("{}")
+
   id Int @id
   enabled Boolean @default(false)
   mode String @default("FREE")
@@ -402,12 +407,14 @@ model AiSettings {
 
 model AiConversation {
   id String @id @default(cuid())
-  ownerId String
-  owner User @relation(fields:[ownerId], references:[id], onDelete:Cascade)
+  guestId String?
+  ownerId String?
+  owner User? @relation(fields:[ownerId], references:[id], onDelete:Cascade)
   title String
   updatedAt DateTime @default(now())
   createdAt DateTime @default(now())
   messages AiMessage[]
+  @@index([guestId,updatedAt])
   @@index([ownerId,updatedAt])
 }
 
@@ -424,6 +431,13 @@ model AiMessage {
 }
 
 model AiUsage {
+  providerError Boolean @default(false)
+  guestId String?
+  networkKey String?
+  anonymous Boolean @default(false)
+  @@index([guestId,createdAt])
+  @@index([networkKey,createdAt])
+  @@index([anonymous,createdAt])
   id String @id
   userId String?
   user User? @relation(fields:[userId],references:[id],onDelete:SetNull)
@@ -460,4 +474,17 @@ model AiSection {
   label String
   body String
   @@index([documentId])
+}
+
+model AiAccessHold {
+  subject String @id
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model AiLimitDay {
+  day       DateTime @db.Date
+  anonymous Boolean
+  denied    Int      @default(0)
+  @@id([day, anonymous])
 }

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { audience, audienceAdmission, type Guest } from "./audience";
 import { db } from "../db";
 import {
   AssistantError,
@@ -56,12 +57,32 @@ export async function retrieve(
               "would",
               "could",
               "this",
-              "you", "me", "it", "more", "thoroughly", "explain", "please",
-              "elaborate", "expand", "clarify", "further", "again", "detail",
-              "details", "tell", "continue", "give", "show", "example", "examples",
+              "you",
+              "me",
+              "it",
+              "more",
+              "thoroughly",
+              "explain",
+              "please",
+              "elaborate",
+              "expand",
+              "clarify",
+              "further",
+              "again",
+              "detail",
+              "details",
+              "tell",
+              "continue",
+              "give",
+              "show",
+              "example",
+              "examples",
             ].includes(w),
         )
-        .flatMap((w) => [w, ...(Object.hasOwn(expansions, w) ? [expansions[w]] : [])]),
+        .flatMap((w) => [
+          w,
+          ...(Object.hasOwn(expansions, w) ? [expansions[w]] : []),
+        ]),
     ),
   ].slice(0, 30);
   const question = text.match(/\b[1-7]\.[1-9]\b/)?.[0];
@@ -73,10 +94,12 @@ export async function retrieve(
  ORDER BY (s.label LIKE ${"%· Q" + question + " ·%"}) DESC, ts_rank_cd(to_tsvector('english',s.label || ' ' || s.body),q) DESC,s.id LIMIT ${limit}`;
 }
 export async function reserve(
-  userId: string,
+  userId: string | null,
   id: string,
   question: string,
   conversationId?: string,
+  guest?: Guest,
+  continuation?: string,
 ) {
   safeQuestion(question);
   return db.$transaction(
@@ -93,11 +116,37 @@ export async function reserve(
           !(s.approvedBy && s.approvedAt && s.budgetCents > 0))
       )
         throw unavailable();
-      const user = await tx.user.findFirst({
-        where: { id: userId, status: "ACTIVE", aiBlocked: false },
-        select: { id: true },
-      });
-      if (!user) throw unavailable();
+      const controls = audience(s.audience);
+      if (
+        !userId &&
+        (!guest || !s.publicEnabled || controls.pauseUntil > Date.now())
+      )
+        throw new AssistantError(
+          "Public access is currently unavailable. Sign in to use the portal assistant.",
+          401,
+        );
+      const owner = userId
+        ? { ownerId: userId }
+        : { ownerId: null, guestId: guest!.guestId };
+      const user =
+        userId &&
+        (await tx.user.findFirst({
+          where: { id: userId, status: "ACTIVE", aiBlocked: false },
+          select: { id: true },
+        }));
+      if (userId && !user) throw unavailable();
+      if (
+        await tx.aiAccessHold.findFirst({
+          where: {
+            subject: userId || guest!.guestId,
+            expiresAt: { gt: new Date() },
+          },
+        })
+      )
+        throw new AssistantError(
+          "Assistant access is temporarily restricted.",
+          403,
+        );
       if (question.length > p.chars)
         throw new AssistantError(
           "Shorten your question to the configured message limit.",
@@ -119,8 +168,13 @@ export async function reserve(
         ? await tx.aiConversation.findFirst({
             where: {
               id: conversationId,
-              ownerId: userId,
-              updatedAt: { gte: new Date(+now - s.retentionDays * 86400000) },
+              ...owner,
+              updatedAt: {
+                gte: new Date(
+                  +now -
+                    (guest ? controls.guestDays : s.retentionDays) * 86400000,
+                ),
+              },
             },
             include: {
               messages: { orderBy: { createdAt: "desc" }, take: p.history },
@@ -136,8 +190,31 @@ export async function reserve(
       )
         throw new AssistantError("An answer is already in progress.", 409);
       const history = recent?.messages || [];
-      const docs = await retrieve(tx, retrievalQuestion(question, history), p.sections);
-      const { turns, sources } = buildContext(question, history, docs, p.input);
+      if (
+        continuation &&
+        (!recent ||
+          recent.messages[0]?.id !== continuation ||
+          history[0].status !== "LIMIT")
+      )
+        throw new AssistantError(
+          "Only the latest shortened answer can be continued.",
+          409,
+        );
+      if (continuation) question = "Continue";
+
+      const docs = await retrieve(
+        tx,
+        retrievalQuestion(question, history),
+        p.sections,
+      );
+      const { turns, sources } = buildContext(
+        continuation
+          ? "Continue the preceding answer from its ending without repeating it."
+          : question,
+        history,
+        docs,
+        p.input,
+      );
       if (bound(turns) > p.input)
         throw new AssistantError(
           "This question exceeds the input token allowance. Shorten it and try again.",
@@ -164,7 +241,7 @@ export async function reserve(
           429,
         );
       if (
-        u >= p.userDaily ||
+        (userId && controls.period === 24 && u >= p.userDaily) ||
         d._count >= p.rpd ||
         (d._sum.tokens || 0) + tokens > p.tpd
       )
@@ -183,6 +260,26 @@ export async function reserve(
           where: { mode: "PAID", createdAt: { gte: new Date(first - 120000) } },
           _sum: { costMicros: true },
         });
+        if (guest) {
+          const publicSpend = await tx.aiUsage.aggregate({
+            where: {
+              anonymous: true,
+              mode: "PAID",
+              createdAt: { gte: new Date(first - 120000) },
+            },
+            _sum: { costMicros: true },
+          });
+          if (
+            (publicSpend._sum.costMicros ?? BigInt(0)) + charge >
+            BigInt(s.budgetCents) *
+              BigInt(100) *
+              BigInt(100 - controls.reserved)
+          )
+            throw new AssistantError(
+              "The public monthly budget has been reached.",
+              429,
+            );
+        }
         if (
           (spent._sum.costMicros ?? BigInt(0)) + charge >
           BigInt(s.budgetCents) * BigInt(10000)
@@ -192,13 +289,14 @@ export async function reserve(
             429,
           );
       }
+      await audienceAdmission(tx, userId, guest, controls, p, tokens, now);
       const convo = recent
         ? await tx.aiConversation.update({
             where: { id: recent.id },
             data: { updatedAt: now },
           })
         : await tx.aiConversation.create({
-            data: { ownerId: userId, title: question.slice(0, 72) },
+            data: { ...owner, title: question.slice(0, 72) },
           });
       await tx.aiMessage.create({
         data: { id, conversationId: convo.id, question, sources },
@@ -207,6 +305,9 @@ export async function reserve(
         data: {
           id,
           userId,
+          anonymous: !!guest,
+          guestId: guest?.guestId,
+          networkKey: guest?.networkKey,
           mode,
           model: p.model,
           status: "RUNNING",

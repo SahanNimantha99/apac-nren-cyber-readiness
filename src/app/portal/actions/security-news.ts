@@ -1,4 +1,5 @@
 "use server";
+import { queueHref } from "@/lib/security-news/queue-order";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
@@ -13,9 +14,9 @@ function invalidateNews() {
   revalidatePath("/news", "layout");
   revalidatePath("/");
 }
-function finish(message: string): never {
+function finish(message: string, context?: unknown): never {
   invalidateNews();
-  redirect(path + "?msg=" + encodeURIComponent(message));
+  redirect(queueHref(context,message));
 }
 async function applyReview(form: FormData): Promise<string> {
   const user = await requireUser(["ADMIN"]);
@@ -31,7 +32,7 @@ async function applyReview(form: FormData): Promise<string> {
   return message;
 }
 export async function reviewAction(form: FormData) {
-  finish(await applyReview(form));
+  finish(await applyReview(form),form.get("queue"));
 }
 // Dialog submissions use an explicit result instead of an App Router redirect.
 export async function reviewDialogAction(form: FormData): Promise<string> {

@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { decrypt } from "@/lib/crypto";
-import { getCurrentUser } from "@/lib/session";
+import { guestId, networkKey } from "@/lib/assistant/guest";
+import { audience } from "@/lib/assistant/audience";
+import { profiles } from "@/lib/assistant/policy";
+import { getCurrentUser, readSession } from "@/lib/session";
 import { reserve } from "@/lib/assistant/admission";
 import { AssistantError, cost } from "@/lib/assistant/policy";
 import { groq, ProviderLimit, type Usage } from "@/lib/assistant/provider";
@@ -10,6 +13,7 @@ const schema = z
   .object({
     id: z.uuid(),
     question: z.string().min(1).max(16000),
+    continuation: z.string().uuid().optional(),
     conversationId: z.string().cuid().optional(),
   })
   .strict();
@@ -40,7 +44,17 @@ async function body(req: Request) {
 }
 export async function POST(req: Request) {
   const user = await getCurrentUser();
-  if (!user) return new Response("Sign in to continue.", { status: 401 });
+  const settings = !user
+    ? await db.aiSettings.findUniqueOrThrow({
+        where: { id: 1 },
+        select: { publicEnabled: true, enabled: true, audience: true },
+      })
+    : null;
+  if (
+    !user &&
+    (!settings?.enabled || !settings.publicEnabled || (await readSession()))
+  )
+    return new Response("Sign in to continue.", { status: 401 });
   if (
     req.headers.get("origin") !==
       new URL(process.env.SITE_URL || req.url).origin ||
@@ -50,10 +64,20 @@ export async function POST(req: Request) {
   try {
     const data = await body(req),
       job = await reserve(
-        user.id,
+        user?.id ?? null,
         data.id,
         data.question.trim(),
         data.conversationId,
+        settings
+          ? {
+              guestId: (await guestId(
+                audience(settings.audience).guestDays,
+                true,
+              ))!,
+              networkKey: await networkKey(req),
+            }
+          : undefined,
+        data.continuation,
       );
     const stop = new AbortController(),
       signal = AbortSignal.any([
@@ -69,7 +93,8 @@ export async function POST(req: Request) {
               new TextEncoder().encode(JSON.stringify(event) + "\n"),
             );
         };
-        let answer = "",
+        let providerError = false,
+          answer = "",
           status = "INTERRUPTED",
           usage: Usage | undefined,
           notice = "Generation interrupted. You can retry.";
@@ -91,7 +116,7 @@ export async function POST(req: Request) {
             if (part.done && answer.trim()) {
               status = part.truncated ? "LIMIT" : "COMPLETE";
               notice = part.truncated
-                ? "Response stopped at the completion limit."
+                ? "Choose Continue generating to read more."
                 : "";
             }
           }
@@ -110,6 +135,7 @@ export async function POST(req: Request) {
               .catch(() => {});
           } else if (signal.aborted)
             notice = "Generation stopped or timed out.";
+          else providerError = true;
         } finally {
           try {
             await db.$transaction([
@@ -122,6 +148,7 @@ export async function POST(req: Request) {
                 data: {
                   status,
                   finishedAt: new Date(),
+                  providerError,
                   ...(usage
                     ? {
                         input: usage.input,
@@ -159,6 +186,17 @@ export async function POST(req: Request) {
       },
     });
   } catch (e) {
+    if (e instanceof AssistantError && e.status === 429) {
+      const day = new Date();
+      day.setUTCHours(0, 0, 0, 0);
+      await db.aiLimitDay
+        .upsert({
+          where: { day_anonymous: { day, anonymous: !user } },
+          create: { day, anonymous: !user, denied: 1 },
+          update: { denied: { increment: 1 } },
+        })
+        .catch(() => {});
+    }
     return new Response(
       e instanceof AssistantError
         ? e.message
@@ -166,4 +204,61 @@ export async function POST(req: Request) {
       { status: e instanceof AssistantError ? e.status : 503 },
     );
   }
+}
+
+export async function GET(req: Request) {
+  const u = await getCurrentUser(),
+    s = await db.aiSettings.findUniqueOrThrow({ where: { id: 1 } });
+  const a = audience(s.audience),
+    enabled = !!(
+      s.enabled &&
+      (u
+        ? !u.aiBlocked
+        : s.publicEnabled &&
+          a.pauseUntil <= Date.now() &&
+          !(await readSession()))
+    );
+  const info = {
+    enabled,
+    widget: enabled && s.widgetEnabled && u?.role !== "ADMIN",
+    member: !!u,
+    max: profiles(s.profiles)[s.mode === "PAID" ? "PAID" : "FREE"].chars,
+    days: u ? s.retentionDays : a.guestDays,
+  };
+  const url = new URL(req.url),
+    headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
+  if (!enabled || !url.searchParams.has("chat"))
+    return Response.json(info, { headers });
+  const guest = u ? null : await guestId(a.guestDays);
+  const chat =
+    u || guest
+      ? await db.aiConversation.findFirst({
+          where: {
+            ...(u ? { ownerId: u.id } : { ownerId: null, guestId: guest }),
+            id: url.searchParams.get("id") || undefined,
+            updatedAt: { gte: new Date(Date.now() - 86400000 * info.days) },
+          },
+          orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+          select: {
+            id: true,
+            messages: {
+              orderBy: { createdAt: "desc" },
+              take: 25,
+              select: {
+                id: true,
+                answer: true,
+                question: true,
+                status: true,
+                sources: true,
+              },
+            },
+          },
+        })
+      : null;
+  if (url.searchParams.has("id") && !chat)
+    return new Response("Conversation unavailable.", { status: 404, headers });
+  return Response.json(
+    { ...info, id: chat?.id, messages: chat?.messages.reverse() || [] },
+    { headers },
+  );
 }

@@ -11,11 +11,15 @@ export type Exchange = {
   sources: Source[];
 };
 export function Chat({
+  onSaved,
+  onStarted,
   initial,
   id,
   enabled,
   max,
 }: {
+  onStarted?: (id: string) => void;
+  onSaved?: (id: string) => void;
   initial: Exchange[];
   id?: string;
   enabled: boolean;
@@ -41,7 +45,7 @@ export function Chat({
     live && !initial.some((x) => x.id === live.id)
       ? [...initial, live]
       : initial;
-  async function send(question: string) {
+  async function send(question: string, continuation?: string) {
     if (!question.trim() || running.current || !enabled) return;
     const ac = new AbortController();
     running.current = ac;
@@ -62,6 +66,7 @@ export function Chat({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           question,
+          continuation,
           id: requestId,
           conversationId: current.current,
         }),
@@ -83,6 +88,7 @@ export function Chat({
           if (event.conversationId) {
             current.current = event.conversationId;
             received = true;
+            onStarted?.(event.conversationId);
             setDraft("");
             setLive((old) =>
               old ? { ...old, sources: event.sources || [] } : null,
@@ -123,7 +129,9 @@ export function Chat({
       running.current = null;
       if (alive.current) {
         setBusy(false);
-        if (received) {
+        if (received && onSaved) {
+          onSaved(current.current!);
+        } else if (received) {
           if (!id)
             router.replace("/portal/assistant?id=" + current.current, {
               scroll: false,
@@ -152,7 +160,9 @@ export function Chat({
                   ? busy
                     ? "Generating…"
                     : "Generation pending or interrupted"
-                  : "Generation " + m.status.toLowerCase()}
+                  : m.status === "LIMIT"
+                    ? "This answer reached its length limit."
+                    : "Generation " + m.status.toLowerCase()}
               </p>
             )}
             <div className="mt-2 flex gap-3 text-sm text-brand">
@@ -168,9 +178,20 @@ export function Chat({
                   Copy
                 </button>
               )}
-              {enabled && (
-                <button disabled={busy} onClick={() => send(m.question)}>
-                  {m.status === "COMPLETE" ? "Regenerate" : "Retry"}
+              {enabled && (m.status !== "LIMIT" || m === rows.at(-1)) && (
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    m.status === "LIMIT"
+                      ? send("Continue", m.id)
+                      : send(m.question)
+                  }
+                >
+                  {m.status === "LIMIT"
+                    ? "Continue generating"
+                    : m.status === "COMPLETE"
+                      ? "Regenerate"
+                      : "Retry"}
                 </button>
               )}
             </div>

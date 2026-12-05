@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { fields, keys, models, profiles } from "@/lib/assistant/policy";
-import { saveSettings, setAccess } from "./actions";
+import { audience, audienceFields, fieldNames } from "@/lib/assistant/audience";
+import { holdAccess, saveAudience, saveSettings, setAccess } from "./actions";
 export default async function Management({
   searchParams,
 }: {
@@ -95,6 +96,22 @@ export default async function Management({
       include: { user: { select: { name: true } } },
     }),
   ]);
+  const days = [1, 7, 30].includes(Number(q.days)) ? Number(q.days) : 7;
+  const since = new Date(+midnight - (days - 1) * 86400000);
+  const denied = await db.aiLimitDay.aggregate({
+    where: { day: { gte: since } },
+    _sum: { denied: true },
+  });
+  const providerErrors = await db.aiUsage.count({
+    where: { createdAt: { gte: since }, providerError: true },
+  });
+  const counts = await db.aiUsage.groupBy({
+    by: ["anonymous", "status"],
+    where: { createdAt: { gte: since } },
+    _count: true,
+    _sum: { input: true, output: true },
+  });
+  const rules = audience(s.audience);
   const totals = await db.aiUsage.groupBy({
     by: ["userId"],
     where: { userId: { in: users.map((u) => u.id) } },
@@ -106,7 +123,14 @@ export default async function Management({
   const usd = (n: bigint | null) =>
     "$" + (Number(n || BigInt(0)) / 1e6).toFixed(6);
   const link = (n: number) =>
-    "?profile=" + mode + "&search=" + encodeURIComponent(search) + "&page=" + n;
+    "?profile=" +
+    mode +
+    "&days=" +
+    days +
+    "&search=" +
+    encodeURIComponent(search) +
+    "&page=" +
+    n;
   return (
     <div className="space-y-6">
       <header>
@@ -146,6 +170,86 @@ export default async function Management({
           {usd(spent._sum.costMicros)} / ${(s.budgetCents / 100).toFixed(2)}.
           Actual charges appear in Groq billing.
         </p>
+      </section>
+      <section className="card space-y-3">
+        <h2 className="h2">Public access and capacity</h2>
+        <form action={saveAudience} className="space-y-3">
+          <input type="hidden" name="revision" value={s.revision} />
+          <label className="block">
+            <input
+              name="publicEnabled"
+              type="checkbox"
+              defaultChecked={s.publicEnabled}
+            />{" "}
+            Allow anonymous chat
+          </label>
+          <label className="block">
+            <input
+              name="widgetEnabled"
+              type="checkbox"
+              defaultChecked={s.widgetEnabled}
+            />{" "}
+            Show floating assistant
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {fieldNames.map((k) => (
+              <label key={k}>
+                {audienceFields[k][0]}
+                <input
+                  className="input"
+                  type="number"
+                  name={k}
+                  required
+                  min={k === "reserved" || k === "pauseHours" ? 0 : 1}
+                  max={audienceFields[k][2]}
+                  defaultValue={
+                    k === "pauseHours"
+                      ? Math.max(
+                          0,
+                          Math.ceil((rules.pauseUntil - Date.now()) / 3600000),
+                        )
+                      : rules[k]
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          <button className="btn-primary">Save access controls</button>
+        </form>
+      </section>
+      <section className="card space-y-3">
+        <h2 className="h2">Usage by audience</h2>
+        <nav className="flex gap-3">
+          {[1, 7, 30].map((n) => (
+            <Link
+              key={n}
+              aria-current={n === days ? "page" : undefined}
+              href={"?profile=" + mode + "&days=" + n}
+            >
+              {n} days
+            </Link>
+          ))}
+        </nav>
+        <p>
+          Requests declined by application limits: {denied._sum.denied || 0} ·
+          Provider or stream errors: {providerErrors}
+        </p>
+        <p>
+          Last {days} UTC calendar days · Remaining monthly Paid allowance{" "}
+          {usd(
+            BigInt(s.budgetCents) * BigInt(10000) > (spent._sum.costMicros || 0)
+              ? BigInt(s.budgetCents) * BigInt(10000) -
+                  (spent._sum.costMicros || BigInt(0))
+              : BigInt(0),
+          )}
+        </p>
+        {counts.map((r) => (
+          <p key={String(r.anonymous) + r.status}>
+            {r.anonymous ? "Guests" : "Accounts"} · {r.status} · {r._count}{" "}
+            requests · {r._sum.input || 0} input / {r._sum.output || 0} output
+            tokens
+          </p>
+        ))}
       </section>
       <section className="card space-y-4 p-5">
         <h2 className="h2">Operating profile</h2>
@@ -313,8 +417,27 @@ export default async function Management({
         {activity.length === 0 && <p>No AI requests recorded.</p>}
         {activity.slice(0, 15).map((row) => (
           <div className="border-t border-line py-2 text-sm" key={row.id}>
-            <strong>{row.user?.name || "Former account"}</strong> ·{" "}
-            {row.createdAt.toISOString()} · {row.mode} · {row.model}
+            <form action={holdAccess}>
+              <input type="hidden" name="event" value={row.id} />
+              <label>
+                Restrict this account or session (hours, 0 to lift){" "}
+                <input
+                  name="hours"
+                  type="number"
+                  min="0"
+                  max="168"
+                  defaultValue="1"
+                  required
+                />
+              </label>{" "}
+              <button className="text-brand">Apply restriction</button>
+            </form>
+            <strong>
+              {row.anonymous
+                ? "Anonymous visitor"
+                : row.user?.name || "Former account"}
+            </strong>{" "}
+            · {row.createdAt.toISOString()} · {row.mode} · {row.model}
             <p>
               {row.status} · {row.tokens}{" "}
               {row.input === null ? "reserved" : "reported"} tokens ·{" "}

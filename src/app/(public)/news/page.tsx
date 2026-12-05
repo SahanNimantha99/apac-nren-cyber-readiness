@@ -1,17 +1,43 @@
 
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
-import { FeaturedNews, NewsCard } from "@/components/news";
+import { FeaturedNews, NewsCard, type NewsItem } from "@/components/news";
 import { PublicPageHeader } from "@/components/PublicPageHeader";
 import {
   countCybersecurityNews,
-  cybersecurityNews,
+  cybersecurityNewsBySiteDay,
   projectUpdates,
 } from "./queries";
 
 export const metadata = { title: "News and updates" };
 
 const pageSize = 12;
+
+const dayLabel = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+
+function DayGroups({ posts }: { posts: NewsItem[] }) {
+  const groups = new Map<string, NewsItem[]>();
+  for (const post of posts) {
+    const day = post.publishedAt.toISOString().slice(0, 10);
+    const group = groups.get(day);
+    if (group) group.push(post);
+    else groups.set(day, [post]);
+  }
+  return <div className="space-y-10">
+    {Array.from(groups, ([day, stories]) => (
+      <section key={day} aria-labelledby={`day-${day}`}>
+        <h2 id={`day-${day}`} className="mb-4 text-xl font-semibold tracking-tight">
+          <time dateTime={day}>{dayLabel.format(stories[0].publishedAt)}</time>
+        </h2>
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {stories.map(post => <li key={post.id}><NewsCard post={post} /></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>;
+}
 
 export default async function News({
   searchParams,
@@ -29,7 +55,7 @@ export default async function News({
       : 1;
 
   const posts = cyber
-    ? await cybersecurityNews(pageSize, undefined, (page - 1) * pageSize)
+    ? await cybersecurityNewsBySiteDay(pageSize, (page - 1) * pageSize)
     : await projectUpdates();
 
   const [latest, ...rest] = posts;
@@ -86,13 +112,7 @@ export default async function News({
           </div>
         ) : cyber ? (
           <section aria-label="Cybersecurity News">
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post) => (
-                <li key={post.id}>
-                  <NewsCard post={post} />
-                </li>
-              ))}
-            </ul>
+            <DayGroups posts={posts} />
 
             {lastPage > 1 && (
               <nav

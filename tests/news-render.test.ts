@@ -45,8 +45,12 @@ test("cybersecurity pagination keeps the active tab and confines the database qu
   });
   const count = t.mock.fn(async (args: Prisma.NewsPostCountArgs) => args.where ? 25 : 0);
   const list = t.mock.fn(async (args: Prisma.NewsPostFindManyArgs) => args.where ? [announcement] : []);
+  const raw = t.mock.fn(async (_sql: TemplateStringsArray, _take: number, _skip: number) => [{
+    ...announcement, publisher: "Example CERT", category: "Research", image: "/images/site/banner-soc.webp",
+    originalUrl: "https://example.org/report", sourcePublishedAt: new Date("2026-11-17T12:00:00Z"),
+  }]);
   const previousDb = Object.getOwnPropertyDescriptor(globalThis, "prisma");
-  Object.defineProperty(globalThis, "prisma", { value: { newsPost: { count, findMany: list } }, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "prisma", { value: { $queryRaw: raw, newsPost: { count, findMany: list } }, configurable: true, writable: true });
   t.after(() => {
     if (previousDb) Object.defineProperty(globalThis, "prisma", previousDb);
     else Reflect.deleteProperty(globalThis, "prisma");
@@ -58,14 +62,15 @@ test("cybersecurity pagination keeps the active tab and confines the database qu
   assert.match(html, /href="\/news\?tab=cybersecurity&amp;page=3"/);
   assert.match(html, /<a[^>]*aria-current="page"[^>]*>Cybersecurity News<\/a>/);
   assert.deepEqual(count.mock.calls[0].arguments[0]?.where, { published: true, candidate: { is: { status: "APPROVED" } } });
-  assert.equal(list.mock.calls[0].arguments[0]?.take, 12);
-  assert.equal(list.mock.calls[0].arguments[0]?.skip, 12);
+  assert.deepEqual(raw.mock.calls[0].arguments.slice(1), [12, 12]);
+  assert.match(html, /<time dateTime="2026-11-21">21 November 2026<\/time>/i);
+  assert.match(html, /17 November 2026/);
 
   const manual = renderToStaticMarkup(await page({ searchParams: Promise.resolve({}) }));
   assert.match(manual, /<a[^>]*aria-current="page"[^>]*>Project Updates<\/a>/);
   assert.doesNotMatch(manual, /Cybersecurity news pagination/);
   assert.equal(count.mock.callCount(), 1);
-  assert.equal(list.mock.calls[1].arguments[0]?.where?.candidate, null);
+  assert.equal(list.mock.calls[0].arguments[0]?.where?.candidate, null);
 });
 
 test("public article and moderation preview share reporting attribution and safe event links", () => {

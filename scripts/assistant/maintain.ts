@@ -1,8 +1,40 @@
 import { db } from "../../src/lib/db";
+import { audience } from "../../src/lib/assistant/audience";
 async function maintain() {
   const s = await db.aiSettings.findUniqueOrThrow({ where: { id: 1 } });
+  await db.aiAccessHold.deleteMany({
+    where: { expiresAt: { lte: new Date() } },
+  });
   const cutoff = new Date(Date.now() - s.retentionDays * 86400000);
-  await db.aiConversation.deleteMany({ where: { updatedAt: { lt: cutoff } } });
+  await db.aiConversation.deleteMany({
+    where: {
+      OR: [
+        { ownerId: { not: null }, updatedAt: { lt: cutoff } },
+        {
+          ownerId: null,
+          updatedAt: {
+            lt: new Date(
+              Date.now() - 86400000 * audience(s.audience).guestDays,
+            ),
+          },
+        },
+      ],
+    },
+  });
+  await db.aiUsage.updateMany({
+    where: {
+      anonymous: true,
+      createdAt: {
+        lt: new Date(
+          Date.now() - 86400000 * Math.max(audience(s.audience).guestDays, 7),
+        ),
+      },
+    },
+    data: { guestId: null, networkKey: null },
+  });
+  await db.aiLimitDay.deleteMany({
+    where: { day: { lt: new Date(Date.now() - 180 * 86400000) } },
+  });
   await db.aiUsage.deleteMany({
     where: { createdAt: { lt: new Date(Date.now() - 180 * 86400000) } },
   });

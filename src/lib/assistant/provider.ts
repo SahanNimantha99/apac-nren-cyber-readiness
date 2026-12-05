@@ -75,7 +75,8 @@ export async function* groq(
         const data = line.slice(5).trim();
         if (data === "[DONE]") {
           if (!finish) throw new Error("Incomplete generation");
-          yield { done: true, truncated: finish !== "stop" };
+          if (finish !== "stop" && finish !== "length") throw new Error("Generation interrupted");
+          yield { done: true, truncated: finish === "length" };
           return;
         }
         const item = JSON.parse(data);
