@@ -10,7 +10,7 @@ import { NewsCard } from "@/components/news";
 import { CYBER_STATS, FACTS_CHECKED, INCIDENTS } from "@/lib/cyber-facts";
 import { db } from "@/lib/db";
 import { DOMAINS } from "@/lib/framework-data";
-import { publishedScores, publishedYears, regionalAverage } from "@/lib/public-data";
+import { publishedScores, publishedYears, regionalAverage, verifiedWithoutSurvey } from "@/lib/public-data";
 import { overallLevel } from "@/lib/scoring";
 
 const STEPS = [
@@ -34,13 +34,14 @@ export default async function Home() {
   const scores = latest ? await publishedScores(latest) : [];
   const avg = regionalAverage(scores);
   const [news, cyberNews] = await Promise.all([projectUpdates(3), cybersecurityNews(3)]);
-  const verified = await db.nren.count({ where: { active: true, checks: { some: {} } } });
+  const verified = await db.nren.count({ where: { active: true, consent: { not: "HIDDEN" }, checks: { some: {} } } });
   const round = latest ? await db.round.findUnique({ where: { year: latest } }) : null;
+  const missing = latest ? await verifiedWithoutSurvey(latest) : 0;
   const lvl = avg ? overallLevel(avg.overall) : null;
   const questions = DOMAINS.reduce((n, d) => n + d.questions.length, 0);
 
   const STATS = [
-    { value: scores.length || "–", label: latest ? `NRENs in the ${latest} benchmark` : "NRENs benchmarked" },
+    { value: scores.length || "–", label: latest ? `NRENs scored in ${latest}` : "NRENs benchmarked" },
     { value: verified, label: "NRENs technically verified" },
     { value: DOMAINS.length, label: "Security domains" },
     { value: questions, label: "Scored questions" },
@@ -62,7 +63,7 @@ export default async function Home() {
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
               The APAC NREN Cybersecurity Readiness Benchmark measures each National Research and Education Network across
               7 operational security domains. A survey, public technical checks, document review and interviews feed one
-              Readiness Index, and NRENs update it every year to track their progress.
+              Readiness Index. {latest && `Technical checks cover ${verified} NRENs. In the ${latest} benchmark, ${scores.length} NRENs have published scores and ${missing} verified NRENs have yet to submit a survey.`}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               {latest ? (

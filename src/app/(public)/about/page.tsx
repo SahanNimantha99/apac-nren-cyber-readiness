@@ -5,7 +5,7 @@ import { ArrowRight, HandCoins, Users } from "lucide-react";
 import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { db } from "@/lib/db";
 import { DOMAINS } from "@/lib/framework-data";
-import { publicIdentity } from "@/lib/public-data";
+import { publicIdentity, publishedYears, verifiedWithoutSurvey } from "@/lib/public-data";
 
 export const metadata = { title: "About the project" };
 
@@ -19,7 +19,12 @@ const TIMELINE = [
 export default async function About() {
   const page = await db.page.findUnique({ where: { key: "about" } });
   const nrens = await db.nren.findMany({ where: { active: true, consent: { not: "HIDDEN" } }, orderBy: { name: "asc" } });
-  const verified = await db.nren.count({ where: { active: true, checks: { some: {} } } });
+  const verified = await db.nren.count({ where: { active: true, consent: { not: "HIDDEN" }, checks: { some: {} } } });
+  const year = (await publishedYears()).at(-1);
+  const [scored, missing] = year ? await Promise.all([
+    db.scoreRecord.count({ where: { published: true, round: { year }, nren: { active: true, consent: { not: "HIDDEN" } } } }),
+    verifiedWithoutSurvey(year),
+  ]) : [0, 0];
   const named = nrens.map(publicIdentity).filter((n) => n.named);
   const anonCount = nrens.length - named.length;
   const paragraphs = currentPublicCopy(page?.body ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
@@ -84,7 +89,7 @@ export default async function About() {
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><Users className="h-5 w-5" aria-hidden /></span>
                 <div>
                   <h2 className="font-semibold">Participating NRENs</h2>
-                  <p className="text-sm text-muted">{nrens.length} NRENs across the Asia-Pacific</p>
+                  <p className="text-sm text-muted">Technical checks cover {verified} NRENs.{year && ` In ${year}, ${scored} NRENs have published scores and ${missing} verified NRENs have yet to submit a survey.`}</p>
                 </div>
               </div>
               {named.length > 0 && (

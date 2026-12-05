@@ -82,3 +82,19 @@ export async function publicParticipation(year: number) {
   });
   return rows.map(n => ({ ...publicIdentity(n), nrenId: n.id, message: participationMessage(n.submissions[0]) })).sort((a, b) => a.displayName.localeCompare(b.displayName));
 }
+
+/** Count verified networks with neither a published score nor a submitted survey for the round. */
+export function verifiedWithoutSurvey(year: number) {
+  return db.nren.count({
+    where: {
+      active: true,
+      consent: { not: "HIDDEN" },
+      checks: { some: {} },
+      scores: { none: { published: true, round: { year } } },
+      submissions: { none: { round: { year }, OR: [
+        { submittedAt: { not: null } },
+        { status: { in: ["SUBMITTED", "APPROVED", "RETURNED"] } },
+      ] } },
+    },
+  });
+}

@@ -7,9 +7,19 @@ import { getScoringSettings } from "@/lib/scoring";
 
 export const metadata = { title: "Framework and method" };
 
+const checkerRows = Object.entries(PUBLIC_CHECKS).flatMap(([key, check]) => {
+  if (key === "DNSSEC") return [
+    { ...check, source: "Google Public DNS / Cloudflare DNS" },
+    { label: "Country DNSSEC validation (7-day context)", domain: check.domain, source: "APNIC Labs DNSSEC statistics" },
+  ];
+  if (key === "RPKI") return [{ ...check, source: "Hurricane Electric BGP Toolkit (bgp.he.net)" }];
+  if (key === "ROV") return [{ ...check, label: "ROV filtering measurement" }];
+  return [check];
+});
+
 const STREAMS = [
   { icon: ClipboardList, name: "Structured survey", text: "19 scored questions across the 7 domains, answered by up to three people per NREN (Director/CEO, Technical Lead, NOC/CSIRT Lead)." },
-  { icon: Radar, name: "Technical verification", text: "Passive checks of public registries (RPKI, ROV, DNSSEC, FIRST, APCERT, Trusted Introducer, eduGAIN) that cannot be self-reported away." },
+  { icon: Radar, name: "Technical verification", text: "Passive checks of public registries (RPKI, ROV, domain DNSSEC, country-level DNSSEC validation, FIRST, APCERT, Trusted Introducer, eduGAIN) that cannot be self-reported away." },
   { icon: FileSearch, name: "Document review", text: "Policies, plans and logs shared by NRENs are checked against the survey claim they support." },
   { icon: MessagesSquare, name: "Interviews", text: "Semi-structured interviews with NREN leaders and staff explain the numbers and test surprising results." },
 ];
@@ -203,11 +213,11 @@ export default async function Framework() {
               <table className="table min-w-[640px]">
                 <thead><tr><th>Check</th><th>Domain</th><th>Public source</th></tr></thead>
                 <tbody>
-                  {Object.entries(PUBLIC_CHECKS).map(([k, c]) => {
+                  {checkerRows.map((c) => {
                     const d = DOMAINS.find((x) => x.key === c.domain);
                     const Icon = domainIcon(c.domain);
                     return (
-                      <tr key={k}>
+                      <tr key={c.label}>
                         <td className="font-medium">{c.label}</td>
                         <td><span className="pill bg-brand-soft text-brand"><Icon className="h-3.5 w-3.5" aria-hidden /> {d?.short}</span></td>
                         <td className="text-muted">{c.source}</td>
