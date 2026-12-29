@@ -105,6 +105,9 @@ fi
 "${compose[@]}" stop app registry-checker caddy
 migrating=true
 "${compose[@]}" run --rm --no-deps ops npx --no-install prisma migrate deploy
+# Index only the checked-in public corpus while the application is stopped.
+# The existing migration/startup failure marker also covers an indexing failure.
+"${compose[@]}" run --rm --no-deps --pull never -T ops timeout -k 10 300 node --import tsx scripts/assistant/index.ts
 "${compose[@]}" run --rm --no-deps --user root --entrypoint sh ops -c 'chown -R 10001:10001 /app/storage'
 "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 240 registry-checker app caddy
 bash deploy/verify.sh

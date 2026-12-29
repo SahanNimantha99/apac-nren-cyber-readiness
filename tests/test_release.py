@@ -26,6 +26,7 @@ elif "ps --services --status running" in command: print("app","registry-checker"
 elif "information_schema" in command: print(5)
 elif "printenv DOMAIN" in command: print("example.invalid")
 elif "prisma migrate deploy" in command and os.environ.get("FAIL")=="migrate": sys.exit(1)
+elif "scripts/assistant/index.ts" in command and os.environ.get("FAIL")=="index": sys.exit(1)
 """
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
@@ -62,7 +63,8 @@ class ReleaseTests(unittest.TestCase):
         result, log = self.run_release()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertLess(log.index("restic check"), log.index("prisma migrate deploy"))
-        self.assertLess(log.index("prisma migrate deploy"), log.index("--force-recreate"))
+        self.assertLess(log.index("prisma migrate deploy"), log.index("scripts/assistant/index.ts"))
+        self.assertLess(log.index("scripts/assistant/index.ts"), log.index("--force-recreate"))
         self.assertEqual((self.root/".deployed-revision").read_text().strip(),REVISION)
         self.assertEqual(next(self.root.glob(".releases/*/previous/.env.production")).read_bytes(),self.original)
         self.assertIn(b"SESSION_SECRET='space $ # value'",self.envfile.read_bytes())
@@ -87,6 +89,16 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("--force-recreate",log)
         self.assertTrue((self.root/".deploy-review-required").exists())
         self.assertNotEqual(self.run_release()[0].returncode,0)
+
+    def test_failed_indexing_requires_review_and_blocks_startup(self):
+        result, log = self.run_release("index")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("prisma migrate deploy", log)
+        self.assertIn("scripts/assistant/index.ts", log)
+        self.assertNotIn("--force-recreate", log)
+        self.assertFalse((self.root/".deployed-revision").exists())
+        self.assertTrue((self.root/".deploy-review-required").exists())
+        self.assertNotEqual(self.run_release()[0].returncode, 0)
 
     def test_unhealthy_release_is_not_marked_live(self):
         result, log = self.run_release("health")

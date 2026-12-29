@@ -10,6 +10,7 @@ globalThis.fetch = async function (input, init) {
   if (url.hostname !== "api.groq.com") return original(input, init);
   const req = new Request(input, init);
   assert.equal(url.pathname, "/openai/v1/chat/completions");
+  assert.match(req.headers.get("authorization") || "", /^Bearer gsk_(?:mock_fixture_only|synthetic_test_credential)_0+$/);
   const body = await req.json();
   const question = body.messages.at(-1).content;
   if (question.includes("provider rate window"))

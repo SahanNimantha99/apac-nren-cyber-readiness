@@ -54,10 +54,10 @@ body=" ".join(unescape(re.sub("<[^>]+>"," ",fragment)).split())
 docs.append(dict(id="registry-checker",title="Public Registry Checker",url="/registry-checker/",
     hash=hashlib.sha256(body.encode()).hexdigest(),sections=[dict(label="Public security records",body=body)]))
 # Publish only the reviewed, non-confidential technical description.
-manual = (ROOT / "docs/REGISTRY_CHECKER.md").read_text()
-technical = manual.split("## Technical checks\n", 1)[1].split("\n## ", 1)[0].strip()
 asset = ROOT / "public/tool-downloads/registry-checker-guidance.txt"
-asset.write_text(technical + "\n")
+technical = asset.read_text(encoding="utf-8").strip()
+if not technical:
+    raise ValueError("Public Registry Checker guidance is empty.")
 docs.append(dict(id="registry-checker-guidance", title="Registry Checker guidance",
     url="/tool-downloads/registry-checker-guidance.txt",hash=hashlib.sha256(asset.read_bytes()).hexdigest(),
     sections=[dict(label="Technical checks", body=technical)]))
