@@ -439,3 +439,12 @@ test("source identifiers are scoped to each feed even if publishers reuse opaque
   assert.notEqual(a.guidKey, b.guidKey);
   assert.equal(a.urlKey, b.urlKey);
 });
+
+test("a missing or invalid publication date never becomes the collection date", async () => {
+  const date = new Date("2026-11-20");
+  assert.equal((await parseFeed(xml, date, 7)).length, 1);
+  for (const replacement of ["", "<pubDate>unknown</pubDate>"]) {
+    const undated = xml.replace(/<pubDate>.*?<\/pubDate>/, replacement);
+    assert.deepEqual(await parseFeed(undated, date, 7), []);
+  }
+});

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
+import { queueHref } from "@/lib/security-news/queue-order";
 import { reviewDialogAction } from "@/app/portal/actions/security-news";
 
 type Story = { id: string; revised: number; title: string; status: string };
@@ -58,7 +59,7 @@ export function StoryActions({ story }: { story: Story }) {
     <button key={op} type="button" className={`btn-ghost ${op === "delete" ? "text-bad" : ""}`} onClick={() => ask(op, [story])}>{management[op][0]}</button>
   ));
 }
-export function ReviewControls({ rows, children }: { rows: Story[]; children: ReactNode }) {
+export function ReviewControls({ rows, context, children }: { rows: Story[]; context:string; children: ReactNode }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [decision, setDecision] = useState<{ op: Operation; rows: Story[] } | null>(null);
   const master = useRef<HTMLInputElement>(null);
@@ -83,6 +84,7 @@ export function ReviewControls({ rows, children }: { rows: Story[]; children: Re
         {chosen.length > 0 && <div className="flex w-full flex-wrap items-center gap-2 border-t border-line pt-3">
           {chosen.every(row => row.status === "PENDING") && <button className="btn-primary" onClick={() => {
             const query = new URLSearchParams(chosen.map(row => ["id", row.id]));
+            query.set("queue", context);
             router.push("/portal/admin/news/preview?" + query.toString());
           }}>Preview for bulk approval</button>}
           {(["reject", "unpublish", "restore", "delete"] as const).filter(op => chosen.every(row => eligible(op, row.status))).map(op =>
@@ -101,7 +103,7 @@ export function ReviewControls({ rows, children }: { rows: Story[]; children: Re
             const message = await reviewDialogAction(form);
             // Use a real document navigation so the server-rendered notice cannot
             // be lost in a competing App Router refresh or redirect transition.
-            window.location.assign("/portal/admin/news?msg=" + encodeURIComponent(message));
+            window.location.assign(queueHref(context,message));
           }} className="flex flex-wrap gap-2">
             <input type="hidden" name="op" value={decision.op} /><input type="hidden" name="confirm" value="yes" />
             {decision.rows.map(row => <span key={row.id} hidden><input type="hidden" name="id" value={row.id} /><input type="hidden" name="revised" value={row.revised} /></span>)}

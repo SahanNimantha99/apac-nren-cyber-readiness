@@ -22,6 +22,13 @@ compose=(docker compose -f docker-compose.prod.yml)
 "${compose[@]}" config --quiet
 "${compose[@]}" up -d --wait db
 "${compose[@]}" run --rm --no-deps ops npx --no-install prisma migrate deploy
+# Exercise the exact operations image with the same commands used on Lightsail.
+# Re-index twice and verify all expected sections, then run retention maintenance.
+# No live provider key is supplied and the assistant stays disabled.
+"${compose[@]}" run --rm --no-deps --pull never -T ops timeout -k 10 300 node --import tsx scripts/assistant/index.ts
+"${compose[@]}" run --rm --no-deps --pull never -T ops timeout -k 10 300 node --import tsx scripts/assistant/index.ts
+"${compose[@]}" run --rm --no-deps --pull never -T ops timeout -k 10 300 node --import tsx scripts/assistant/verify-index.ts
+"${compose[@]}" run --rm --no-deps --pull never -T ops timeout -k 10 300 node --import tsx scripts/assistant/maintain.ts
 "${compose[@]}" exec -T db sh -ec 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM \"Nren\""'
 "${compose[@]}" up -d --wait --wait-timeout 240 registry-checker app
 "${compose[@]}" exec -T app node -e 'fetch("http://127.0.0.1:3000/registry-checker").then(async r=>{if(!r.ok||!(await r.text()).includes("nh-login"))process.exit(1)})'
