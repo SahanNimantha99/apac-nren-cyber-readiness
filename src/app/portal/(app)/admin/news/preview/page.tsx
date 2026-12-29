@@ -1,3 +1,5 @@
+import { StoryDates } from "../StoryDates";
+import { queueHref, returnParams, reviewOrder } from "@/lib/security-news/queue-order";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { NewsMeta, CuratedStoryBody } from "@/components/news";
@@ -10,26 +12,27 @@ import { requireUser } from "@/lib/session";
 import { reviewAction } from "@/app/portal/actions/security-news";
 
 export const metadata = { title: "Preview cybersecurity news" };
-const queue = "/portal/admin/news";
 
-function Approve({ ticket, label, confirmation }: { ticket: string; label: string; confirmation: string }) {
+
+function Approve({ ticket, label, confirmation, context }: { context:string; ticket: string; label: string; confirmation: string }) {
   return (
     <form action={reviewAction} className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-      <input type="hidden" name="op" value="approve" /><input type="hidden" name="ticket" value={ticket} />
+      <input type="hidden" name="op" value="approve" /><input type="hidden" name="ticket" value={ticket} /><input type="hidden" name="queue" value={context} />
       <label className="flex items-center gap-2 text-sm"><input required type="checkbox" name="confirm" value="yes" />{confirmation}</label>
       <Submit busy="Publishing…">{label}</Submit>
     </form>
   );
 }
 
-export default async function NewsPreview({ searchParams }: { searchParams: Promise<{ id?: string | string[]; msg?: string; mode?: string }> }) {
+export default async function NewsPreview({ searchParams }: { searchParams: Promise<{ id?: string | string[]; msg?: string; mode?: string; queue?: string }> }) {
   const user = await requireUser(["ADMIN"]);
   const params = await searchParams;
+  const back = returnParams(params.queue), context = back.toString(), queue = queueHref(context);
   const readonly = params.mode === "read";
   const ids = [...new Set(typeof params.id === "string" ? [params.id] : params.id ?? [])];
   const validSelection = ids.length >= 1 && ids.length <= 20 && ids.every(id => id && id.length <= 128);
   const rows = validSelection ? await db.newsCandidate.findMany({
-    where: { id: { in: ids }, status: readonly ? undefined : "PENDING" }, orderBy: [{ collectedAt: "desc" }, { id: "asc" }],
+    where: { id: { in: ids }, status: readonly ? undefined : "PENDING" }, orderBy: reviewOrder(back.get("sort")),
   }) : [];
   const matches = await relatedTitles(rows);
   const cutoff = Date.now() - 30 * 86400000;
@@ -49,7 +52,7 @@ export default async function NewsPreview({ searchParams }: { searchParams: Prom
         return (
           <article key={row.id} className="card mx-auto max-w-3xl">
             <h2 className="text-2xl font-bold tracking-tight">{row.title}</h2>
-            <NewsMeta post={post} className="mt-3" />
+            <NewsMeta post={post} className="mt-3" /><StoryDates {...row} />
             <div className="mt-5"><CuratedStoryBody source={row} summary={row.summary} event={eventInfo(row.originalTitle, row.originalSummary, row.originalUrl)} /></div>
             <EditorialNotes row={row} matches={matches} />
             <details className="mt-4 border-t border-line pt-3 text-sm"><summary className="cursor-pointer font-semibold">Stored source material</summary>
@@ -57,13 +60,13 @@ export default async function NewsPreview({ searchParams }: { searchParams: Prom
               <p className="mt-1 max-h-64 overflow-y-auto whitespace-pre-line">{cleanText(row.originalSummary)}</p>
             </details>
             {!readonly && (issues.get(row.id) ? <p className="mt-4 rounded-lg bg-accent-soft p-3 text-sm">{issues.get(row.id)} <Link href={queue} className="text-brand underline">Return to review</Link></p> :
-              <Approve ticket={previewTicket(user.id, [row])} label="Publish story" confirmation="I reviewed this story and its editorial notes for publication." />)}
+              <Approve context={context} ticket={previewTicket(user.id, [row])} label="Publish story" confirmation="I reviewed this story and its editorial notes for publication." />)}
           </article>
         );
       })}
       {!readonly && complete && rows.length > 1 && ![...issues.values()].some(Boolean) && <section className="card mx-auto max-w-3xl">
         <h2 className="h2">Approve all {rows.length} stories</h2>
-        <Approve ticket={previewTicket(user.id, rows)} label="Publish all previewed stories" confirmation={`I reviewed all ${rows.length} stories and their editorial notes for publication.`} />
+        <Approve context={context} ticket={previewTicket(user.id, rows)} label="Publish all previewed stories" confirmation={`I reviewed all ${rows.length} stories and their editorial notes for publication.`} />
       </section>}
     </div>
   );

@@ -1,3 +1,5 @@
+import { StoryDates } from "./StoryDates";
+import { queueParams, reviewOrder, reviewSort, sortOptions } from "@/lib/security-news/queue-order";
 import Link from "next/link";
 import type { NewsCandidate, NewsSource, Prisma } from "@prisma/client";
 import { NewsReviewStatus } from "@prisma/client";
@@ -44,12 +46,12 @@ function CategoryOptions() {
 function ReviewFields({ row }: { row: NewsCandidate }) {
   return <><input type="hidden" name="id" value={row.id} /><input type="hidden" name="revised" value={row.revised} /></>;
 }
-function EditStory({ row }: { row: NewsCandidate }) {
+function EditStory({ row, context }: { row: NewsCandidate; context: string }) {
   return (
     <details className="mt-4 border-t border-line pt-3">
       <summary className="cursor-pointer text-sm font-semibold text-brand">Edit story</summary>
       <form action={reviewAction} className="mt-4 grid gap-3 sm:grid-cols-2">
-        <input type="hidden" name="op" value="edit" /><ReviewFields row={row} />
+        <input type="hidden" name="queue" value={context} /><input type="hidden" name="op" value="edit" /><ReviewFields row={row} />
         <label className="label sm:col-span-2">Headline<input name="title" maxLength={350} required defaultValue={row.title} className="input mt-1" /></label>
         <label className="label sm:col-span-2">Summary (up to 650 characters, aim for 2–4 complete sentences)<textarea name="summary" maxLength={650} rows={4} required defaultValue={row.summary} className="input mt-1" /></label>
         <label className="label">Category<select name="category" defaultValue={row.category} className="input mt-1"><CategoryOptions /></select></label>
@@ -62,6 +64,7 @@ function EditStory({ row }: { row: NewsCandidate }) {
   );
 }
 async function Queue({ query, requestedPage }: { query: Query; requestedPage: number }) {
+  const sort = reviewSort(text(query.sort));
   const rawStatus = text(query.status) || "PENDING";
   const status = Object.values(NewsReviewStatus).find(s => s === rawStatus);
   const category = text(query.category);
@@ -83,14 +86,15 @@ async function Queue({ query, requestedPage }: { query: Query; requestedPage: nu
   const total = run ? await db.newsCandidate.count({ where }) : where.status ? countFor(String(where.status)) : allCount;
   const page = Math.min(requestedPage, Math.max(1, Math.ceil(total / pageSize)));
   const rows = await db.newsCandidate.findMany({
-    where, orderBy: [{ collectedAt: "desc" }, { id: "asc" }], skip: (page - 1) * pageSize, take: pageSize,
+    where, orderBy: reviewOrder(sort), skip: (page - 1) * pageSize, take: pageSize,
     include: { post: { select: { slug: true, published: true } } },
   });
   const matches = await relatedTitles(rows);
   const selectable = rows.map(({ id, revised, title, status }) => ({ id, revised, title, status }));
   const currentStatus = rawStatus === "ALL" ? "ALL" : status ?? "PENDING";
   // A status-tab click returns to the full review queue; it must not carry a hidden collection filter.
-  const filters = { q: search, source, category };
+  const filters = { q: search, source, category, sort };
+  const context = queueParams({...filters,status:currentStatus,run,page:String(page)}).toString();
   const key = JSON.stringify([filters, run, currentStatus, page, text(query.msg), selectable]);
   return (
     <section>
@@ -98,7 +102,7 @@ async function Queue({ query, requestedPage }: { query: Query; requestedPage: nu
         <div className="mb-4 rounded-lg border border-line bg-sunken px-4 py-3 text-sm">
           <p className="font-semibold">Viewing one collection only</p>
           <p className="mt-1 text-muted">The list below contains {total} remaining {total === 1 ? "article" : "articles"} from this collection. Deleted articles are not restored. Status tabs show overall counts and return to the full queue.</p>
-          <a href={root} className="mt-2 inline-block text-brand underline">Clear collection filter and view all news</a>
+          <a href={root+"?sort="+sort} className="mt-2 inline-block text-brand underline">Clear collection filter and view all news</a>
         </div>
       )}
       <nav aria-label="Article status" className="mb-4 flex flex-wrap gap-2">
@@ -121,6 +125,7 @@ async function Queue({ query, requestedPage }: { query: Query; requestedPage: nu
         <input type="hidden" name="status" value={currentStatus} />
         <label className="label">Category<select name="category" defaultValue={category} className="input mt-1"><option value="">All categories</option><CategoryOptions /></select></label>
         <label className="label">Feed source<select name="source" defaultValue={source} className="input mt-1"><option value="">All sources</option>{sources.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+        <label className="label">Sort by<select className="input mt-1" name="sort" defaultValue={sort}>{Object.entries(sortOptions).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
         <label className="label">Headline or publisher<input className="input mt-1" type="search" name="q" maxLength={200} defaultValue={search} /></label>
         <div className="flex items-center gap-3"><button className="btn-secondary">Apply filters</button><Link href={root} className="text-sm text-brand underline">Reset</Link></div>
       </form>
@@ -129,7 +134,7 @@ async function Queue({ query, requestedPage }: { query: Query; requestedPage: nu
       </div>
       {currentStatus === "EXPIRED" && <p className="mb-4 text-sm text-muted">Pending stories expire automatically after 30 days in review. Their duplicate records prevent collection of the same articles again.</p>}
       {!rows.length && <p className="card text-muted">{run ? "No articles from this collection remain in the review database. Previously imported articles may have been deleted." : "No stories match these filters."}</p>}
-      <ReviewControls key={key} rows={selectable}>
+      <ReviewControls key={key} rows={selectable} context={context}>
       <ul className="space-y-4">
         {rows.map(row => (
           <li className="card" key={row.id}>
@@ -137,14 +142,15 @@ async function Queue({ query, requestedPage }: { query: Query; requestedPage: nu
               <StoryCheckbox id={row.id} title={row.title} />
               <div className="min-w-0">
                 <h3 className="break-words text-lg font-semibold">{row.title}</h3>
-                <p className="mt-1 text-sm text-muted">{titleCase(row.status)} · {row.publisher} · {row.category} · {time(row.publishedAt)}</p>
+                <p className="mt-1 text-sm text-muted">{titleCase(row.status)} · {row.publisher} · {row.category}</p>
+                <StoryDates {...row} />
                 <p className="mt-2 line-clamp-3 text-sm">{row.summary || "No usable source excerpt."}</p>
               </div>
             </div>
             <EditorialNotes row={row} matches={matches} />
-            {row.status === "PENDING" && <EditStory row={row} />}
+            {row.status === "PENDING" && <EditStory row={row} context={context} />}
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link className="btn-secondary" href={{ pathname: root + "/preview", query: { id: row.id, ...(row.status === "PENDING" ? {} : { mode: "read" }) } }}>
+              <Link className="btn-secondary" href={{ pathname: root + "/preview", query: { id: row.id, queue: context, ...(row.status === "PENDING" ? {} : { mode: "read" }) } }}>
                 {row.status === "PENDING" ? "Preview for approval" : "Preview article"}
               </Link>
               {row.post?.published && <Link className="btn-secondary" href={"/news/" + row.post.slug}>View published story</Link>}

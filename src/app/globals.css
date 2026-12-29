@@ -216,3 +216,8 @@ body {
   main { padding: 0 !important; }
   body { background: #fff; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-launch { animation: assistant-enter .22s ease-out both; }
+  @keyframes assistant-enter { from { opacity: 0; transform: translateY(.4rem); } }
+}

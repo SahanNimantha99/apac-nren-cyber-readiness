@@ -1,3 +1,4 @@
+import {AssistantSurface} from "@/components/AssistantWidget";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         {children}
+        <AssistantSurface />
       </body>
     </html>
   );
